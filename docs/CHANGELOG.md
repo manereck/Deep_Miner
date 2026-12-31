@@ -7,11 +7,14 @@ Mudanças relevantes por versão. Planejamento não é funcionalidade implementa
 ### Documentação
 - Reorganização da documentação ativa: planos e relatórios encerrados preservados por links a commit histórico, índices de histórico e ADRs, releases/testes em pastas próprias; captura antiga retirada da árvore ativa. Sem mudanças de jogo.
 
+- Revisão aprovada do planejamento de estatísticas: coleta por ciclo, expansão do relatório offline e quarta alpha; betas reservadas a validação e correções/balanceamento. Somente documentação.
+
 ### Planejado (não implementado)
 - Plano da atualização 1.5.0 e ADR 018 aprovados; baseline jogável 1.4.0 mantida.
 - Duas regiões até profundidade 150, novos materiais/equipamentos/forjas, estruturas e perigos, terminal remoto, descarte e instrumentos.
 - Rebirth voluntário ilimitado no Santuário I, Essências, conquistas, árvore ancestral e heranças.
-- Novo progresso na 1.5.0 com backup do save 1.4.0; três alphas e uma beta planejadas.
+- Novo progresso na 1.5.0 com backup do save 1.4.0; quatro alphas planejadas, seguida de betas numeradas conforme necessidade.
+- Alpha.4: consolidação de estatísticas e relatório HTML offline; histórico de Rebirth, métricas completas e comparação entre jogadores/ciclos. Coleta incremental nas alphas.1–3.
 - Nenhuma entrega de código, arte, save, gerador ou balanceamento executável neste registro. Ver [plano](releases/RELEASE_1.5.0_PLAN.md).
 
 ## [1.4.0] — 2026-12-31 (fechamento aprovado)
