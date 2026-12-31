@@ -1,8 +1,8 @@
 # Decisão 017 — Conteúdo da 1.4.0
 
 **Data:** 2026-12-31
-**Estado:** aprovada e implementada em `1.4.0-alpha.1`; números provisórios até o teste com jogadores
-**Relacionado:** decisões 012, 013 e 014, `RELEASE_1.4.0_PLAN.md`
+**Estado:** registro da implementação inicial e evolução da 1.4.0; aceite de fechamento registrado em [release 1.4.0](../releases/RELEASE_1.4.0.md). Para valores efetivamente vigentes, consultar [Progression](../PROGRESSION.md) e [World Generation](../WORLD_GENERATION.md); algumas regras serão revistas na 1.5.0 pela ADR 018.
+**Relacionado:** decisões 012, 013 e 014, [RELEASE_1.4.0_PLAN.md (histórico)](https://github.com/manereck/Deep_Miner/blob/a52a8eae0aaef6f3b96719da4d721ebf95437030/docs/RELEASE_1.4.0_PLAN.md)
 
 ## Forja e preços
 - Os preços em cobre e ferro passam a ser em lingotes, pela metade: 2 minérios fazem 1 lingote. Quartzo e sucata não mudam.

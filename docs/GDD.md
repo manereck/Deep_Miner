@@ -7,7 +7,7 @@
 
 Deep Miner é um jogo 2D de plataforma, mineração e exploração com estrutura roguelike. O jogador começa na superfície e realiza expedições cada vez mais profundas. Durante cada expedição, escava o terreno, coleta minérios, encontra cavernas, enfrenta perigos e decide quando continuar ou retornar.
 
-Os recursos protegidos e os avanços permanentes permitem fortalecer o minerador entre as expedições. O objetivo central é alcançar profundidades maiores e descobrir o que existe nas regiões subterrâneas. A expansão aprovada da 1.5.0 adiciona um objetivo de longo prazo: alcançar o santuário, reiniciar o ciclo voluntariamente e construir um legado ancestral que torna novas minas diferentes e mais recompensadoras. Ainda não implementado.
+Os recursos protegidos e as melhorias do ciclo permitem fortalecer o minerador entre as expedições. Na 1.4.0, essas melhorias persistem entre minas comuns; na 1.5.0, elas serão reiniciadas pelo Rebirth, ao contrário do legado ancestral. O objetivo central é alcançar profundidades maiores e descobrir o que existe nas regiões subterrâneas. A expansão aprovada da 1.5.0 adiciona um objetivo de longo prazo: alcançar o santuário, reiniciar o ciclo voluntariamente e construir um legado ancestral que torna novas minas diferentes e mais recompensadoras. Ainda não implementado.
 
 ## 2. Fantasia do jogador
 
@@ -40,7 +40,7 @@ O jogador deve sentir que é um minerador explorando um subsolo desconhecido: ab
 5. Encontrar pontos de retorno, lojas ou cavernas opcionais.
 6. Escolher entre continuar descendo ou retornar.
 7. Encerrar a expedição por retorno ou derrota.
-8. Converter parte dos ganhos em melhorias permanentes.
+8. Converter parte dos ganhos em melhorias do ciclo.
 9. Iniciar uma nova expedição.
 
 Na 1.5.0 está aprovado um segundo laço acima das expedições: explorar até Forgotten Depths → pagar Santuário I e receber Essências → escolher melhorias permanentes → reiniciar mina e progresso de ciclo → explorar novamente com legado. O jogador pode continuar o ciclo atual antes de decidir reiniciar.
@@ -80,7 +80,7 @@ A dificuldade deve crescer por profundidade e por combinação de obstáculos, n
 
 ## 8. Fonte da verdade e documentos complementares
 
-Este arquivo é a **fonte da verdade para visão, pilares, experiência e escopo histórico do MVP**. Expansões aprovadas posteriormente são registradas em ADRs, planos e changelog; não duplicar especificações operacionais detalhadas.
+Este arquivo é a **fonte da verdade para visão, pilares, experiência e escopo histórico do MVP**. Expansões aprovadas posteriormente são registradas nas ADRs e no plano ativo; mudanças entregues no changelog. Não duplicar especificações operacionais detalhadas. Ver o [índice documental](../README.md#documentos) e o [histórico](HISTORY.md).
 
 - `GAME_DESIGN.md`: contratos e regras operacionais de gameplay. Deve permanecer compatível com os pilares e o escopo deste GDD; em caso de divergência sobre visão/pilares, prevalece este GDD; para escopo de releases posteriores consultar ADRs e roadmap.
 - `ARCHITECTURE.md`: decisões técnicas, módulos, dados, fluxo de sistemas e persistência.
@@ -88,6 +88,6 @@ Este arquivo é a **fonte da verdade para visão, pilares, experiência e escopo
 - `PROGRESSION.md`: economia, morte e melhorias.
 - `ROADMAP.md`: fases e critérios de entrega.
 
-O escopo-alvo e suas fases estão no [plano 1.5.0](RELEASE_1.5.0_PLAN.md) e na [ADR 018](decisions/018-release-1.5.0-content.md); nenhum desses objetivos deve ser apresentado como implementado antes de sua alpha.
+O escopo-alvo e suas fases estão no [plano 1.5.0](releases/RELEASE_1.5.0_PLAN.md) e na [ADR 018](decisions/018-release-1.5.0-content.md); nenhum desses objetivos deve ser apresentado como implementado antes de sua alpha.
 
 Questões de balanceamento ainda abertas devem ser registradas no documento de sistema correspondente, sem alterar silenciosamente os pilares aprovados.

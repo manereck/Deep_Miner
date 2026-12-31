@@ -4,12 +4,15 @@ Mudanças relevantes por versão. Planejamento não é funcionalidade implementa
 
 ## [Unreleased] — planejamento 1.5.0
 
+### Documentação
+- Reorganização da documentação ativa: planos e relatórios encerrados preservados por links a commit histórico, índices de histórico e ADRs, releases/testes em pastas próprias; captura antiga retirada da árvore ativa. Sem mudanças de jogo.
+
 ### Planejado (não implementado)
 - Plano da atualização 1.5.0 e ADR 018 aprovados; baseline jogável 1.4.0 mantida.
 - Duas regiões até profundidade 150, novos materiais/equipamentos/forjas, estruturas e perigos, terminal remoto, descarte e instrumentos.
 - Rebirth voluntário ilimitado no Santuário I, Essências, conquistas, árvore ancestral e heranças.
 - Novo progresso na 1.5.0 com backup do save 1.4.0; três alphas e uma beta planejadas.
-- Nenhuma entrega de código, arte, save, gerador ou balanceamento executável neste registro. Ver [plano](RELEASE_1.5.0_PLAN.md).
+- Nenhuma entrega de código, arte, save, gerador ou balanceamento executável neste registro. Ver [plano](releases/RELEASE_1.5.0_PLAN.md).
 
 ## [1.4.0] — 2026-12-31 (fechamento aprovado)
 
@@ -28,7 +31,7 @@ Consolida a apresentação da linha 1.3 e os recursos das alphas da 1.4, com bal
 
 ### Adiado
 - Desmoronamentos gerais, terreno instável anunciado, sala de desafio e troca de mina paga. Não são parte da 1.4.0.
-- Evidências adicionais de migração com save real, teste com novatos, matriz manual de forjas/estruturas e validação de exportação ficam registradas no documento de release. Ver [RELEASE_1.4.0.md](RELEASE_1.4.0.md).
+- Evidências adicionais de migração com save real, teste com novatos, matriz manual de forjas/estruturas e validação de exportação ficam registradas no documento de release. Ver [RELEASE_1.4.0.md](releases/RELEASE_1.4.0.md).
 
 
 ## [1.4.0-alpha.2] — histórico da alpha
@@ -134,7 +137,7 @@ Consolida a apresentação da linha 1.3 e os recursos das alphas da 1.4, com bal
 - O escurecimento reduzido (L) passa a ser lembrado.
 
 ### Pendente
-- Validação de som, aparência e desempenho pelo autor. Ver `TEST_REPORT_1.3.0.md`.
+- Validação de som, aparência e desempenho pelo autor. Ver [TEST_REPORT_1.3.0.md (histórico)](https://github.com/manereck/Deep_Miner/blob/a52a8eae0aaef6f3b96719da4d721ebf95437030/docs/TEST_REPORT_1.3.0.md).
 
 ## [1.4.0] — Planejamento histórico (antes 1.3.0; decisão 014)
 
@@ -151,7 +154,7 @@ Consolida a apresentação da linha 1.3 e os recursos das alphas da 1.4, com bal
 
 ## [1.2.0] — 2026-12-30
 
-Fecha a linha de alphas abaixo, sem mudança de comportamento em relação à `1.2.0-alpha.12`. Testes em `TEST_REPORT_1.2.0.md`.
+Fecha a linha de alphas abaixo, sem mudança de comportamento em relação à `1.2.0-alpha.12`. Testes em [TEST_REPORT_1.2.0.md (histórico)](https://github.com/manereck/Deep_Miner/blob/a52a8eae0aaef6f3b96719da4d721ebf95437030/docs/TEST_REPORT_1.2.0.md).
 
 ## [1.2.0-alpha.12] — 2026-12-29
 
@@ -267,7 +270,7 @@ Fecha a linha de alphas abaixo, sem mudança de comportamento em relação à `1
 ## [1.1.0] — 2026-12-28
 
 Release: estabilização (save e validações), ferro, picareta de cobre, botas reforçadas e loja da base.
-Valores do balanceamento confirmados após o teste do autor. Ver `TEST_REPORT_1.1.0.md`.
+Valores do balanceamento confirmados após o teste do autor. Ver [TEST_REPORT_1.1.0.md (histórico)](https://github.com/manereck/Deep_Miner/blob/a52a8eae0aaef6f3b96719da4d721ebf95437030/docs/TEST_REPORT_1.1.0.md).
 
 ## [1.1.0-beta.2] — 2026-12-28
 
@@ -302,7 +305,7 @@ Valores do balanceamento confirmados após o teste do autor. Ver `TEST_REPORT_1.
 - Validação de drops e inventário; recorde de profundidade gravado durante o jogo.
 
 ### Testes
-- Novos testes de save e mineração; geração em 1000 seeds. Ver `TEST_REPORT_1.0.1.md`.
+- Novos testes de save e mineração; geração em 1000 seeds. Ver [TEST_REPORT_1.0.1.md (histórico)](https://github.com/manereck/Deep_Miner/blob/a52a8eae0aaef6f3b96719da4d721ebf95437030/docs/TEST_REPORT_1.0.1.md).
 - Sessão manual do autor pendente.
 
 ## [1.1.0] — Planejamento histórico

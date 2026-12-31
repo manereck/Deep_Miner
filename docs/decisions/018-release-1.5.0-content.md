@@ -20,4 +20,4 @@ A 1.4.0 foi aceita pelo responsável, que realizou o commit de fechamento e tag 
 - Definição de permanente passa a distinguir upgrades de ciclo (persistem entre expedições) de legado (persiste entre Rebirths).
 - Evoluir contratos de save e geração, economia e UI de forma explícita. Não fingir que as regras 1.5 já existem na 1.4.
 - Não expandir escopo com combate, construção posicionável, armazenamento remoto, mochila 800, detector separado ou Santuário II nesta release.
-- Plano e critérios em [RELEASE_1.5.0_PLAN.md](../RELEASE_1.5.0_PLAN.md); valores iniciais em [PROGRESSION.md](../PROGRESSION.md), geração em [WORLD_GENERATION.md](../WORLD_GENERATION.md).
+- Plano e critérios em [RELEASE_1.5.0_PLAN.md](../releases/RELEASE_1.5.0_PLAN.md); valores iniciais em [PROGRESSION.md](../PROGRESSION.md), geração em [WORLD_GENERATION.md](../WORLD_GENERATION.md).

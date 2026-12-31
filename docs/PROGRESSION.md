@@ -4,7 +4,7 @@
 
 ## 1. Economia e morte
 
-Mochila por peso, depósito protegido automático ao retornar. Capacidade inicial 100; melhorias permanentes. Cada item tem peso configurado; coleta de drop inteiro ou nenhuma. Cristais portáteis contam peso, mas ativam na hora quando não cabem. Não há venda implementada: os materiais pagam melhorias e receitas.
+Mochila por peso, depósito protegido automático ao retornar. Capacidade inicial 100; melhorias do ciclo (persistentes na 1.4.0, resetadas pelo Rebirth planejado, salvo heranças). Cada item tem peso configurado; coleta de drop inteiro ou nenhuma. Cristais portáteis contam peso, mas ativam na hora quando não cabem. Não há venda implementada: os materiais pagam melhorias e receitas.
 
 Derrota perde 100% de cada recurso carregado sem amuleto; níveis de amuleto reduzem perda a 75%, 50% e 25%, arredondada para cima. Recursos preservados ficam na mochila no renascimento; depósito anterior e melhorias não são afetados. Cristais portáteis e buffs são perdidos; a chave retorna ao lugar.
 
@@ -23,7 +23,7 @@ Dano por queda: 0 até 5 blocos, 12 por bloco inteiro adicional; sem proteção,
 | Capacete | dano de explosão 100% → 50% | 15 sucatas |
 | Visor | altura mínima vista 180 → 225 → 300 pixels | 5 lingotes de cobre + 10 de ferro + 25 sucatas; 5 aços + 10 lingotes de ouro + 50 sucatas |
 | Forja extra | 1 → 2 → 3 estações | 5 aços; 5 lingotes de ouro |
-| Elevador | quebrado → reparado permanente | 20 carvões + 10 lingotes de cobre + 10 de ferro + 5 de ouro; descoberta prévia |
+| Elevador | quebrado → reparado (persistente na 1.4.0) | 20 carvões + 10 lingotes de cobre + 10 de ferro + 5 de ouro; descoberta prévia |
 | Rádio de cristal | aviso da forja só na base → na mina toda | 15 quartzos + 10 sucatas |
 
 Picareta de cobre permite minerar ferro; picareta de ferro permite minerar ouro; aço acelera a mineração. A rocha comum de Golden não exige picareta especial. A luz melhorada revela um bloco dentro das paredes. Visor não aumenta a luz.
@@ -69,11 +69,11 @@ Loja e receitas desbloqueiam sua exibição por descoberta dos materiais; conhec
 - Efeito do elevador sobre exploração e variedade; testar antes/depois de consertar.
 - Comparar runs com versão, seed, tempo jogado, condições iniciais e modo normal equivalentes; não fixar novos valores antes da aprovação.
 
-Histórico da 1.1/1.2: consulte os planos correspondentes, changelog e decisões 005–017. Não aplicar custos antigos em minério bruto nem regras antigas de perda de metade.
+Histórico da 1.1/1.2: consulte o [índice histórico](HISTORY.md), changelog e decisões 005–017. Não aplicar custos antigos em minério bruto nem regras antigas de perda de metade.
 
 ## 6. Progressão-alvo 1.5.0 — referências para balanceamento
 
-**Status:** propostas iniciais aceitas como referência, não implementadas; a baseline acima continua válida. Ver [plano](RELEASE_1.5.0_PLAN.md).
+**Status:** propostas iniciais aceitas como referência, não implementadas; a baseline acima continua válida. Equipamentos/upgrades comuns são melhorias do ciclo, não bônus ancestrais permanentes. Esta seção é a fonte de valores e receitas de referência; o plano da release define os requisitos e o fluxo. Ver [plano](releases/RELEASE_1.5.0_PLAN.md).
 
 ### 6.1. Equipamentos, produção e receitas
 
@@ -102,7 +102,7 @@ Todos os metais na tabela são lingotes, salvo minério explicitamente bruto.
 Proteções térmicas não são imunidade nem exigem barra térmica; preservar efeitos existentes das botas nos níveis anteriores. Revisar se botas vulcânicas serão extensão cumulativa do nível anterior ao implementar. Amuletos: 15%, 30%, 45%, 60% de **retenção** (perdas correspondentes 85%, 70%, 55%, 40%); sem amuleto 0% de retenção. Teto total de retenção 80%. Carvão continua opcional; novas receitas devem ser mais demoradas, tempos a medir. Loja respeita descoberta e pré-requisitos. Pesos/resistências exatas novos ainda pendentes. Tungstênio é minerável com aço, materiais ancestrais com tungstênio; obsidiana acessível antes da proteção.
 
 ### 6.2. Custo do santuário e recompensa
-15 lingotes de cobre, 16 aços, 12 lingotes de ouro, 30 obsidianas e 10 cristais ancestrais (equivalentes a pelo menos 30 cobres brutos, 64 ferros brutos, 24 ouros brutos antes dos demais gastos). Custo fixo do Santuário I. Recompensa 5 base + até 12 por conquistas; tabela de conquistas e fluxo no [plano de release](RELEASE_1.5.0_PLAN.md#33-conquistas).
+15 lingotes de cobre, 16 aços, 12 lingotes de ouro, 30 obsidianas e 10 cristais ancestrais (equivalentes a pelo menos 30 cobres brutos, 64 ferros brutos, 24 ouros brutos antes dos demais gastos). Custo fixo do Santuário I. Recompensa 5 base + até 12 por conquistas; tabela de conquistas e fluxo no [plano de release](releases/RELEASE_1.5.0_PLAN.md#33-conquistas).
 
 ### 6.3. Árvore ancestral — nó inicial, níveis candidatos e custos
 

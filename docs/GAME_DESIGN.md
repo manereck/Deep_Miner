@@ -36,7 +36,7 @@ Uma mina contínua, gerada por seed: superfície, terra/pedra, Cavernas Cristali
 - Cristais de Mineração e de Impulso geram buffs temporários. Sem luvas ativam imediatamente; com luvas podem ser guardados e usados com F. O estoque da base é separado.
 - Acampamento: fogueira cura e ilumina; baú oferece recursos. Remover o chão de suporte destrói a peça correspondente e o conteúdo não retirado do baú.
 - Cofre: chave próxima, parede e piso indestrutíveis, recompensa persistente. Chave carregada retorna ao local se o jogador morrer.
-- Elevador: existe em toda mina; precisa ser interagido no fundo para aparecer como melhoria na loja. Após conserto permanente, funciona nos dois sentidos em outras minas.
+- Elevador: existe em toda mina; precisa ser interagido no fundo para aparecer como melhoria na loja. Após conserto, funciona nos dois sentidos em outras minas na 1.4.0; na 1.5.0 será uma melhoria do ciclo, sujeita ao reset ancestral.
 - Bússola consumível aponta para a estrutura com saque mais próxima durante 60 s; B usa a bússola. Se não houver alvo, não é gasta.
 
 ## 5. Apresentação e controles auxiliares
@@ -57,11 +57,13 @@ A mina, posição, vida, carga, cristais, buffs, mapa explorado, estruturas, dep
 
 ## 7. Aceite e manutenção
 
-O responsável aprovou o balanceamento e a apresentação atuais e confirmou fechamento/reabertura do jogo. Evidências, limitações da sessão e testes complementares estão em [RELEASE_1.4.0.md](RELEASE_1.4.0.md). Mudanças futuras requerem planejamento e validação próprios.
+O responsável aprovou o balanceamento e a apresentação atuais e confirmou fechamento/reabertura do jogo. Evidências, limitações da sessão e testes complementares estão em [RELEASE_1.4.0.md](releases/RELEASE_1.4.0.md). Mudanças futuras requerem planejamento e validação próprios.
 
 ## 8. Contratos-alvo 1.5.0 (aprovados, não implementados)
 
-A 1.4.0 acima continua a referência vigente. O [plano](RELEASE_1.5.0_PLAN.md) e a [ADR 018](decisions/018-release-1.5.0-content.md) definem o novo escopo; as seções vigentes devem ser atualizadas por alpha após implementação.
+**Terminologia:** melhoria do ciclo persiste entre expedições e minas comuns; legado/melhoria ancestral persiste entre Rebirths. Somente o segundo é permanente após o reset da 1.5.0. Valores de equipamentos, custos e atributos ficam em PROGRESSION; este documento é autoridade para regras de gameplay.
+
+A 1.4.0 acima continua a referência vigente. O [plano](releases/RELEASE_1.5.0_PLAN.md) e a [ADR 018](decisions/018-release-1.5.0-content.md) definem o novo escopo; as seções vigentes devem ser atualizadas por alpha após implementação.
 
 - **Dois ciclos:** expedição/retorno/derrota na mesma mina continuam preservando progressão comum; Rebirth voluntário é um reset maior, apenas no Santuário I. Não confundir derrota ou N de teste com Rebirth.
 - **Inventário e UI:** descartar quantidade selecionada (1 inicial, tudo por ação explícita), confirmação inexistente, destruir recursos sem objeto no chão, proteger equipamentos essenciais. Medidores comprados em profundidade → horizontal → região, aparecem apenas quando adquiridos. A bússola tem uma melhoria para detectar as quatro estruturas novas; manter uso consumível como baseline até validar variante.

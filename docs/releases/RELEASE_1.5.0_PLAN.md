@@ -4,13 +4,13 @@
 **Data:** 2026-12-31  
 **Estado:** planejamento conceitual aprovado; implementação não iniciada neste pacote.  
 **Baseline executável:** 1.4.0 (Godot 4.8, GDScript tipado, gerador v12, schema 5).  
-**Decisão:** [ADR 018](decisions/018-release-1.5.0-content.md).
+**Decisão:** [ADR 018](../decisions/018-release-1.5.0-content.md).
 
 ## 1. Objetivo
 
 Atualização grande, de foco misto (conteúdo, qualidade de vida e progressão sistêmica). Manter o ciclo inicial aceito na 1.4.0; expandir a mina até profundidade 150 e transformar a chegada ao fundo em um objetivo recorrente: Rebirth voluntário, com recompensa permanente. A experiência deve alternar exploração relaxante e desafio ambiental, sem tornar combate o centro do jogo.
 
-Regras de gameplay vigentes continuam em [GAME_DESIGN.md](GAME_DESIGN.md); valores e receitas-alvo em [PROGRESSION.md](PROGRESSION.md); geração em [WORLD_GENERATION.md](WORLD_GENERATION.md); contratos técnicos em [ARCHITECTURE.md](ARCHITECTURE.md). Os valores novos são referências iniciais de balanceamento, mesmo quando aprovados para testes. Não constituem evidência de implementação ou de teste.
+Regras de gameplay vigentes continuam em [GAME_DESIGN.md](../GAME_DESIGN.md); valores e receitas-alvo em [PROGRESSION.md](../PROGRESSION.md); geração em [WORLD_GENERATION.md](../WORLD_GENERATION.md); contratos técnicos em [ARCHITECTURE.md](../ARCHITECTURE.md). Os valores novos são referências iniciais de balanceamento, mesmo quando aprovados para testes. Não constituem evidência de implementação ou de teste.
 
 ## 2. Escopo aprovado
 
@@ -124,6 +124,9 @@ Documentação atual não altera project.godot, gerador, schema, scripts ou asse
 - Bloqueadores: perda/duplicação de save/itens, softlock, caminho/recursos impossíveis, recompensa repetível indevidamente, perda de progresso permanente, proteção excedendo teto, regressão grave, ausência de aceite, falha de build/teste crítico.
 
 ## 7. Pendências de parametrização
+
+**Risco de esgotamento de recursos finitos (revisão documental):** garantir a quantidade inicial gerada não basta se o jogador consumir materiais em receitas opcionais, perder carga ao morrer ou descartar itens. Antes de concluir alpha.3, definir e aprovar uma política de recuperação que não conceda Essências sem pagamento, não destrua o legado e torne possível progredir após esgotamento real de insumos obrigatórios. Não há mecanismo específico aprovado nesta revisão; não implementar uma solução nova por inferência. Cobrir morte/descarte/consumo e ausência das estruturas opcionais nos testes do santuário. A garantia de recursos iniciais também precisa contemplar os custos do caminho obrigatório de equipamentos e processamento, não apenas o pagamento final.
+
 Pesos de itens novos; durações de receitas, vida de blocos e DPS final, probabilidades e dimensões das estruturas, frequência/dano/cooldown de riscos, custo de medidores, duração/alcance da bússola aprimorada, valores e pré-requisitos completos da árvore. PROGRESSION registra referências iniciais; WORLD_GENERATION registra critérios sem fixar distribuição ainda não testada. A decisão de não estabelecer duração-alvo continua válida.
 
 ## 8. Definição de concluído
