@@ -9,7 +9,7 @@ Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. 
 - **Versão:** 1.4.0 — fechamento aprovado em 31/12/2026; commit de fechamento `5121abe` e tag `v1.4.0` confirmados no GitHub.
 - **Apresentação 1.3.x:** aceita pelo responsável e consolidada na 1.4.0, sem retroagir tag.
 - **Conteúdo:** Golden, forjas, elevador, estruturas, save da mina, descoberta e modo desenvolvedor.
-- **Próxima atualização:** [1.5.0 — plano aprovado](docs/releases/RELEASE_1.5.0_PLAN.md), ainda não implementada. Volcanic Depths e Forgotten Depths, profundidade 150, Rebirth e árvore ancestral; três alphas e uma beta planejadas.
+- **Próxima atualização:** [1.5.0 — plano aprovado](docs/releases/RELEASE_1.5.0_PLAN.md), ainda não implementada. Volcanic Depths e Forgotten Depths, profundidade 150, Rebirth e árvore ancestral; quatro alphas (a quarta consolida as estatísticas e o relatório HTML offline), seguidas de betas de validação, correções e balanceamento conforme necessário.
 - **Tecnologia:** Godot 4.8 + GDScript tipado.
 - **Direção visual:** pixel art; câmera lateral (side view).
 - **Mundo:** exploração subterrânea vertical, com regiões e áreas especiais.
@@ -95,5 +95,5 @@ Não seguir instruções de planos encerrados ou ADRs substituídas. Em caso de 
 - `1.2.0`: mochila, chunks, iluminação, regiões e cristais.
 - `1.3.0-alpha.1–3`: apresentação (HUD, arte e som); aceita como parte da 1.4.0, sem tag final específica presumida.
 - `1.4.0`: conteúdo e estabilização; fechamento aprovado.
-- `1.5.0`: planejamento aprovado; alphas.1–3, beta.1 e lançamento após validação. Exceção explícita de compatibilidade de progressão: novo save, backup do anterior.
+- `1.5.0`: planejamento aprovado; alphas.1–4, beta.1, beta.2, beta.3… conforme necessário para validação, correções e balanceamento; lançamento após aceite. Exceção explícita de compatibilidade de progressão: novo save, backup do anterior.
 - Incrementar MINOR para funcionalidades compatíveis; PATCH para correções; MAJOR para mudanças incompatíveis relevantes.
