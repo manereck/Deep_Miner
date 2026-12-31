@@ -1,7 +1,7 @@
 # Deep Miner 1.4.0 — registro de fechamento
 
 **Data do aceite:** 2026-12-31.
-**Estado:** fechamento aprovado pelo responsável; commit e tag ainda devem ser realizados no repositório.
+**Estado:** fechamento aprovado pelo responsável; commit de fechamento e tag `v1.4.0` confirmados no GitHub; tag aponta para `5121abe7eb6fe71cb168769a168c8aa4589c792d`.
 **Base:** 1.4.0-alpha.2 (main, commit b096b55c48359db8c342381e90c549e0e1d81416), mais o patch de estabilização fornecido anteriormente.
 **Versão do projeto:** 1.4.0. **Gerador:** v12. **Save:** schema 5. **Engine:** Godot 4.8.
 
@@ -41,7 +41,7 @@ Relatório da sessão (1.4.0-alpha.2):
 
 ## Limites e pendências registradas
 
-- A execução técnica local não confirma o conteúdo da branch remota ou os arquivos integrados na máquina do responsável. Revisar o diff, manter também a correção de código e seu teste do pacote anterior.
+- A execução técnica original foi local. Na revisão de planejamento 1.5.0, o commit e a tag de fechamento foram confirmados; isso não constitui nova execução da suíte nem valida todos os arquivos na máquina do responsável.
 - A confirmação de fechar/reabrir não especifica se havia forja ativa; migração de um save antigo real, todos os cenários manuais de 1–3 forjas, cofre e derrota, múltiplas resoluções/tela cheia e teste com jogador novato não foram confirmados nesta sessão. Há cobertura automatizada parcial desses sistemas; manter verificações complementares de manutenção.
 - A divergência de 18 retornos versus 19 caminhos merece investigação futura; não foi demonstrado defeito de gameplay ou perda de progresso.
 - FPS reportado é da sessão e não mede todos os computadores/seeds; zero mortes de um jogador experiente não prova dificuldade adequada a novatos.
@@ -54,4 +54,4 @@ Relatório da sessão (1.4.0-alpha.2):
 2. Commit dos metadados e documentos de fechamento com `project.godot` configurado em 1.4.0.
 3. Após revisão, tag anotada `v1.4.0` no commit de release e push para a branch e tag autorizadas.
 4. Não criar tag retroativa da 1.3.0; seu conteúdo foi aceito nesta release.
-5. A etapa seguinte é planejar a experiência de longo prazo, sem iniciar funcionalidades automaticamente.
+5. A etapa seguinte foi aprovada: [planejamento 1.5.0](RELEASE_1.5.0_PLAN.md), sem implementação neste pacote. Os passos anteriores registram o procedimento de publicação da época.

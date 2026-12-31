@@ -70,3 +70,74 @@ Loja e receitas desbloqueiam sua exibição por descoberta dos materiais; conhec
 - Comparar runs com versão, seed, tempo jogado, condições iniciais e modo normal equivalentes; não fixar novos valores antes da aprovação.
 
 Histórico da 1.1/1.2: consulte os planos correspondentes, changelog e decisões 005–017. Não aplicar custos antigos em minério bruto nem regras antigas de perda de metade.
+
+## 6. Progressão-alvo 1.5.0 — referências para balanceamento
+
+**Status:** propostas iniciais aceitas como referência, não implementadas; a baseline acima continua válida. Ver [plano](RELEASE_1.5.0_PLAN.md).
+
+### 6.1. Equipamentos, produção e receitas
+
+Todos os metais na tabela são lingotes, salvo minério explicitamente bruto.
+
+| Melhoria/receita | Efeito ou resultado | Custo inicial |
+|---|---|---|
+| Forja avançada global | todas as atuais e futuras, máximo 3 | 10 aços + 6 ouros |
+| Tungstênio | 1 lingote | 2 minérios brutos de tungstênio |
+| Aço Tungstênio | 1 lingote da liga | 1 tungstênio + 1 aço |
+| Picareta Tungstênio | 24 DPS, permite materiais ancestrais | 8 tungstênios |
+| Picareta Aço Tungstênio | 34 DPS, opcional | 10 ligas |
+| Botas vulcânicas | redução de contato com lava sugerida 60% | 8 obsidianas + 4 aços |
+| Traje térmico | redução de dano de vapor sugerida 70% | 12 obsidianas + 6 tungstênios |
+| Amuleto de obsidiana | 60% de retenção | 10 obsidianas + 4 ouros |
+| Mochila vulcânica | 450 → 600, exige predecessor | 8 obsidianas + 8 tungstênios |
+| Iluminação ancestral | nível adicional opcional; alcance a testar | 4 cristais ancestrais + 4 tungstênios |
+| Bússola aprimorada (sugestão) | uma melhoria; todas as estruturas novas e alvos válidos existentes | 4 ouros + 3 tungstênios |
+| Terminal Golden | produção remota, sem depósito | 6 cobres + 4 aços + 3 ouros |
+| Elevador Forgotten | transporte, descoberta prévia | 10 aços + 6 tungstênios + 12 obsidianas + 20 pedras ancestrais |
+| Terminal Forgotten | produção remota, sem depósito | 4 tungstênios + 12 pedras ancestrais + 2 cristais ancestrais |
+| Medidor profundidade | primeiro instrumento | cobre; definir quantidade |
+| Medidor horizontal | exige anterior | ferro; definir quantidade |
+| Identificador regional | exige anterior | ouro; definir quantidade |
+
+Proteções térmicas não são imunidade nem exigem barra térmica; preservar efeitos existentes das botas nos níveis anteriores. Revisar se botas vulcânicas serão extensão cumulativa do nível anterior ao implementar. Amuletos: 15%, 30%, 45%, 60% de **retenção** (perdas correspondentes 85%, 70%, 55%, 40%); sem amuleto 0% de retenção. Teto total de retenção 80%. Carvão continua opcional; novas receitas devem ser mais demoradas, tempos a medir. Loja respeita descoberta e pré-requisitos. Pesos/resistências exatas novos ainda pendentes. Tungstênio é minerável com aço, materiais ancestrais com tungstênio; obsidiana acessível antes da proteção.
+
+### 6.2. Custo do santuário e recompensa
+15 lingotes de cobre, 16 aços, 12 lingotes de ouro, 30 obsidianas e 10 cristais ancestrais (equivalentes a pelo menos 30 cobres brutos, 64 ferros brutos, 24 ouros brutos antes dos demais gastos). Custo fixo do Santuário I. Recompensa 5 base + até 12 por conquistas; tabela de conquistas e fluxo no [plano de release](RELEASE_1.5.0_PLAN.md#33-conquistas).
+
+### 6.3. Árvore ancestral — nó inicial, níveis candidatos e custos
+
+Custos iniciais aprovados como referência, em Essências; níveis/efeitos são propostas para as alphas (não todos aprovados independentemente). Escalonamento sugerido para nó simples de 5 níveis: 2/4/7/11/16 caso custo inicial 2; definir tabela explícita por nó. Dependências superiores exigem predecessores. Revelação progressiva.
+
+| Ramo | Nó | Níveis / efeito inicial candidato | Custo inicial |
+|---|---|---|---:|
+| Mineração | Força ancestral | 5, +5% DPS/nível | 2 |
+| Mineração | Alcance estendido | 3, +1 tile/nível | 4 |
+| Mineração | Extração eficiente | 5, +5 pontos percentuais de chance extra/nível | 3 |
+| Mineração | Mineração múltipla | 2, até 2 e 3 blocos, validação por bloco | 25 / 50 |
+| Exploração | Mundo abundante | 5, +10% abundância relativa/nível; limitar | 3 |
+| Exploração | Veios ricos | 3, chance de depósitos ricos | a definir |
+| Exploração | Descobridor ancestral | 3, chance de estruturas | 4 |
+| Exploração | Sorte subterrânea | 3, recompensas especiais | a definir |
+| Exploração | Visão subterrânea | 3, iluminação | a definir |
+| Preparação | Ferramentas herdadas | 3, cobre → ferro → aço | 3 / 6 / 12 |
+| Preparação | Mochila herdada | 2, níveis iniciais | 4 |
+| Preparação | Iluminação herdada | 2, níveis iniciais | a definir |
+| Preparação | Instrumentos herdados | 3, medidores em sequência | a definir |
+| Preparação | Infraestrutura herdada | 2, estações de forja | a definir |
+| Preparação | Transporte herdado | Golden restaurado | a definir |
+| Sobrevivência | Vitalidade | 5, +5% vida/nível | 2 |
+| Sobrevivência | Queda amortecida | 3, -10% dano/nível | 2 |
+| Sobrevivência | Agilidade | 3, +5% velocidade/nível | a definir |
+| Sobrevivência | Impulso | 3, altura de salto | a definir |
+| Sobrevivência | Resistência ambiental | 3, reduzir dano regional | a definir |
+| Sobrevivência | Proteção ancestral | 3, +5 p.p. de retenção/nível, máximo total 80% | a definir |
+| Produção | Metalurgia | 5, -5% tempo/nível | 3 |
+| Produção | Combustível eficiente | 3, melhorar carvão | a definir |
+| Produção | Negociação | 3, desconto em custos materiais (não há dinheiro/venda implementados) | a definir |
+| Produção | Fabricação eficiente | 3, economia de ingredientes, sem duplicação | a definir |
+| Produção | Produção avançada | 1, processamento em lote; detalhar relação com quantidade atual | a definir |
+
+Não há compromisso de terminar todos os níveis antes de testar os primeiros. Os cinco ramos, compras exclusivas no Rebirth, não redistribuição, saldo acumulado e heranças com histórico são decisões aprovadas. Preços, pré-requisitos e limites finais devem ficar configuráveis, com IDs estáveis; nunca reduzir preço gerando recurso/receita negativa. Não criar dinheiro como sistema separado neste escopo.
+
+### 6.4. Métricas adicionais
+Duração e número de expedições por ciclo (sem duração-alvo); custo total, taxa de aquisição de proteção, mortes por região/perigo, capacidade 600, uso do descarte, forjas e terminais, distribuição de estruturas, tempo e Essências por ciclo, compras/benefícios ancestrais e crescimento da eficiência. Comparar mesmo modo, versão, seed e estado de legado; registrar base e bônus separadamente.

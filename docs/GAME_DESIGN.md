@@ -58,3 +58,18 @@ A mina, posição, vida, carga, cristais, buffs, mapa explorado, estruturas, dep
 ## 7. Aceite e manutenção
 
 O responsável aprovou o balanceamento e a apresentação atuais e confirmou fechamento/reabertura do jogo. Evidências, limitações da sessão e testes complementares estão em [RELEASE_1.4.0.md](RELEASE_1.4.0.md). Mudanças futuras requerem planejamento e validação próprios.
+
+## 8. Contratos-alvo 1.5.0 (aprovados, não implementados)
+
+A 1.4.0 acima continua a referência vigente. O [plano](RELEASE_1.5.0_PLAN.md) e a [ADR 018](decisions/018-release-1.5.0-content.md) definem o novo escopo; as seções vigentes devem ser atualizadas por alpha após implementação.
+
+- **Dois ciclos:** expedição/retorno/derrota na mesma mina continuam preservando progressão comum; Rebirth voluntário é um reset maior, apenas no Santuário I. Não confundir derrota ou N de teste com Rebirth.
+- **Inventário e UI:** descartar quantidade selecionada (1 inicial, tudo por ação explícita), confirmação inexistente, destruir recursos sem objeto no chão, proteger equipamentos essenciais. Medidores comprados em profundidade → horizontal → região, aparecem apenas quando adquiridos. A bússola tem uma melhoria para detectar as quatro estruturas novas; manter uso consumível como baseline até validar variante.
+- **Regiões/desafio:** Golden preservada; Volcanic 90–120 com gradiente e dificuldade ambiental; Forgotten 120–150 com escuridão e desmoronamentos anunciados. Lava/vapor são perigos distintos; botas e traje reduzem dano, sem imunidade. Entrada vulcânica permite obter recursos antes do trecho intenso. Iluminação ancestral e ferramenta Aço Tungstênio opcionais.
+- **Produção:** metalurgia global atualiza até três forjas, ainda com tempo e carvão opcional. Cada elevador pode obter terminal para operar a mesma produção central sem depósito remoto.
+- **Santuário:** consulta a qualquer visita; ativação exige apenas materiais protegidos e confirmação do reset. Exibir custo, recompensa por conquista e consequências. Compras da árvore apenas durante a operação, depois da recompensa e antes da nova mina.
+- **Legado:** Essência Ancestral e melhorias adquiridas não se perdem, sem redistribuição, saldo acumula. Árvore de cinco ramos com revelação gradual. Base só consulta melhorias adquiridas após primeiro Rebirth. Histórico permite herdar equipamento já adquirido, respeitando predecessores. Nova mina recebe heranças e parâmetros de geração; nenhuma mudança do mapa ativo.
+- **Validação:** regra de mineração por bloco (inclusive múltipla); quantidade de recursos suficiente sem estruturas opcionais; mesmo número de Rebirths no Santuário I nunca aumenta profundidade/custos. Regras de proteção e arqueologia não adicionam combate.
+- **Apresentação:** preservar estilo pixel art e HUD já aceitos. Identidade por paleta, sinais e silhuetas; não usar cor como único alerta. Telas e novos controles devem manter leitura e feedback de erro.
+
+Valores em [PROGRESSION.md](PROGRESSION.md), geração em [WORLD_GENERATION.md](WORLD_GENERATION.md) e transação em [ARCHITECTURE.md](ARCHITECTURE.md). A 1.5.0 não tem duração de ciclo-alvo fixa.
