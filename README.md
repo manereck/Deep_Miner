@@ -1,15 +1,15 @@
 # Deep Miner
 
-**Documentação do projeto — linha 1.4.0 em teste (revisão de estabilização candidata)**
+**Documentação do projeto — release 1.4.0**
 
 Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. O jogador explora um mundo subterrâneo, minera blocos manualmente, coleta recursos, descobre regiões e estruturas e investe o que conquista em melhorias permanentes.
 
 ## Estado do projeto
 
-- **Linha atual em teste:** 1.4.0 (`1.4.0-alpha.2`) — Golden, forja, elevador, acampamento, cofre e mina salva.
-- **Última concluída declarada:** 1.2.0; 1.3.0 implementada, sem aceite final registrado.
-- **Estado desta revisão:** patch local de segurança de save e consolidação documental, ainda sujeito a integração e aceite.
-- **Depois:** estabilizar e fechar a linha atual; perigos anunciados adiados, ainda sem versão definida.
+- **Versão:** 1.4.0 — fechamento aprovado pelo responsável em 31/12/2026; publicação após integração e tag.
+- **Apresentação 1.3.x:** aceita pelo responsável e consolidada na 1.4.0, sem retroagir tag.
+- **Conteúdo:** Golden, forjas, elevador, estruturas, save da mina, descoberta e modo desenvolvedor.
+- **Depois:** definir a experiência de longo prazo e planejar a próxima atualização; perigos ambientais seguem adiados.
 - **Tecnologia:** Godot 4.8 + GDScript tipado.
 - **Direção visual:** pixel art; câmera lateral (side view).
 - **Mundo:** exploração subterrânea vertical, com regiões e áreas especiais.
@@ -69,7 +69,8 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_discovery.
 | [TEST_REPORT_1.3.0.md](docs/TEST_REPORT_1.3.0.md) | Testes da 1.3.0 e o que falta validar |
 | [CREDITS.md](docs/CREDITS.md) | Origem da arte e dos sons |
 | [RELEASE_1.4.0_PLAN.md](docs/RELEASE_1.4.0_PLAN.md) | Plano histórico da linha atual, com perigos adiados |
-| [TEST_REPORT_1.4.0-alpha.2.md](docs/TEST_REPORT_1.4.0-alpha.2.md) | Evidências locais de estabilização e pendências de aceite |
+| [TEST_REPORT_1.4.0-alpha.2.md](docs/TEST_REPORT_1.4.0-alpha.2.md) | Evidências históricas da estabilização |
+| [RELEASE_1.4.0.md](docs/RELEASE_1.4.0.md) | Fechamento, evidências de aceite e notas da versão |
 | [PRE_RELEASE_AUDIT_1.2.0.md](docs/PRE_RELEASE_AUDIT_1.2.0.md) | Verificações técnicas antes da 1.2.0 |
 | [CHANGELOG.md](docs/CHANGELOG.md) | Histórico de versões |
 | [decisions/](docs/decisions/) | Decisões de projeto e ADRs, incluindo a ordem das próximas releases |
@@ -91,6 +92,6 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_discovery.
 - `1.0.1`: estabilização.
 - `1.1.0`: ferro, ferramentas, botas, loja e estabilização do save, conforme documentação da release.
 - `1.2.0`: mochila, chunks, iluminação, regiões e cristais.
-- `1.3.0`: apresentação (HUD, arte e som); em validação.
-- `1.4.0`: conteúdo (Golden, forja, elevador e estruturas); em teste.
+- `1.3.0-alpha.1–3`: apresentação (HUD, arte e som); aceita como parte da 1.4.0, sem tag final específica presumida.
+- `1.4.0`: conteúdo e estabilização; fechamento aprovado.
 - Incrementar MINOR para funcionalidades compatíveis; PATCH para correções; MAJOR para mudanças incompatíveis relevantes.

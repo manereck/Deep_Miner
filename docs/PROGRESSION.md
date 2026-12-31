@@ -1,6 +1,6 @@
 # Progression — Deep Miner
 
-**Baseline:** 1.4.0-alpha.2; valores atuais em `resources/upgrades/`, `resources/items/`, `resources/recipes/` e ADR 017. Ainda provisórios para balanceamento.
+**Baseline:** 1.4.0; valores atuais em `resources/upgrades/`, `resources/items/`, `resources/recipes/` e ADR 017. Aceitos para esta release pelo responsável; ajustes futuros exigem evidências e aprovação.
 
 ## 1. Economia e morte
 
@@ -59,7 +59,7 @@ Carvão opcional: um por unidade, tempo reduzido a 2/3. Pode ser adicionado dura
 
 Loja e receitas desbloqueiam sua exibição por descoberta dos materiais; conhecer minério conta para seu lingote. Não voltar a ocultar após morte.
 
-## 5. Testes de balanceamento necessários
+## 5. Acompanhamento de balanceamento futuro
 
 - Tempo e expedições até primeira picareta, mochila e primeira chegada a Golden.
 - Frequência de retornos, enchimento da mochila e mortes por causa.

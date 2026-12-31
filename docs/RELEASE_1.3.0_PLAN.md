@@ -1,6 +1,6 @@
 # Release 1.3.0 — Apresentação: HUD, arte e som
 
-**Estado:** plano histórico da apresentação implementada nas alphas.1–3 (decisão 016 e changelog); falta o aceite final do autor. Testes históricos em `TEST_REPORT_1.3.0.md`; etapa atual de fechamento no ROADMAP.md.
+**Estado:** plano histórico da apresentação implementada nas alphas.1–3 (decisão 016 e changelog); apresentação aceita pelo autor em 31/12/2026 e consolidada na 1.4.0. Testes históricos em `TEST_REPORT_1.3.0.md`; não presumir uma tag final 1.3 separada.
 **Baseline:** 1.2.0
 
 ## 1. Objetivo

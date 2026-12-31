@@ -1,6 +1,6 @@
 # World Generation — Deep Miner
 
-**Baseline vigente:** 1.4.0-alpha.2, gerador v12. Os requisitos e as versões anteriores abaixo são históricos.
+**Baseline vigente:** 1.4.0, gerador v12. Os requisitos e as versões anteriores abaixo são históricos.
 
 ## Estado atual (v12)
 

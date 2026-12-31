@@ -1,6 +1,6 @@
 # Architecture — Deep Miner
 
-**Baseline:** 1.4.0-alpha.2 — revisão de estabilização local.  
+**Baseline:** 1.4.0 — fechamento aprovado.  
 **Estado:** stack Godot 4.8 + GDScript tipado; contratos-alvo e implementação distinguidos.  
 **Escopo:** arquitetura vigente; números em PROGRESSION.md e WORLD_GENERATION.md.
 
@@ -216,7 +216,7 @@ Invariantes:
 
 ## 8. Persistência e compatibilidade
 
-Implementado: `SaveService` grava `user://save.json` (schema 5), com envelope, checksum, temporário, backup e migração de schemas 1–4. Manter IDs e cópias de versões anteriores. Recusar gravação de save de schema futuro, inclusive quando há backup antigo; se não houver principal válido, proteger também backup de schema futuro (correção candidata desta estabilização).
+Implementado: `SaveService` grava `user://save.json` (schema 5), com envelope, checksum, temporário, backup e migração de schemas 1–4. Manter IDs e cópias de versões anteriores. Recusar gravação de save de schema futuro, inclusive quando há backup antigo; se não houver principal válido, proteger também backup de schema futuro (correção de estabilização incorporada à 1.4.0).
 
 - Permanentes: depósito, upgrades, recorde, descobertas, elevador encontrado e processos de forja.
 - Mina ativa: seed, snapshot compactado dos blocos, mapa explorado, estruturas e saque, posição, queda, vida, mochila, cristais, buffs e bússola. Não salva rachaduras parciais nem pavios acesos.
@@ -257,3 +257,9 @@ Revisar a arquitetura quando houver mudança aprovada de stack, alteração rele
 - Chunks, luz pixelada, buffs, forja, save ativo e descoberta já implementados: não classificar como funcionalidades futuras.
 
 Os contratos anteriores e decisões são rastreáveis nos planos 1.1/1.2/1.3/1.4 e ADRs 001–017.
+
+## 13. Controle de versão Godot
+
+- Manter `project.godot` (configurações, versão da aplicação e entradas), `*.import` individuais (metadados/presets/UID dos assets) e `*.uid` versionados, bem como fontes, cenas e recursos.
+- Ignorar `.godot/` e `*.translation`, conforme o `.gitignore` já existente. A pasta `.godot/imported/` contém artefatos recriados pelo editor.
+- Conferir o diff de `project.godot` e de arquivos `*.import` após abrir o projeto. Não commitar mudanças incidentais desnecessárias; preservar mudanças de configuração intencionais, como a versão de release. Não ignorar indiscriminadamente esses arquivos.

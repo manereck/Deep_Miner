@@ -2,14 +2,27 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
-## [Não publicado — candidato de estabilização sobre 1.4.0-alpha.2]
+## [1.4.0] — 2026-12-31 (fechamento aprovado)
 
-- Corrige a ordem de verificação da versão do save: um arquivo de schema futuro não pode ser recuperado/substituído por um backup antigo; backup futuro sem principal válido também impede escrita.
-- Adiciona regressões de proteção dos arquivos e consolida documentação vigente.
-- Sem alterações de balanceamento, conteúdo, versão ou gerador. Só considerar publicado após integração e aceite.
+Consolida a apresentação da linha 1.3 e os recursos das alphas da 1.4, com balanço atual aceito pelo responsável. Publicação e criação da tag dependem do commit de release.
+
+### Consolidado
+- Golden, produção temporizada em até três forjas, armazenamento central, equipamentos e novas receitas.
+- Acampamento, cofre, chave, elevador e exploração contínua com geração v12.
+- HUD, inventário, áudio, arte, estatísticas e caminhos; modo desenvolvedor isolado.
+- Persistência da mina ativa, processos de forja e descoberta, com schema 5.
+
+### Corrigido e validado
+- Proteção de saves futuros: não recuperar/sobrescrever o principal de schema futuro por backup antigo; proteger backup futuro quando não há principal válido.
+- Testes de regressão e documentação atualizada. Sem alterações de conteúdo, custos, dano, gerador ou schema em relação à alpha estabilizada.
+- Aceite do responsável: progressão, mochila, forjas, acesso a Golden, recursos, equipamentos, interface/gráficos/sons e reabertura de jogo; nenhum bug lembrado na sessão.
+
+### Adiado
+- Desmoronamentos gerais, terreno instável anunciado, sala de desafio e troca de mina paga. Não são parte da 1.4.0.
+- Evidências adicionais de migração com save real, teste com novatos, matriz manual de forjas/estruturas e validação de exportação ficam registradas no documento de release. Ver [RELEASE_1.4.0.md](RELEASE_1.4.0.md).
 
 
-## [1.4.0-alpha.2] — em teste
+## [1.4.0-alpha.2] — histórico da alpha
 
 ### Adicionado
 - **Modo desenvolvedor** (F4): voar e atravessar paredes, não tomar dano, ver o mapa todo, minerar e forjar na hora, mochila sem limite, itens, nível de cada melhoria e atalhos para a base, Golden, acampamento, cofre e chave. Roda em uma cópia do save, refeita cada vez que é ligado; o jogo normal não muda.

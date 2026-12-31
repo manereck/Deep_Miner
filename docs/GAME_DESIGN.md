@@ -1,7 +1,7 @@
 # Game Design — Deep Miner
 
-**Baseline operacional:** 1.4.0-alpha.2 — em validação; revisão de estabilização local.
-**Hierarquia:** o [GDD](GDD.md) define visão e pilares. Este arquivo descreve o jogo atual; ADRs e changelog preservam a evolução. Valores de balanceamento refletem a configuração vigente, não aprovação definitiva.
+**Baseline operacional:** 1.4.0 — aceite do responsável; valores vigentes da release.
+**Hierarquia:** o [GDD](GDD.md) define visão e pilares. Este arquivo descreve o jogo atual; ADRs e changelog preservam a evolução. Valores refletem a configuração vigente, aceita na sessão do responsável; seguem sujeitos a ajustes futuros mediante evidência.
 
 ## 1. Ciclo e experiência
 
@@ -43,7 +43,7 @@ Uma mina contínua, gerada por seed: superfície, terra/pedra, Cavernas Cristali
 
 HUD fixa com vida, peso e ferramenta; avisos, buffs e indicadores contextuais quando necessários. Inventário completo no E. F3 mostra desempenho; F4 abre modo desenvolvedor isolado; L reduz escurecimento; F11 alterna tela cheia; Esc pausa, ajuda, volumes e relatório local de estatísticas e caminhos.
 
-Pixel art de 16×16, escala inteira de câmera e UI separadas. Estilo misterioso e colorido. Arte, som, legibilidade e desempenho ainda precisam de aceite humano na linha atual.
+Pixel art de 16×16, escala inteira de câmera e UI separadas. Estilo misterioso e colorido. Arte, som e interface foram aceitos pelo responsável para esta release; validação externa permanece pendente.
 
 ## 6. Persistência e invariantes
 
@@ -55,6 +55,6 @@ A mina, posição, vida, carga, cristais, buffs, mapa explorado, estruturas, dep
 - Depósito, produção, saque e derrota não podem duplicar nem apagar recursos indevidamente.
 - Não alterar regras, custos ou pilares sem ADR/aprovação. Regra vigente e números: [PROGRESSION.md](PROGRESSION.md), ADR 017 e changelog.
 
-## 7. Pendências de estabilização
+## 7. Aceite e manutenção
 
-Validar jogo normal, migração/retomada de save, forjas, Golden, elevador, acampamento/cofre, descoberta, áudio, HUD e desempenho na máquina do responsável. O plano de aceitação está em [ROADMAP.md](ROADMAP.md). Não declarar a versão concluída enquanto permanecerem bloqueadores ou falta de aprovação.
+O responsável aprovou o balanceamento e a apresentação atuais e confirmou fechamento/reabertura do jogo. Evidências, limitações da sessão e testes complementares estão em [RELEASE_1.4.0.md](RELEASE_1.4.0.md). Mudanças futuras requerem planejamento e validação próprios.
