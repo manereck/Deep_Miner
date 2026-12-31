@@ -1,20 +1,22 @@
 # Deep Miner
 
-**Documentação do projeto — release 1.4.0**
+**Versão executável 1.4.0 — planejamento aprovado da 1.5.0**
 
-Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. O jogador explora um mundo subterrâneo, minera blocos manualmente, coleta recursos, descobre regiões e estruturas e investe o que conquista em melhorias permanentes.
+Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. O jogador explora um mundo subterrâneo, minera blocos manualmente, coleta recursos, descobre regiões e estruturas e investe o que conquista em melhorias persistentes entre expedições. A 1.5.0 acrescentará um legado permanente entre Rebirths.
 
 ## Estado do projeto
 
-- **Versão:** 1.4.0 — fechamento aprovado pelo responsável em 31/12/2026; publicação após integração e tag.
+- **Versão:** 1.4.0 — fechamento aprovado em 31/12/2026; commit de fechamento `5121abe` e tag `v1.4.0` confirmados no GitHub.
 - **Apresentação 1.3.x:** aceita pelo responsável e consolidada na 1.4.0, sem retroagir tag.
 - **Conteúdo:** Golden, forjas, elevador, estruturas, save da mina, descoberta e modo desenvolvedor.
-- **Depois:** definir a experiência de longo prazo e planejar a próxima atualização; perigos ambientais seguem adiados.
+- **Próxima atualização:** [1.5.0 — plano aprovado](docs/RELEASE_1.5.0_PLAN.md), ainda não implementada. Volcanic Depths e Forgotten Depths, profundidade 150, Rebirth e árvore ancestral; três alphas e uma beta planejadas.
 - **Tecnologia:** Godot 4.8 + GDScript tipado.
 - **Direção visual:** pixel art; câmera lateral (side view).
 - **Mundo:** exploração subterrânea vertical, com regiões e áreas especiais.
 
 A linha 1.2.0 introduziu, em alphas, mochila por peso, armazenamento automático, chunks, iluminação, Cavernas Cristalinas, Complexo Abandonado, cristais e dinamite. A 1.3.0 cuida de HUD, arte e som; a 1.4.0 leva até Golden, com produção na base e estruturas raras.
+
+> O conteúdo jogável e os controles abaixo descrevem a 1.4.0. O plano da 1.5.0 não altera a versão executável.
 
 ## Como rodar
 
@@ -65,12 +67,14 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_discovery.
 | [PRE_EXPANSION_AUDIT.md](docs/PRE_EXPANSION_AUDIT.md) | Auditoria técnica anterior à expansão |
 | [RELEASE_1.1.0_PLAN.md](docs/RELEASE_1.1.0_PLAN.md) | Histórico do planejamento da 1.1.0 |
 | [RELEASE_1.2.0_PLAN.md](docs/RELEASE_1.2.0_PLAN.md) | Plano histórico da expansão 1.2.0 |
-| [RELEASE_1.3.0_PLAN.md](docs/RELEASE_1.3.0_PLAN.md) | Release em validação: HUD, arte e som |
+| [RELEASE_1.3.0_PLAN.md](docs/RELEASE_1.3.0_PLAN.md) | Histórico: HUD, arte e som (aceitos na 1.4.0) |
 | [TEST_REPORT_1.3.0.md](docs/TEST_REPORT_1.3.0.md) | Testes da 1.3.0 e o que falta validar |
 | [CREDITS.md](docs/CREDITS.md) | Origem da arte e dos sons |
 | [RELEASE_1.4.0_PLAN.md](docs/RELEASE_1.4.0_PLAN.md) | Plano histórico da linha atual, com perigos adiados |
 | [TEST_REPORT_1.4.0-alpha.2.md](docs/TEST_REPORT_1.4.0-alpha.2.md) | Evidências históricas da estabilização |
 | [RELEASE_1.4.0.md](docs/RELEASE_1.4.0.md) | Fechamento, evidências de aceite e notas da versão |
+| [RELEASE_1.5.0_PLAN.md](docs/RELEASE_1.5.0_PLAN.md) | Plano aprovado da próxima atualização, fases e critérios de teste |
+| [ADR 018](docs/decisions/018-release-1.5.0-content.md) | Decisões de expansão e Rebirth |
 | [PRE_RELEASE_AUDIT_1.2.0.md](docs/PRE_RELEASE_AUDIT_1.2.0.md) | Verificações técnicas antes da 1.2.0 |
 | [CHANGELOG.md](docs/CHANGELOG.md) | Histórico de versões |
 | [decisions/](docs/decisions/) | Decisões de projeto e ADRs, incluindo a ordem das próximas releases |
@@ -81,7 +85,7 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_discovery.
 2. Preferir sistemas configuráveis por dados em vez de regras duplicadas.
 3. Usar GDScript tipado e `Resource`s tipados para definições de conteúdo.
 4. Manter lógica de domínio testável sem depender de cenas ou nós.
-5. Preservar saves existentes por migrações explícitas e versionadas.
+5. Preservar saves existentes por migrações explícitas e versionadas; quando houver reset incompatível aprovado, avisar e preservar backup (caso da 1.5.0).
 6. Não tratar propostas de balanceamento como valores finais sem testes e aprovação.
 7. Registrar decisões importantes em ADRs e mudanças no changelog.
 8. Não declarar uma versão concluída antes de validar build, testes, migração de save e changelog.
@@ -94,4 +98,5 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_discovery.
 - `1.2.0`: mochila, chunks, iluminação, regiões e cristais.
 - `1.3.0-alpha.1–3`: apresentação (HUD, arte e som); aceita como parte da 1.4.0, sem tag final específica presumida.
 - `1.4.0`: conteúdo e estabilização; fechamento aprovado.
+- `1.5.0`: planejamento aprovado; alphas.1–3, beta.1 e lançamento após validação. Exceção explícita de compatibilidade de progressão: novo save, backup do anterior.
 - Incrementar MINOR para funcionalidades compatíveis; PATCH para correções; MAJOR para mudanças incompatíveis relevantes.

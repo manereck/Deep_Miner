@@ -1,13 +1,13 @@
 # GDD — Deep Miner
 
-**Versão:** 0.2.0  
+**Revisão documental:** 1.5.0 (visão e plano; baseline jogável 1.4.0)  
 **Estado:** baseline de visão e escopo inicial aprovado (histórico do MVP); regras vigentes da 1.4.0 estão em `GAME_DESIGN.md`, `PROGRESSION.md` e `WORLD_GENERATION.md`. O escopo do MVP abaixo é histórico, não uma lista de limitações atuais.
 
 ## 1. Visão geral
 
 Deep Miner é um jogo 2D de plataforma, mineração e exploração com estrutura roguelike. O jogador começa na superfície e realiza expedições cada vez mais profundas. Durante cada expedição, escava o terreno, coleta minérios, encontra cavernas, enfrenta perigos e decide quando continuar ou retornar.
 
-Os recursos protegidos e os avanços permanentes permitem fortalecer o minerador entre as expedições. O objetivo central é alcançar profundidades maiores e descobrir o que existe nas regiões subterrâneas.
+Os recursos protegidos e os avanços permanentes permitem fortalecer o minerador entre as expedições. O objetivo central é alcançar profundidades maiores e descobrir o que existe nas regiões subterrâneas. A expansão aprovada da 1.5.0 adiciona um objetivo de longo prazo: alcançar o santuário, reiniciar o ciclo voluntariamente e construir um legado ancestral que torna novas minas diferentes e mais recompensadoras. Ainda não implementado.
 
 ## 2. Fantasia do jogador
 
@@ -19,7 +19,8 @@ O jogador deve sentir que é um minerador explorando um subsolo desconhecido: ab
 2. **Mineração manual:** o jogador escolhe blocos e executa a ação de quebrá-los.
 3. **Descoberta:** cavernas, recursos, estruturas e eventos dão variedade às expedições.
 4. **Risco e recompensa:** continuar explorando pode render mais, mas aumenta o risco de perder recursos.
-5. **Progressão entre expedições:** melhorias permanentes tornam futuras tentativas mais capazes.
+5. **Progressão entre expedições:** melhorias do ciclo tornam futuras expedições mais capazes.
+6. **Legado ancestral (alvo 1.5.0):** progressão persistente entre Rebirths, especialização por ordem de aquisição e expansão futura por novas regiões, sem exigir combate.
 
 ## 4. Gênero e apresentação
 
@@ -41,6 +42,8 @@ O jogador deve sentir que é um minerador explorando um subsolo desconhecido: ab
 7. Encerrar a expedição por retorno ou derrota.
 8. Converter parte dos ganhos em melhorias permanentes.
 9. Iniciar uma nova expedição.
+
+Na 1.5.0 está aprovado um segundo laço acima das expedições: explorar até Forgotten Depths → pagar Santuário I e receber Essências → escolher melhorias permanentes → reiniciar mina e progresso de ciclo → explorar novamente com legado. O jogador pode continuar o ciclo atual antes de decidir reiniciar.
 
 ## 6. Escopo do primeiro MVP
 
@@ -84,5 +87,7 @@ Este arquivo é a **fonte da verdade para visão, pilares, experiência e escopo
 - `WORLD_GENERATION.md`: regras de geração do mundo.
 - `PROGRESSION.md`: economia, morte e melhorias.
 - `ROADMAP.md`: fases e critérios de entrega.
+
+O escopo-alvo e suas fases estão no [plano 1.5.0](RELEASE_1.5.0_PLAN.md) e na [ADR 018](decisions/018-release-1.5.0-content.md); nenhum desses objetivos deve ser apresentado como implementado antes de sua alpha.
 
 Questões de balanceamento ainda abertas devem ser registradas no documento de sistema correspondente, sem alterar silenciosamente os pilares aprovados.

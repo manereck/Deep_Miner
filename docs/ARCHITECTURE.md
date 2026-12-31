@@ -263,3 +263,33 @@ Os contratos anteriores e decisões são rastreáveis nos planos 1.1/1.2/1.3/1.4
 - Manter `project.godot` (configurações, versão da aplicação e entradas), `*.import` individuais (metadados/presets/UID dos assets) e `*.uid` versionados, bem como fontes, cenas e recursos.
 - Ignorar `.godot/` e `*.translation`, conforme o `.gitignore` já existente. A pasta `.godot/imported/` contém artefatos recriados pelo editor.
 - Conferir o diff de `project.godot` e de arquivos `*.import` após abrir o projeto. Não commitar mudanças incidentais desnecessárias; preservar mudanças de configuração intencionais, como a versão de release. Não ignorar indiscriminadamente esses arquivos.
+
+## 14. Contratos-alvo 1.5.0 (a implementar)
+
+A stack e a divisão de módulos permanecem. Os nomes abaixo são responsabilidades propostas, não classes já existentes. Ver [ADR 018](decisions/018-release-1.5.0-content.md) e [plano da release](RELEASE_1.5.0_PLAN.md).
+
+### 14.1. Separar estado de ciclo e legado
+- Progression/Economy: equipamento, depósito, descobertas operacionais, desbloqueios, forjas, medidores, elevadores por ciclo. Manter distinção de carga e depósito. Descarte valida ID, quantidade positiva e estoque, muta atomicamente e atualiza peso, sem spawn.
+- Estado ancestral: contador de Rebirth e nível do santuário independentes, Essências (inteiras não negativas), nós comprados por ID/nível, histórico de equipamentos realmente adquiridos, recordes/estatísticas gerais; conquistas do ciclo com IDs e flags, morte do ciclo separada de mortes históricas. Persistir estado de transição e identificador único de ciclo/operação.
+- Progression centraliza cálculo de bônus e pré-requisitos; não aplicar efeitos incrementais duas vezes ao carregar. Dados de árvore em Resources/configuração, IDs estáveis e tabelas de custo por nível. Geração recebe snapshot imutável dos modificadores de legado. Alteração de parâmetros só na próxima mina.
+- Core coordena Rebirth e transições, não duplica regras econômicas; World/Generation mantêm estado de mina; Stats registra ciclo e legado de forma separada. UI só envia intenções, mostra prévia, benefícios, custo e bloqueios.
+
+### 14.2. Transação de Rebirth
+Proposta de protocolo recuperável (nomes internos a definir):
+1. Validar interação física com santuário, estado normal sem operação pendente, custo completo no depósito e elegibilidade das conquistas. Prévia sem mutações.
+2. Após confirmação, persistir atomicamente estado de operação pendente com ID do ciclo, pagamento debitado, recompensa creditada uma única vez, saldo e fase de aquisição ancestral. Bloquear retorno à exploração/novos pagamentos enquanto pendente; gravação inválida não confirma operação.
+3. Compras por ID/nível validam fase, saldo, pré-requisitos, histórico e revelação. Cada compra atualiza estado e saldo juntos. Não liberar compras pelo terminal/base ou consulta simples no santuário.
+4. Ao finalizar, gerar nova seed/mapa com legado, resetar estado comum e aplicar heranças uma vez. Persistir novo ciclo e marcar operação concluída no mesmo checkpoint recuperável. Se falhar, retomar mesma operação, nunca pagar/recompensar novamente. Não cair em fallback para save anterior que permita duplicar operação; usar validação e checkpoints/identificadores consistentes.
+5. Manter estatísticas/histórico/configurações durante Rebirth, não copiar inventário ou processos antigos. Modo dev isolado, sem propagação a legado normal. N provisório não pode contornar este contrato; separar troca de mina de teste de progressão normal antes da release.
+
+### 14.3. Geração e save
+- Schema 5 e gerador v12 são vigentes 1.4.0. Incrementar schema na primeira mudança incompatível (número concreto conforme implementação) e gerador quando seed muda de resultado. Rever MineSave e validação de dimensão fixa/compactação, WorldGrid, limites de chunks/câmera, position bounds, estruturas e snapshots com profundidade 150; armazenar dimensões e parâmetros de legado de forma inequívoca.
+- Autor aprovou início de progresso novo na 1.5.0, incompatível com 1.4.0. Antes de substituição, detectar versão, mostrar aviso e preservar cópia verificável do save anterior e arquivos de progresso associados, sem sobrescrever backups e sem importar progresso. Configurações podem ser preservadas; histórico antigo fica no backup, estatísticas novas devem identificar nova linha. Se backup falhar, não sobrescrever. Preservar proteção contra schema futuro, corrupção e downgrade; não modificar saves reais em testes.
+- Rebirth é distinto dessa transição inicial: mantém o legado da própria 1.5 e stats gerais. Persistir conquistas, operação pendente, árvore, melhorias globais, dispositivos, estado dos dois elevadores e instâncias de produção; IDs dos elevadores independentes, sala e interação estáveis. Reavaliar rollback de save após crash para não replicar recurso.
+
+### 14.4. Integração dos sistemas
+- Production: mesmo Forge/Progress compartilhado por UI base e terminais; global avançada altera capacidade de receitas, não cria estações. Um terminal valida elevador restaurado e upgrade; mantém recursos/produtos no depósito, sem depositar mochila. Não duplicar cronômetros, callbacks ou slots ao abrir/fechar interfaces.
+- Generation/Structures: posicionamento determinístico separado da interação e do saque. Estruturas opcionais podem faltar; bússola filtra por presença/eligibilidade. Novo alvo não remove regra de não gastar sem alvo. Perigos lava/vapor/desmoronamento com telemetria, sinal antes de ativações periódicas/queda e estado coerente em chunks; shader/variação de cor é apresentação, não fonte de dano.
+- Mining: adaptar seleção de múltiplos alvos sem abandonar validação por bloco e recompensa única; orçamento de carga deve refletir o estado após cada quebra em ordem determinística. Alcance estendido não permite atravessar paredes; UI indica alvos válidos.
+- Instrumentos usam coordenadas de mundo/grade e referência comum de base/superfície, não pixels da câmera. UI não revela região ou coordenadas antes de upgrade adquirido; posição válida nos limites.
+- Testabilidade: isolar regras de legado, transação, custos, perigos, buffs e exatidão de inventário; cobertura de crash/reload, modo dev, snapshot e geração. Nenhuma refatoração ampla sem benefício/cobertura. Gates de cada alpha e beta estão no plano.

@@ -99,3 +99,34 @@ As Cavernas Cristalinas e o Complexo passam de 40 para 42 colunas e encostam na 
 ## Gerador v12 (1.4.0-alpha.2)
 
 Golden ganha quatro salões, um por quarto da largura: 19 a 27 blocos de largura e até 8 de altura, com pontas no teto e uma coluna. Eles nunca tocam a sala do elevador. Os veios sobem para 57 de ouro e 18 de ferro, para compensar a rocha aberta. Acima de Golden nada muda.
+
+## Geração-alvo 1.5.0 (não implementada)
+
+A versão do gerador será incrementada na alpha que alterar resultados. Profundidade máxima jogável 150 tiles (não confundir altura do array, índice de linha e profundidade relativa); largura 120 e tile 16×16 como referência de continuidade. A altura física deve ser derivada da convenção de superfície e validada contra as bordas.
+
+| Região | Profundidade de design | Conteúdo |
+|---|---|---|
+| Regiões atuais | até ~60 | preservar jogabilidade/áreas e distribuição de baseline quando possível |
+| Golden | ~60–90 | manter identidade e elevador existente |
+| Volcanic Depths | 90–120 | tungstênio, obsidiana, lava e vapor |
+| Forgotten Depths | 120–150 | pedra e cristal ancestral, desmoronamentos, escuridão |
+
+Definir regra única de fronteira (por exemplo [90,120) e [120,150] no domínio de profundidade); testar limite inferior/superior, não sobrepor tile entre regiões. Fixar pontos da Golden/segundo elevador/Santuário I e assegurar alcance físico. Novas regiões podem ser introduzidas abaixo de Volcanic e antes de Forgotten em futuras releases; santuário permanece região final daquele conteúdo, não cresce por contador de Rebirth.
+
+### Variação vulcânica
+Cor gradativa laranja (90–100), vermelho-alaranjado (100–110), vermelho profundo (110–120), com transição não perfeitamente horizontal; mesma dureza e drop de pedra. Variação visual determinística e independente de distribuição. Mais lava/vapor em profundidade, área inicial segura para obter obsidiana e tungstênio; avisos, rotas/alternativas exploráveis, sem bloqueio obrigatório de equipamento antes de obter materiais.
+
+### Estruturas opcionais e fixas
+| Estrutura | Região | Conteúdo | Frequência candidata |
+|---|---|---|---|
+| Posto de mineração abandonado | Volcanic | recursos processados/variados, sem forja avançada funcional | 0–2 |
+| Depósito vulcânico | Volcanic | concentração de tungstênio/obsidiana/ouro | 0–4 |
+| Câmara ancestral | Forgotten | pedra/cristal/recompensa e conquista de descoberta | 0–2 |
+| Gruta de cristais | Forgotten | concentração de cristais/luz visual | 0–3 |
+| Elevador Forgotten | Forgotten | transporte/terminal | exatamente 1 |
+| Santuário I | Forgotten | Rebirth | exatamente 1 |
+
+Os máximos são referências, não garantia de contagem ou taxa. A decisão final permite ausência de cada tipo opcional; substitui a proposta anterior de mínimos garantidos. Distribuir horizontalmente sem sobrepor estruturas fixas ou ocupar zonas inviáveis. Evitar colocar fontes únicas de progressão em estruturas opcionais. Validar recursos suficientes para custo do santuário e uma rota viável de ferramentas/proteções em cada seed; reserva determinística/realocação dentro de limites se geração aleatória falhar. Considerar custos de infraestrutura opcionais sem reduzir a quantidade essencial a zero. Bússola aprimorada consulta estruturas presentes e elegíveis, nunca aponta para estrutura inexistente.
+
+### Legado e testes
+Separar sorteios de faixas, estruturas e minério para limitar regressão de seeds antigas; registrar versão, seed e parâmetros de geração ancestrais no snapshot. Abundância e raridade só afetam novas minas, com limites de espaço e invariantes; mesma entrada produz mesma mina. Aumentar capacidade da serialização independente do tamanho 120×98 antigo. Revisar limites de chunks, posição e câmera; verificar profundidade/fim da mina nos relatórios. Testes >=1.000 seeds e cenários extremos conforme [plano](RELEASE_1.5.0_PLAN.md). Não adotar valores de distribuição não testados como configuração vigente.

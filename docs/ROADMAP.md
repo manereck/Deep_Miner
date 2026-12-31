@@ -1,6 +1,6 @@
 # Roadmap — Deep Miner
 
-**Versão de fechamento:** 1.4.0, aprovada pelo responsável em 31/12/2026. A publicação exige commit e tag; não presumir que o repositório remoto já foi atualizado.
+**Versão de fechamento:** 1.4.0, aprovada pelo responsável em 31/12/2026. Commit de fechamento `5121abe` e tag `v1.4.0` confirmados no GitHub. Próxima linha 1.5.0 em planejamento aprovado.
 
 ## Histórico
 
@@ -17,19 +17,27 @@ A fase 5 da 1.4 (desmoronamentos gerais e terreno instável anunciado), sala de 
 ## Fechamento da 1.4.0
 
 - [x] Auditoria, correção de proteção de save futuro, teste de regressão e consolidação documental na cópia local.
-- [x] Autor informa aplicação do pacote anterior (a integração efetiva no Git será confirmada pelo responsável).
+- [x] Autor informou aplicação do pacote anterior; o commit de fechamento está presente no GitHub.
 - [x] Aceite manual do responsável: jogabilidade, balanceamento, interface/gráficos/sons e fechamento/reabertura; nenhum bug lembrado.
 - [x] Estatísticas da sessão de 27min34s analisadas.
 - [x] Versão 1.4.0, changelog, documentação operacional e registro de release preparados.
-- [ ] Commit de estabilização, commit de release e tag v1.4.0 no repositório pelo responsável.
+- [x] Commit de fechamento e tag `v1.4.0` verificados no GitHub; tag aponta para `5121abe7eb6fe71cb168769a168c8aa4589c792d`.
 
-As evidências técnicas e manuais, bem como verificações adicionais ainda não realizadas, estão em [RELEASE_1.4.0.md](RELEASE_1.4.0.md). Fechamento aprovado não equivale a publicação ou certificação de todos os cenários.
+As evidências técnicas e manuais, bem como verificações adicionais ainda não realizadas, estão em [RELEASE_1.4.0.md](RELEASE_1.4.0.md). Publicação da tag confirmada; não equivale a certificação de todos os cenários.
 
-## Após 1.4.0
+## 1.5.0 — planejamento aprovado
 
-1. Definir a experiência de longo prazo e o motivo para começar uma nova mina.
-2. Definir metas de exploração após Golden e variedade entre expedições.
-3. Discutir escopo e prioridades da próxima versão.
-4. Planejar e documentar antes de implementar.
+| Marco | Escopo | Estado |
+|---|---|---|
+| Planejamento | ADR 018, especificação, parâmetros de referência | Aprovado |
+| alpha.1 | Fundação do mapa/save, descarte, instrumentos, amuletos | Pendente |
+| alpha.2 | Volcanic + Forgotten, recursos, equipamentos, riscos, estruturas, forjas, bússola | Pendente |
+| alpha.3 | Elevadores/terminais, santuário, Rebirth, Essências, árvore | Pendente |
+| beta.1 | Teste e balanceamento do ciclo, regressões, auditoria | Pendente |
+| 1.5.0 | Fechamento após aceite e tag | Pendente |
 
-Perigos ambientais anunciados continuam candidatos. Não há nova versão, conteúdo, balanceamento ou combate aprovado.
+Detalhes e critérios: [RELEASE_1.5.0_PLAN.md](RELEASE_1.5.0_PLAN.md), [ADR 018](decisions/018-release-1.5.0-content.md). A experiência de longo prazo está definida: Rebirth voluntário e ilimitado com legado; não há duração-alvo fixa. A 1.4.0 continua a versão jogável até as alphas.
+
+## Além da 1.5.0
+
+Candidatos não comprometidos: camadas entre Volcanic e Forgotten, Santuário II e posteriores, armazenamento remoto, mochila 800, novos equipamentos/recursos, narrativa, itens posicionáveis e combate. Nenhum é escopo da 1.5.0.

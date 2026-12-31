@@ -2,9 +2,18 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [Unreleased] — planejamento 1.5.0
+
+### Planejado (não implementado)
+- Plano da atualização 1.5.0 e ADR 018 aprovados; baseline jogável 1.4.0 mantida.
+- Duas regiões até profundidade 150, novos materiais/equipamentos/forjas, estruturas e perigos, terminal remoto, descarte e instrumentos.
+- Rebirth voluntário ilimitado no Santuário I, Essências, conquistas, árvore ancestral e heranças.
+- Novo progresso na 1.5.0 com backup do save 1.4.0; três alphas e uma beta planejadas.
+- Nenhuma entrega de código, arte, save, gerador ou balanceamento executável neste registro. Ver [plano](RELEASE_1.5.0_PLAN.md).
+
 ## [1.4.0] — 2026-12-31 (fechamento aprovado)
 
-Consolida a apresentação da linha 1.3 e os recursos das alphas da 1.4, com balanço atual aceito pelo responsável. Publicação e criação da tag dependem do commit de release.
+Consolida a apresentação da linha 1.3 e os recursos das alphas da 1.4, com balanço atual aceito pelo responsável. Commit de release `5121abe` e tag `v1.4.0` confirmados posteriormente no GitHub.
 
 ### Consolidado
 - Golden, produção temporizada em até três forjas, armazenamento central, equipamentos e novas receitas.

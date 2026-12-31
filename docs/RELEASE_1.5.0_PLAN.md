@@ -1,0 +1,131 @@
+# Release 1.5.0 — Plano de produção
+
+**Projeto:** Deep Miner  
+**Data:** 2026-12-31  
+**Estado:** planejamento conceitual aprovado; implementação não iniciada neste pacote.  
+**Baseline executável:** 1.4.0 (Godot 4.8, GDScript tipado, gerador v12, schema 5).  
+**Decisão:** [ADR 018](decisions/018-release-1.5.0-content.md).
+
+## 1. Objetivo
+
+Atualização grande, de foco misto (conteúdo, qualidade de vida e progressão sistêmica). Manter o ciclo inicial aceito na 1.4.0; expandir a mina até profundidade 150 e transformar a chegada ao fundo em um objetivo recorrente: Rebirth voluntário, com recompensa permanente. A experiência deve alternar exploração relaxante e desafio ambiental, sem tornar combate o centro do jogo.
+
+Regras de gameplay vigentes continuam em [GAME_DESIGN.md](GAME_DESIGN.md); valores e receitas-alvo em [PROGRESSION.md](PROGRESSION.md); geração em [WORLD_GENERATION.md](WORLD_GENERATION.md); contratos técnicos em [ARCHITECTURE.md](ARCHITECTURE.md). Os valores novos são referências iniciais de balanceamento, mesmo quando aprovados para testes. Não constituem evidência de implementação ou de teste.
+
+## 2. Escopo aprovado
+
+| Sistema | Entrega |
+|---|---|
+| Mundo | Golden preservada; Volcanic Depths (90–120), Forgotten Depths (120–150), mina finita com profundidade máxima 150 |
+| Mineração | Tungstênio, obsidiana, pedra ancestral, cristal ancestral; picaretas Tungstênio e Aço Tungstênio (esta última opcional) |
+| Produção | Melhoria global das forjas existentes (inclusive desbloqueadas depois), receitas novas, terminais nos dois elevadores |
+| Equipamentos | Botas vulcânicas, traje térmico, amuleto de obsidiana, mochila 600 e iluminação ancestral opcional |
+| Exploração | Três medidores sequenciais; uma melhoria da bússola; quatro estruturas especiais opcionais |
+| Perigos | Lava e vapor na Volcanic; escuridão e desmoronamentos telegrafados na Forgotten |
+| Qualidade de vida | Descarte imediato por quantidade, sem confirmação ou objeto no chão |
+| Rebirth | Santuário I, custo fixo em armazenamento, reset completo do ciclo, repetir ilimitadamente |
+| Legado | Essências, conquistas, árvore de cinco ramificações, escolhas permanentes, equipamentos herdados |
+| Compatibilidade | Novo progresso para jogadores 1.4.0; aviso e preservação de backup antigo |
+
+### 2.1. Descarte e instrumentos
+- Inventário permite selecionar recurso e quantidade (inicialmente 1; selecionar tudo por ação explícita). Descartar executa imediatamente, sem confirmação e sem spawn de item. Validar estoque real e liberar peso; não destruir ferramentas, chave ou melhorias essenciais. Cristais e outros itens especiais respeitam seus contratos de armazenamento. A regra de golpe final só autoriza quebra quando o drop cabe; após descartar, a mineração volta a funcionar.
+- Medidores adquiridos em ordem: profundidade (em tiles a partir da referência de superfície), horizontal (tiles a partir da referência da base, negativo à esquerda e positivo à direita), região atual. Cada indicador aparece apenas após desbloqueio; não alterar controles vigentes sem necessidade.
+- Revisar amuletos: retenção 0/15/30/45/60% (último nível obsidiana), teto de retenção total 80% com bônus ancestrais. Manter arredondamento e proteção de depósito compatíveis com regra de derrota; validar unidades inteiras e extremos.
+
+### 2.2. Mundo, UI e identidade
+- Volcanic: pedra da região muda gradualmente do alaranjado ao vermelho escuro entre profundidades 90–120; mesma resistência em todas as variações, sem item novo por cor. Lava e vapor aumentam de frequência com profundidade. Primeiro trecho acessível com picareta de aço e sem equipamentos térmicos para colher materiais das proteções; trechos fundos exigentes, sem bloqueio artificial ou imunidade total. Jatos avisam antes de ativar. Sem barra de temperatura, rochas instáveis ou combate nesta região.
+- Forgotten: rochas escuras, azul/roxo/cinza, ruínas, câmaras, luz de cristais, escuridão forte; desmoronamento precedido por poeira/som/indicação visual, com tempo de reação. Sem novos pisos frágeis. Iluminação ancestral é opcional, nunca requisito rígido do santuário.
+- Tungstênio precisa de aço para extração; materiais ancestrais exigem tungstênio (ou melhor). Obsidiana serve proteção, infraestrutura e pagamento do santuário; não há picareta de obsidiana. Evitar toda receita circular.
+- Pedra ancestral serve construção/restauração e infraestrutura; **não** é pagamento direto do Santuário I. Cristal ancestral serve energia, iluminação e santuário; não pode converter diretamente em Essências. Fragmento ancestral e enxofre não fazem parte do escopo.
+- Estruturas especiais: posto de mineração abandonado, depósito vulcânico, câmara ancestral e gruta de cristais. Cada tipo pode faltar em uma seed. Recursos essenciais existem fora delas; não depender de saque aleatório para desbloquear Rebirth.
+- Uma única melhoria da bússola permite apontar para todas as quatro novas estruturas, preservando alvos existentes. A bússola da 1.4 é consumível (60 s); proposta técnica inicial: desbloquear variante/receita melhorada de uso único, manter duração e regra de não consumir sem alvo elegível até teste. Sem segundo detector ou mapa de coordenadas exatas.
+
+### 2.3. Produção e transporte
+- Melhoria global de metalurgia comprada uma vez por ciclo, mesmo com somente uma forja. Todas as forjas já desbloqueadas e futuras recebem receitas avançadas. Máximo de três estações; receitas convencionais continuam. Produção com tempo, carvão opcional e sem progresso offline.
+- Golden permanece com elevador existente; Forgotten tem elevador próprio, fixo e descoberto fisicamente antes da restauração. Cada terminal de produção remota exige melhoria individual após restauração. Permite consultar progresso, iniciar/gerenciar/cancelar receitas das mesmas forjas centrais e usar seus insumos já protegidos. Não cria slots extras, não deposita carga nem retira materiais remotamente; saídas e devoluções vão ao depósito da base.
+- Acesso remoto ao armazenamento, equipamentos posicionáveis e construção livre ficam fora da release.
+
+## 3. Rebirth e persistência do legado
+
+### 3.1. Fluxo
+1. Encontrar o Santuário I na Forgotten Depths.
+2. Consultar materiais disponíveis no depósito, conquistas, recompensa prevista, árvore e efeitos do reset. Pode sair sem executar.
+3. Confirmar Rebirth voluntariamente, com todos os materiais necessários disponíveis (nenhum outro marco obrigatório de ativação; ferramentas/ambiente impõem progressão natural).
+4. Receber 5 Essências base mais bônus elegíveis (até 12); saldo anterior permanece. Abrir fase de aquisição ancestral, exclusiva da operação de Rebirth, antes de gerar a próxima mina. Comprar nós válidos ou continuar guardando saldo. Aplicar a operação de forma recuperável, sem duplicar recompensa/custo após fechar o jogo.
+5. Reiniciar o ciclo inteiro: mina/seed, mochila, depósito, ferramentas, equipamento, medidores, melhorias comuns, elevadores, terminal, forja/insumos/processos, descoberta operacional, cristais, buffs e conquistas do ciclo. Gerar próxima mina com parâmetros ancestrais e aplicar somente heranças adquiridas. Preservar configurações, legado, saldo, histórico de equipamento realmente adquirido, contagem de ciclos e estatísticas gerais; distinguir registros por ciclo.
+6. Repetir Santuário I indefinidamente, sem ampliar a mina por Rebirth. Derrotas e expedições comuns não executam Rebirth. N/mundo de testes não deve permitir pagamento repetido nem acesso a compras/recompensas no modo normal.
+
+### 3.2. Custo de ativação aprovado para testes
+
+| Material (depósito) | Quantidade |
+|---|---:|
+| Lingote de cobre | 15 |
+| Aço | 16 |
+| Lingote de ouro | 12 |
+| Obsidiana | 30 |
+| Cristal ancestral | 10 |
+
+Custo fixo dentro do Santuário I, sem crescimento automático por número de Rebirths. Nenhum tungstênio, pedra ancestral ou fragmento como requisito direto. A picareta de Aço Tungstênio é opcional. Novas versões podem ajustar a economia e acrescentar outros níveis de santuário, sem atrelar a profundidade ao número de vezes que o jogador repetiu o nível I.
+
+### 3.3. Conquistas
+
+| Marco do ciclo | Essências extras |
+|---|---:|
+| Elevador Golden restaurado | 1 |
+| Elevador Forgotten restaurado | 1 |
+| Metalurgia avançada | 1 |
+| Picareta Tungstênio | 1 |
+| Picareta Aço Tungstênio | 2 |
+| Mochila vulcânica | 1 |
+| Encontrar uma câmara ancestral | 2 |
+| Iluminação ancestral | 1 |
+| Três forjas desbloqueadas | 1 |
+| Ciclo sem morrer | 1 |
+| **Total adicional máximo** | **12** |
+
+5 base + 0–12 bônus = 5–17 Essências. Cada conquista só contabiliza uma vez por ciclo; equipamento herdado elegível conta. Câmara pode não existir, portanto 17 não é garantido. Derrota invalida somente o bônus sem morte, não obriga reiniciar. Não premiar materiais excedentes nem gerar Essência por mineração direta. Estatísticas do modo dev não alimentam legado.
+
+### 3.4. Árvore permanente
+- Cinco ramos: mineração, exploração, preparação, sobrevivência, produção. Custos iniciais e níveis candidatos em PROGRESSION. Compras definitivas, sem redistribuição; saldo acumula indefinidamente. Não há exclusão mútua entre ramos.
+- Revelar novos nós conforme avanço/pré-requisitos; no santuário pode consultar nós revelados mesmo sem Rebirth, comprar somente na fase de aquisição após recompensa e antes de reinício. Na base, apenas após primeiro Rebirth: consultar bônus e nós já adquiridos e saldo, sem compra ou lista de nós futuros.
+- Heranças exigem histórico de aquisição e pré-requisitos da árvore; não contam a simples visualização de uma receita como aquisição. Não conceder equipamentos futuros ainda não adquiridos pelo jogador.
+- Mineração múltipla de até 2/3 blocos, cara, mantém regras por alvo (alcance, visibilidade/obstrução, ferramenta, resistência e mochila) e determinismo de drops. Não duplicar saque nem quebrar atrás de parede.
+- Melhorias de geração afetam próxima mina, não modificam snapshot ativo. Limitar abundância e frequência ao espaço e invariantes de geração. Limite combinado de retenção do amuleto: 80%.
+
+## 4. Fora do escopo
+- Alteração ampla da economia inicial até Golden; combate, inimigos, chefes; construção livre e objetos posicionáveis; barra térmica.
+- Armazenamento remoto pelos elevadores; quarta forja; duas melhorias de bússola; mochila 800; fragmento ancestral, enxofre, novos explosivos.
+- Aumento automático da mina por Rebirth; Santuário II, novas camadas e equipamentos posteriores; geração infinita.
+- Meta fixa de duração de ciclo; números finais de balanceamento sem playtest.
+- Aproveitamento do progresso 1.4.0 no novo ciclo; manter backup e explicar mudança, sem apagar silenciosamente o save.
+
+## 5. Fases de produção
+
+| Versão | Escopo e dependência | Gate de saída |
+|---|---|---|
+| 1.5.0-alpha.1 | Fundação: expansão/snapshot do mapa, novo perfil/save, descarte, medidores, amuletos | 150 de profundidade sem erro; regressão 1.4, descarte/peso, instrumentos sequenciais, backup e versão futura protegida |
+| 1.5.0-alpha.2 | Agrupa antigas etapas 2 e 3: Volcanic + Forgotten; rochas/arte, riscos, quatro estruturas, materiais/receitas, forjas globais, picaretas, equipamento, mochila, bússola e luz | Geração determinística e alcançável, sem dependência circular; perigos sinalizados; custos/efeitos e produção testados |
+| 1.5.0-alpha.3 | Agrupa antigas etapas 4 e 5: dois elevadores e terminais, santuário, fluxo Rebirth, conquistas/árvore/legado completo | Ciclos sucessivos; persistência e recuperação sem duplicação; reset e heranças corretos; compras exclusivas |
+| 1.5.0-beta.1 | Auditoria e balanceamento, stats, testes técnicos/manuais, builds e documentação de fechamento | Todos os bloqueadores resolvidos e aceite do responsável |
+| 1.5.0 | Publicação após aceite, commit e tag | Tag no commit correto; versão executável e documentos coerentes |
+
+Documentação atual não altera project.godot, gerador, schema, scripts ou assets. A versão da aplicação e o changelog de entregas mudam em cada alpha implementada; não criar tag 1.5.0 por este plano.
+
+## 6. Plano de validação
+- Reexecutar os 24 scripts de testes da 1.4 (18 unitários, 6 integração) com isolamento de saves e importar/inicializar Godot 4.8; estender testes conforme implementação. Não contabilizar resultados antigos como novos.
+- Gerar pelo menos 1.000 seeds em amostras de configuração normal/ancestral; comparar mesma seed/configuração/versão, checar dimensões, bandas, sobreposição, recursos suficientes, estruturas fixas e optionalidade. Incluir seed sem cada estrutura rara, segurança da entrada vulcânica e acesso de retorno.
+- Inventário cheio e descarte parcial/total, peso exato, itens protegidos, tentativa inválida; mineração múltipla com bloqueios, alcance, resistência e capacidade insuficiente.
+- Amuleto todos os níveis, teto combinado e arredondamento; lava/vapor e sinal de desmoronamento; iluminação e bússola com/sem alvo; medidores nas fronteiras.
+- Forja convencional/avançada e melhoria antes/depois de forjas extras, carvão/cancelamento/fechar jogo, acesso via base/elevadores, não duplicação de instâncias, sem depósito remoto.
+- Save 1.4 real/de teste: aviso, backup validado, novo perfil sem progresso importado; proteção de schema futuro e fallback seguro de cópias. Snapshot 150, posição, perigos, elevador, saque e produção.
+- Santuário custo exato/insuficiente, recursos apenas no depósito, consulta sem compra, confirmação/saída, recompensa única, saldo acumulado, compras inválidas, heranças e reset. Testar interromper e reabrir antes/durante/depois de cada fase, inclusive fase de compras. Múltiplos ciclos no mesmo nível, nenhuma inflação dos custos, nova seed e parâmetros de geração.
+- Modo dev isolado; nenhuma tecla de teste, reset de mina, morte ou recarregamento concede Essências indevidas.
+- Playtests com responsável e idealmente novato: coleta e retorno, tempo no ciclo e evolução entre ciclos (sem duração-alvo), custos de equipamento, distribuição/raridade, perigos sem frustração, frequência de morte, balanço de Essências e estratégias. Registrar versão/seed/configuração e comparar com baseline normal.
+- Bloqueadores: perda/duplicação de save/itens, softlock, caminho/recursos impossíveis, recompensa repetível indevidamente, perda de progresso permanente, proteção excedendo teto, regressão grave, ausência de aceite, falha de build/teste crítico.
+
+## 7. Pendências de parametrização
+Pesos de itens novos; durações de receitas, vida de blocos e DPS final, probabilidades e dimensões das estruturas, frequência/dano/cooldown de riscos, custo de medidores, duração/alcance da bússola aprimorada, valores e pré-requisitos completos da árvore. PROGRESSION registra referências iniciais; WORLD_GENERATION registra critérios sem fixar distribuição ainda não testada. A decisão de não estabelecer duração-alvo continua válida.
+
+## 8. Definição de concluído
+Todas as funcionalidades aprovadas implementadas e documentadas como vigentes, testes e aceites registrados em relatório da versão; alterações de balanceamento e escopo aprovadas e rastreadas; build e versão coerentes; Git revisado e release marcada somente após aceite. Até então, esta página é especificação-alvo.
+

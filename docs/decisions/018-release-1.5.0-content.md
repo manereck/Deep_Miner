@@ -1,0 +1,23 @@
+# Decisão 018 — Expansão e progressão ancestral (1.5.0)
+
+**Data:** 2026-12-31  
+**Estado:** aprovada para planejamento pelo responsável; ainda não implementada.  
+**Substitui:** apenas para a 1.5.0, decisões de escopo de longo prazo deixadas abertas pela ADR 017. Não altera a baseline executável 1.4.0 ou o histórico.
+
+## Contexto
+A 1.4.0 foi aceita pelo responsável, que realizou o commit de fechamento e tag `v1.4.0` (confirmados no GitHub). A progressão até Golden foi considerada satisfatória. O objetivo agora é expandir verticalmente e oferecer motivo para continuar jogando após chegar ao fundo, sem descaracterizar a mineração manual.
+
+## Decisões
+1. Foco misto, escopo grande, exploração e desafio ambiental, sem combate novo. Profundidade 150, Volcanic Depths (90–120) e Forgotten Depths (120–150). Volcanic apresenta gradiente laranja/vermelho, mesma resistência, lava/vapor crescentes; Forgotten apresenta escuridão/desmoronamentos. Santuário I e segundo elevador fixos; quatro estruturas raras podem faltar.
+2. Tungstênio e obsidiana; pedra e cristal ancestral (sem fragmento); liga aço+tungstênio. Duas picaretas, Aço Tungstênio opcional. Botas/traje térmicos fortemente necessários nas profundezas, amuleto de obsidiana, mochila 600, iluminação ancestral opcional. Amuletos 15/30/45/60% de retenção, máximo combinado 80%.
+3. Melhoria global das três forjas, comprável com uma estação, preservando receitas convencionais. Terminal remoto por elevador, sem depósito remoto. Uma melhoria da bússola detecta todas as novas estruturas. Medidores em sequência profundidade/horizontal/região, descarte por quantidade imediato sem confirmação nem item no chão.
+4. Rebirth voluntário e ilimitado no Santuário I, pago somente do depósito: 15 cobre, 16 aço, 12 ouro (lingotes), 30 obsidianas, 10 cristais ancestrais. Sem escalonamento por ciclo. 5 Essências base + até 12 por conquistas; heranças contam, recompensa única por marco/ciclo.
+5. Reset completo do ciclo, legado preservado. Árvore com cinco ramos, compras durante o Rebirth, saldo acumulável e escolhas definitivas. Base consulta adquiridos após primeiro Rebirth; santuário revela nós gradualmente. Heranças exigem histórico de compra. Mina não aumenta a cada Rebirth; em futuras versões, regiões podem ser inseridas antes da Forgotten e níveis do santuário avançam no conteúdo.
+6. Iniciar todos os jogadores 1.4.0 com nova progressão, com aviso e backup não destrutivo. Não apagar save anterior silenciosamente.
+7. Três alphas agrupadas (fundação, expansão, Rebirth) e uma beta planejada. Custos e valores iniciais servem a testes; sem meta fixa de duração do ciclo.
+
+## Consequências
+- Definição de permanente passa a distinguir upgrades de ciclo (persistem entre expedições) de legado (persiste entre Rebirths).
+- Evoluir contratos de save e geração, economia e UI de forma explícita. Não fingir que as regras 1.5 já existem na 1.4.
+- Não expandir escopo com combate, construção posicionável, armazenamento remoto, mochila 800, detector separado ou Santuário II nesta release.
+- Plano e critérios em [RELEASE_1.5.0_PLAN.md](../RELEASE_1.5.0_PLAN.md); valores iniciais em [PROGRESSION.md](../PROGRESSION.md), geração em [WORLD_GENERATION.md](../WORLD_GENERATION.md).
