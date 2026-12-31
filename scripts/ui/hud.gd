@@ -10,8 +10,8 @@ const KEYS: Array[Array] = [
 	["A / D", "andar"], ["Espaço", "pular"], ["S + Espaço", "descer da plataforma"],
 	["Mouse", "mirar; segure para minerar"], ["E", "inventário, baú, elevador"], ["F", "usar o cristal guardado"],
 	["B", "usar a bússola"],
-	["N", "nova mina (na base)"], ["R", "resgate: conta como morte"], ["L", "clarear o escuro"],
-	["F3", "desempenho"], ["F11", "tela cheia"], ["Esc", "continuar / pausar"],
+	["N", "nova mina (na base)"], ["L", "clarear o escuro"],
+	["F3", "desempenho"], ["F4", "modo desenvolvedor"], ["F11", "tela cheia"], ["Esc", "continuar / pausar"],
 ]
 const TIPS: String = "Desça, colete e volte à base: entrar nela guarda a carga e cura.\n\nCair 6 blocos ou mais machuca. Morrer custa o que você carrega.\n\nO jogo salva sozinho: você continua de onde parou."
 const BAR: float = 78.0
@@ -58,6 +58,16 @@ func setup(inventory: Inventory, settings: GameSettings = null) -> void:
 	_debug.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_debug.visible = false
 	_root.add_child(_debug)
+	if DevMode.active:
+		var badge: PanelContainer = PanelContainer.new()
+		badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		badge.offset_top = 6
+		badge.offset_right = -6
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.add_child(UiStyle.label("MODO DESENVOLVEDOR   F4: painel   V: voar", UiStyle.ACCENT))
+		_root.add_child(badge)
+		_debug.offset_top += 28  # abaixo da faixa
 	_black.color = Color(0.02, 0.01, 0.03)
 	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -83,7 +93,7 @@ func refresh(health: int, progress: Progress, hint: String, effects: Dictionary[
 	var fill: float = float(weight) / progress.capacity()
 	_load.size.x = roundf(BAR * clampf(fill, 0.0, 1.0))
 	_load.color = Color("e8743b") if fill >= 0.9 else Color("d9a441")
-	_load_text.text = "%d/%d" % [weight, progress.capacity()]
+	_load_text.text = str(weight) if DevMode.has(&"bag") else "%d/%d" % [weight, progress.capacity()]
 	var pickaxe: UpgradeDefinition = UpgradeCatalog.find(&"copper_pickaxe")
 	_tool_icon.texture = pickaxe.icon_at(progress.pickaxe_level)
 	_tool_text.text = pickaxe.name_at(progress.pickaxe_level)
@@ -163,11 +173,11 @@ func show_exported(path: String) -> void:
 	body.add_child(_buttons([["Continuar (Esc)", toggle_help]]))
 
 
-func show_paths(path: String, trips: int) -> void:
-	var body: VBoxContainer = _open_screen("CAMINHOS", UiStyle.ACCENT)
-	body.add_child(_paragraph("O mapa de %d expedições foi aberto no navegador.\n\nTambém salvo em:" % trips if trips > 0
-		else "Nenhuma expedição registrada ainda. Saia da base, explore e volte!", 320))
-	if trips > 0:
+func show_paths(path: String, written: bool) -> void:
+	var body: VBoxContainer = _open_screen("RELATÓRIO", UiStyle.ACCENT)
+	body.add_child(_paragraph("Suas estatísticas e caminhos foram abertos no navegador.\n\nTambém salvos em:" if written
+		else "Não foi possível gravar o relatório.", 320))
+	if written:
 		var file: Label = _paragraph(path, 320)
 		file.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		body.add_child(file)
@@ -196,7 +206,7 @@ func _show_help() -> void:
 	side.add_child(_slider("Efeitos", _settings.effects_volume, _settings.set_effects_volume))
 	side.add_child(_slider("Ambiente", _settings.ambient_volume, _settings.set_ambient_volume))
 	columns.add_child(side)
-	body.add_child(_buttons([["Continuar", toggle_help], ["Copiar estatísticas", export_requested.emit], ["Ver caminhos", paths_requested.emit], ["Apagar progresso", _ask_reset]]))
+	body.add_child(_buttons([["Continuar", toggle_help], ["Copiar estatísticas", export_requested.emit], ["Ver relatório", paths_requested.emit], ["Apagar progresso", _ask_reset]]))
 
 
 # Apagar exige um segundo clique.

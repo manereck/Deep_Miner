@@ -8,6 +8,9 @@ const DROP_TIME: float = 0.2
 
 const WARP: float = 40.0  # nenhuma queda anda tanto em um quadro: foi teleporte
 
+const FLY_SPEED: float = 260.0
+
+var flying: bool = false  # modo desenvolvedor: atravessa tudo e não cai
 var speed_factor: float = 1.0
 var jump_factor: float = 1.0
 var _coyote: float = 0.0
@@ -25,6 +28,9 @@ func _process(_delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if flying:
+		_fly(delta)
+		return
 	if absf(position.y - _last_y) > WARP:
 		fall_from = position.y
 	_coyote = PlayerMovement.COYOTE_TIME if is_on_floor() else _coyote - delta
@@ -58,6 +64,16 @@ func _physics_process(delta: float) -> void:
 		if not was_on_floor:
 			landed.emit(fall_speed, (position.y - fall_from) / 16.0)
 		fall_from = position.y
+
+
+func _fly(delta: float) -> void:
+	var way: Vector2 = Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("jump", "move_down"))
+	var low: Vector2 = Vector2(8, (WorldGenerator.SURFACE - WorldGenerator.SKY_ROWS) * 16 + 16)
+	var high: Vector2 = Vector2(WorldGenerator.WIDTH * 16 - 8, WorldGenerator.HEIGHT * 16 - 11)
+	position = (position + way.limit_length() * FLY_SPEED * delta).clamp(low, high)
+	velocity = Vector2(way.x * 6.0, 0.0)  # só para o boneco virar para o lado certo
+	fall_from = position.y
+	_last_y = position.y
 
 
 ## Volta de um save: continua a queda de onde estava.

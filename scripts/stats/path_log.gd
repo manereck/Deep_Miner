@@ -7,7 +7,6 @@ const VERSION: int = 1
 const MAX_TRIPS: int = 200
 const RIDE: int = 10  # salto maior que isto foi o elevador, não caminhada
 const NEAR_BASE: int = 8  # passeio até aqui, sem cavar, não é expedição
-const TEMPLATE: String = "res://assets/reports/caminhos.html"
 
 var trips: Array = []
 var _path: String
@@ -133,16 +132,6 @@ func report() -> String:
 		lines.append("%s; %d; %d; %+d; %d%%; %d%%; %ds; %d; %d" % [trip["fim"], r["distancia"], r["prof"], r["lateral"],
 			r["repetido"], r["mesma_volta"], r["parado"], r["cavados"], trip["seed"]])
 	return "\n".join(lines)
-
-
-## Página única, que abre em qualquer navegador e não usa a internet.
-func write_page(path: String) -> bool:
-	var page: String = FileAccess.get_file_as_string(TEMPLATE)
-	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
-	if page == "" or file == null:
-		return false
-	file.store_string(page.replace("/*DADOS*/[]", JSON.stringify(trips).replace("<", "\\u003c")))
-	return true
 
 
 func reset() -> void:

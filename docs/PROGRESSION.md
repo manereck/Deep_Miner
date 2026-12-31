@@ -78,4 +78,4 @@ Carvão, cobre, ferro e sucata: 8% dos blocos soltam 3. A média por bloco sobe 
 
 ## 11. Lingotes e ouro (1.4.0-alpha.1, provisório)
 
-Custo por nível, em lingotes: picareta 8 de cobre, 9 de ferro e 10 aços; mochila 10 de cobre, 6 e 12 de ferro; botas 6 de ferro e 4 de ouro; lampião 10 de cobre com 10 carvões e 6 de ferro com 20 carvões; luvas 20 quartzos e 4 lingotes de ouro; amuleto 30 e 60 quartzos e 6 lingotes de ouro; bússola 2 de ouro. Substitui os custos das seções 7 a 9. O save passou ao schema 5 e guarda também a mina atual. Tempos da forja e demais regras: decisão 017.
+Custo por nível, em lingotes: picareta 8 de cobre, 9 de ferro e 10 aços; mochila 10 de cobre, 6 e 12 de ferro e 12 de ouro; botas 6 de ferro e 4 de ouro; lampião 10 de cobre com 10 carvões e 6 de ferro com 20 carvões; luvas 20 quartzos e 4 lingotes de ouro; amuleto 30 e 60 quartzos e 6 lingotes de ouro; bússola 2 de ouro. Substitui os custos das seções 7 a 9. O save passou ao schema 5 e guarda também a mina atual. Tempos da forja e demais regras: decisão 017.

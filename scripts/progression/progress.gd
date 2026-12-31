@@ -6,7 +6,9 @@ var storage: Dictionary[StringName, int] = {}
 var upgrades: Dictionary[StringName, int] = {}  # id -> nível
 var max_depth: int = 0
 var forges: Array[Dictionary] = []  # trabalhos em andamento (ver Forge)
-var elevator_found: bool = false
+var elevator_found: bool = false  # já mexeu no elevador lá embaixo
+var known: Dictionary[StringName, bool] = {}  # itens e cristais que o jogador já pegou alguma vez
+var known_guessed: bool = false  # save de antes desta lista: ela foi deduzida do que o jogador tem
 var mine: Dictionary = {}  # a mina atual, como está no save (ver MineSave); vazia = criar outra
 
 var bank: int:  # cobre protegido
@@ -70,9 +72,61 @@ func craft(recipe: RecipeDefinition) -> bool:
 	return true
 
 
-## O elevador só pode ser consertado depois de encontrado.
+## Devolve true na primeira vez.
+func learn(item_id: StringName) -> bool:
+	if known.has(item_id):
+		return false
+	known[item_id] = true
+	return true
+
+
+## Já pegou o item, ou tudo o que é preciso para fazê-lo na forja.
+func knows(item_id: StringName) -> bool:
+	if known.has(item_id) or stored(item_id) > 0:
+		return true
+	return RecipeCatalog.FORGE.any(func(recipe: RecipeDefinition) -> bool: return recipe.output == item_id and knows_all(recipe.inputs))
+
+
+func knows_all(cost: Dictionary) -> bool:
+	return cost.keys().all(knows)
+
+
+## Para saves antigos: o que está guardado, na mochila ou na forja e o que já foi gasto em melhorias.
+func guess_known() -> void:
+	known_guessed = true
+	for item_id: StringName in storage:
+		if stored(item_id) > 0:
+			learn(item_id)
+	for item_id: String in mine.get("bag", {}):
+		learn(StringName(item_id))
+	for work: Dictionary in forges:
+		if not work.is_empty():
+			_learn_inputs(RecipeCatalog.find(StringName(work["recipe"])))
+	for upgrade: UpgradeDefinition in UpgradeCatalog.ALL:
+		for paid: int in level(upgrade.id):
+			for item_id: StringName in upgrade.costs[paid]:
+				learn(item_id)
+	for recipe: RecipeDefinition in RecipeCatalog.FORGE:
+		if known.has(recipe.output):
+			_learn_inputs(recipe)
+
+
+func _learn_inputs(recipe: RecipeDefinition) -> void:
+	for item_id: StringName in recipe.inputs:
+		learn(item_id)
+
+
+## A melhoria aparece na loja quando o jogador conhece os materiais; o elevador, depois de mexer nele lá embaixo.
 func is_offered(upgrade: UpgradeDefinition) -> bool:
-	return upgrade.id != &"elevator" or elevator_found
+	if upgrade.id == &"elevator":
+		return elevator_found
+	return level(upgrade.id) > 0 or knows_all(upgrade.costs[0])
+
+
+## O próximo nível já pode ser mostrado?
+func is_next_known(upgrade: UpgradeDefinition) -> bool:
+	var next: int = level(upgrade.id)
+	return next >= upgrade.max_level() or upgrade.id == &"elevator" or knows_all(upgrade.costs[next])
 
 
 func can_buy(upgrade: UpgradeDefinition) -> bool:

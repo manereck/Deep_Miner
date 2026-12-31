@@ -2,7 +2,7 @@
 
 **Baseline:** 1.1.0 concluída conforme declaração do responsável.
 **Concluída:** 1.2.0.
-**Linha em teste:** 1.4.0 (`1.4.0-alpha.1`) — Golden, forja, elevador e estruturas, sobre a 1.3.0 (HUD, arte e som).
+**Linha em teste:** 1.4.0 (`1.4.0-alpha.2`) — Golden, forja, elevador e estruturas, sobre a 1.3.0 (HUD, arte e som).
 
 ## Concluído
 

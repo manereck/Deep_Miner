@@ -7,6 +7,6 @@
 script = ExtResource("1")
 id = &"golden_rock"
 display_name = "Rocha de Golden"
-max_health = 24.0
+max_health = 18.0
 footstep = &"stone"
 texture = ExtResource("100")

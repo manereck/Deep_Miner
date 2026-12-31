@@ -13,6 +13,12 @@ func _init() -> void:
 	var blast: Array[Vector2i] = Explosives.cells_in_blast(cell)
 	_check(blast.has(cell + Vector2i(2, 0)) and not blast.has(cell + Vector2i(3, 0)), "raio")
 	_check(Explosives.damage_at(0.0) == 110 and Explosives.damage_at(3.5) == 70 and Explosives.damage_at(3.6) == 0, "dano")
+	# Quanto mais duro o bloco, menos quebra.
+	var broken: Array[int] = []
+	for id: String in ["dirt", "stone", "metal_wall", "golden_rock"]:
+		var health: float = (load("res://resources/blocks/%s.tres" % id) as BlockDefinition).max_health
+		broken.append(blast.filter(func(at: Vector2i) -> bool: return at != cell and Explosives.breaks(cell, at, health)).size())
+	_check(broken == [20, 20, 12, 8], "quebra por tipo de bloco: %s" % [broken])
 	var dynamite: BlockDefinition = load("res://resources/blocks/dynamite.tres")
 	var grid: WorldGrid = WorldGrid.new()
 	var block: BlockState = grid.place(dynamite, Vector2i(2, 0))

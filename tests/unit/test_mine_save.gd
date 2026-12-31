@@ -12,7 +12,7 @@ func _init() -> void:
 	var progress: Progress = Progress.new()
 	progress.storage = {&"coal": 79, &"gold_ingot": 3}
 	progress.upgrades = {&"copper_pickaxe": 2}
-	progress.forges = [{"recipe": "steel", "left": 2, "elapsed": 3.5, "coal": true}]
+	progress.forges = [{"recipe": "steel", "left": 2, "elapsed": 3.5, "coal": 1}]
 	progress.elevator_found = true
 	progress.mine = _mine(31)
 	_check(MineSave.is_valid(progress.mine), "a mina de teste é válida")

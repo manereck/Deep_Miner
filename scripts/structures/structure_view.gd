@@ -14,6 +14,11 @@ const CAMP_CHEST_X: float = 90.0
 const VAULT_CHEST_X: float = 62.0
 const REACH: float = 22.0
 const FIRE_REACH: float = 40.0
+## Peças do acampamento: pedaço do desenho e onde cada uma se apoia no chão, sem espelhar. O baú tem desenho próprio.
+const PIECES: Dictionary[StringName, Array] = {
+	&"log": [Rect2(0, 0, 36, 64), Vector2(8, 30)], &"fire": [Rect2(36, 0, 36, 64), Vector2(44, 63)],
+	&"chest": [Rect2(), Vector2(81, 99)], &"tent": [Rect2(108, 0, 84, 64), Vector2(114, 180)],
+}
 const GLINT_REACH: float = 96.0  # 6 blocos
 
 var list: Array[Dictionary] = []
@@ -30,9 +35,12 @@ func setup(structures: Array[Dictionary]) -> void:
 		var parts: Dictionary = {}
 		var room: Rect2 = _room(structure)
 		if structure["kind"] == "camp":
-			_sprite(CAMP, room.position, 1, structure["flip"])
+			for piece: StringName in PIECES:
+				if piece != &"chest":
+					parts[piece] = _camp_piece(PIECES[piece][0], room, structure["flip"])
 			var fire: Sprite2D = _sprite(FIRE, Vector2(fire_of(structure).x - 16.0, room.end.y - 40.0), 4, false)
 			_fires.append(fire)
+			parts["flame"] = fire
 			parts["chest"] = _sprite(CHEST, Vector2(_chest_x(structure) - 12.0, room.end.y - 16.0), 2, false)
 		else:
 			parts["inside"] = _sprite(VAULT, room.position, 2, structure["flip"])
@@ -98,15 +106,56 @@ func vault() -> Dictionary:
 
 
 func at_fire(at: Vector2) -> bool:
-	return list.any(func(structure: Dictionary) -> bool: return structure["kind"] == "camp" and _close(at, fire_of(structure), FIRE_REACH))
+	return range(list.size()).any(func(i: int) -> bool: return _burning(i) and _close(at, fire_of(list[i]), FIRE_REACH))
+
+
+func _burning(i: int) -> bool:
+	return list[i]["kind"] == "camp" and (_parts[i][&"fire"] as Sprite2D).visible
+
+
+## Desmancha o que perdeu qualquer bloco do chão em que se apoia e devolve as peças que caíram.
+## Um baú que cai com algo dentro volta como "loot": o conteúdo se perde. Vale também ao reabrir a mina, sem animação.
+func settle(grid: WorldGrid, animate: bool = true) -> Array[StringName]:
+	var fallen: Array[StringName] = []
+	for i: int in list.size():
+		if list[i]["kind"] != "camp":
+			continue
+		for piece: StringName in PIECES:
+			var sprite: Sprite2D = _parts[i][piece]
+			if not sprite.visible or _supported(list[i], piece, grid):
+				continue
+			fallen.append(piece)
+			if piece == &"chest" and not is_empty(list[i]):
+				fallen.append(&"loot")
+				list[i]["loot"] = {}
+			for part: Sprite2D in ([sprite, _parts[i]["flame"]] if piece == &"fire" else [sprite]) as Array[Sprite2D]:
+				part.visible = false
+				if animate:
+					var rubble: Crumble = Crumble.new()
+					add_child(rubble)
+					rubble.setup(part, grid)
+	return fallen
+
+
+static func floor_cells(structure: Dictionary, piece: StringName) -> Array[Vector2i]:
+	var feet: Vector2 = PIECES[piece][1]
+	var ends: Array[float] = [_mirrored(structure, feet.x), _mirrored(structure, feet.y)]
+	var result: Array[Vector2i] = []
+	for x: int in range(floori(ends.min() / TILE), floori((ends.max() - 0.5) / TILE) + 1):
+		result.append(Vector2i(x, StructurePlanner.inner(structure).end.y))
+	return result
+
+
+static func _supported(structure: Dictionary, piece: StringName, grid: WorldGrid) -> bool:
+	return floor_cells(structure, piece).all(func(cell: Vector2i) -> bool: return grid.get_block(cell) != null)
 
 
 ## Luzes próprias, para a névoa: x e y em pixels e alcance em blocos.
 func lamps() -> Array[Vector3]:
 	var result: Array[Vector3] = []
-	for structure: Dictionary in list:
-		if structure["kind"] == "camp":
-			result.append(Vector3(fire_of(structure).x, fire_of(structure).y - 6.0, 6.5))
+	for i: int in list.size():
+		if _burning(i):
+			result.append(Vector3(fire_of(list[i]).x, fire_of(list[i]).y - 6.0, 6.5))
 	return result
 
 
@@ -155,6 +204,14 @@ func _sprite(texture: Texture2D, at: Vector2, frames: int, flip: bool) -> Sprite
 	sprite.flip_h = flip
 	sprite.z_index = -5
 	add_child(sprite)
+	return sprite
+
+
+func _camp_piece(area: Rect2, room: Rect2, flip: bool) -> Sprite2D:
+	var x: float = room.end.x - area.end.x if flip else room.position.x + area.position.x
+	var sprite: Sprite2D = _sprite(CAMP, Vector2(x, room.position.y), 1, flip)
+	sprite.region_enabled = true
+	sprite.region_rect = area
 	return sprite
 
 

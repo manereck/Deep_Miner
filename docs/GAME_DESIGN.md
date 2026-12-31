@@ -84,7 +84,7 @@ O retorno usará uma combinação de métodos:
 - Itens consumíveis de retorno, se o jogador os possuir.
 - Caminhos físicos que permitam subir novamente.
 
-Esses métodos devem ser úteis sem eliminar a tensão da expedição. **Implementação atual do MVP:** a base oferece depósito e melhoria; `R` executa resgate com a mesma penalidade da derrota. Elevadores, consumíveis de retorno e outras estruturas continuam planejados, não implementados. Regras de perda e preservação estão em `PROGRESSION.md`.
+Esses métodos devem ser úteis sem eliminar a tensão da expedição. **Implementação atual do MVP:** a base oferece depósito e melhoria; o resgate pela tecla `R` foi removido (decisão 017). Elevadores, consumíveis de retorno e outras estruturas continuam planejados, não implementados. Regras de perda e preservação estão em `PROGRESSION.md`.
 
 ## 8. Mundo híbrido
 

@@ -2,7 +2,40 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
-## [1.4.0-alpha.1] — em teste
+## [1.4.0-alpha.2] — em teste
+
+### Adicionado
+- **Modo desenvolvedor** (F4): voar e atravessar paredes, não tomar dano, ver o mapa todo, minerar e forjar na hora, mochila sem limite, itens, nível de cada melhoria e atalhos para a base, Golden, acampamento, cofre e chave. Roda em uma cópia do save, refeita cada vez que é ligado; o jogo normal não muda.
+- **Forjas na base**: uma por forja que o jogador tem, à esquerda da oficina, acesas e com fumaça enquanto trabalham.
+- Forja: botão para pôr carvão no meio do trabalho, botão para cancelar e caixa para digitar a quantidade.
+- **Forja pela frente**: E na frente de uma forja abre direto a tela dela. Pela casa também continua dando.
+- **Loja que se abre aos poucos**: itens, receitas e melhorias só aparecem depois que o jogador pega o material pela primeira vez. Saves antigos mantêm o que já conheciam.
+- **Salões de Golden**: quatro cavernas grandes por mina, com pontas no teto e colunas.
+- **Elevador quebrado na base**: antes do conserto ele já aparece ao lado da casa, com uma placa, e explica o que falta.
+- **Acampamento que desmorona**: a peça que perde o chão se desfaz. O baú leva junto o que não foi pego, e a fogueira para de curar e de iluminar.
+- **Rádio de cristal** (15 quartzos e 10 sucatas): a forja avisa que terminou em qualquer lugar da mina.
+- Visor nível 2: mostra uma área maior ainda, por 5 aços, 10 lingotes de ouro e 50 sucatas.
+- Mochila nível 4: carrega 450 e custa 12 lingotes de ouro.
+- Ferro em Golden: cerca de 36 blocos por mina, com desenho próprio sobre a ardósia.
+- **Esc → Ver relatório** (antes "Ver caminhos"): a página ganhou o visual do jogo e passou a ter todas as estatísticas, junto com os caminhos. Continua sendo um arquivo só, sem internet.
+
+### Alterado
+- Golden tem mais ouro: em média 113 blocos por mina (eram 68). Gerador v12; o resto da mina de cada seed não muda. Só vale para minas novas.
+- Dinamite: blocos mais duros resistem mais. Terra e pedra quebram como antes (até 20 blocos em volta), parede antiga até 12 e rocha de Golden até 8.
+- O carvão da forja é contado por unidade. Trabalhos salvos na 1.4.0-alpha.1 continuam valendo.
+- Golden 25% menos resistente: rocha 18 (era 24), ouro 22,5 (era 30) e ferro 20,25. Com a picareta de aço, a rocha quebra em 1,1 s.
+- Sem o Rádio de cristal, a forja só avisa que terminou para quem está em cima, entre as forjas e o elevador.
+- O visor nível 1 custa 5 lingotes de cobre, 10 de ferro e 25 sucatas (eram só as sucatas).
+- O elevador só entra na loja depois que o jogador mexe nele lá embaixo; antes bastava chegar perto.
+
+### Removido
+- Tecla R (resgate): era para testes, e o modo desenvolvedor leva de volta à base sem perder nada. Os resgates antigos continuam nas estatísticas.
+
+### Corrigido
+- As Cavernas Cristalinas e o Complexo Abandonado paravam 2 blocos antes da parede do mundo. Agora vão até ela (gerador v11). Nas minas salvas, só o fundo é corrigido.
+- O som de recusa não tocava ao bater em um minério que pede picareta melhor.
+
+## [1.4.0-alpha.1]
 
 ### Adicionado
 - **Golden**, região nova abaixo do antigo fundo da mina, com ouro.

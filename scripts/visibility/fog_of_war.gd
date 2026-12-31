@@ -103,7 +103,7 @@ func invalidate() -> void:
 
 
 func is_visible_cell(cell: Vector2i) -> bool:
-	return _is_open(cell) or _visible.has(cell)
+	return not visible or _is_open(cell) or _visible.has(cell)
 
 
 func is_explored(cell: Vector2i) -> bool:

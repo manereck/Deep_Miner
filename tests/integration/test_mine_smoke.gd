@@ -32,6 +32,8 @@ func _run() -> void:
 	ok = ok and progress.bank == 5
 	progress.storage[&"copper_ingot"] = 8
 	progress.elevator_found = true
+	for item_id: StringName in ItemCatalog.ids():
+		progress.learn(item_id)
 	var shop: InventoryPanel = mine.get("_panel")
 	shop.open(false)
 	shop.buy(UpgradeCatalog.ALL[0])

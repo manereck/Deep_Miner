@@ -6,7 +6,7 @@ Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. 
 
 ## Estado do projeto
 
-- **Linha atual em teste:** 1.4.0 (`1.4.0-alpha.1`) — Golden, forja, elevador, acampamento, cofre e mina salva.
+- **Linha atual em teste:** 1.4.0 (`1.4.0-alpha.2`) — Golden, forja, elevador, acampamento, cofre e mina salva.
 - **Última concluída:** 1.2.0.
 - **Depois:** perigos anunciados (desmoronamentos), ainda sem versão definida.
 - **Tecnologia:** Godot 4.8 + GDScript tipado.
@@ -18,7 +18,7 @@ A linha 1.2.0 introduziu, em alphas, mochila por peso, armazenamento automático
 ## Como rodar
 
 1. No Godot 4.8, **Importar** → selecione `project.godot`.
-2. Aperte **F5**. Controles: A/D ou setas; Espaço/W/↑ pulam; S/↓ + pulo desce da plataforma; o mouse aponta o bloco; segure o botão esquerdo para minerar; entrar na base deposita e cura; E abre o inventário (na base, também a loja e a forja) e usa baús, cofre e elevador; B usa a bússola; na base, N gera outra mina; R pede resgate; F3 mostra o desempenho; L reduz o escurecimento; F usa o cristal guardado; F11 alterna a tela cheia; Esc mostra a ajuda, os volumes e pausa.
+2. Aperte **F5**. Controles: A/D ou setas; Espaço/W/↑ pulam; S/↓ + pulo desce da plataforma; o mouse aponta o bloco; segure o botão esquerdo para minerar; entrar na base deposita e cura; E abre o inventário (na base, também a loja e a forja) e usa baús, cofre e elevador; B usa a bússola; na base, N gera outra mina; F3 mostra o desempenho; F4 abre o modo desenvolvedor, para testes, que usa uma cópia do save; L reduz o escurecimento; F usa o cristal guardado; F11 alterna a tela cheia; Esc mostra a ajuda, os volumes e pausa.
 
 A arte e os sons são gerados por `tools/generate_art.py` e `tools/generate_audio.py` (ver [CREDITS.md](docs/CREDITS.md)). Só é preciso rodá-los para mudar algo.
 
@@ -45,6 +45,7 @@ godot --headless --script res://tests/unit/test_structures.gd
 godot --headless --script res://tests/unit/test_mine_save.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_mine_smoke.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_resume.gd
+godot --headless --fixed-fps 60 --script res://tests/integration/test_dev_mode.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke.gd
 ```
 

@@ -70,3 +70,15 @@ A primeira camada de terreno, onde nasce a grama, é sempre terra: antes, veios 
 ## Gerador v9 (1.4.0-alpha.1)
 
 A mina passa de 68 para 98 linhas. Golden vai da linha 67 até o fundo: rocha própria, 16 cavernas, 30 veios de ouro e no máximo 2 de cada cristal e 2 dinamites. A sala do elevador ocupa sempre o mesmo lugar (16×5, linha 81). `StructurePlanner` decide o acampamento, o cofre e a chave. Tudo usa sorteios próprios: fora das estruturas, a parte antiga de cada seed é a mesma da v8, salvo cristais que estavam no lugar de uma estrutura e são recolocados em outro ponto da caverna.
+
+## Gerador v10 (1.4.0-alpha.2)
+
+Golden passa a 50 veios de ouro (eram 30) e ganha 16 de ferro (`golden_iron_ore`). A forma das cavernas e tudo acima de Golden continuam iguais aos da v9.
+
+## Gerador v11 (1.4.0-alpha.2)
+
+As Cavernas Cristalinas e o Complexo passam de 40 para 42 colunas e encostam na parede do mundo. Isso muda o sorteio dentro deles, e o mapa de cada seed é outro nessas áreas.
+
+## Gerador v12 (1.4.0-alpha.2)
+
+Golden ganha quatro salões, um por quarto da largura: 19 a 27 blocos de largura e até 8 de altura, com pontas no teto e uma coluna. Eles nunca tocam a sala do elevador. Os veios sobem para 57 de ouro e 18 de ferro, para compensar a rocha aberta. Acima de Golden nada muda.

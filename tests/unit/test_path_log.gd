@@ -42,9 +42,14 @@ func _init() -> void:
 	file.close()
 	var loaded: PathLog = PathLog.new(PATH)
 	_check(loaded.trips.size() == 2 and loaded.report().contains("retorno; 6; 2; +4; 43%; 100%; 2s; 1; 7"), "relê e resume")
-	_check(loaded.write_page("user://test_caminhos.html"), "gera a página")
+	var stats: GameStats = GameStats.new()
+	stats.add("mortes.</script>")
+	stats.add("contador_novo", 7)
+	_check(ReportPage.write("user://test_caminhos.html", loaded.trips, stats, Progress.new()), "gera a página")
 	var page: String = FileAccess.get_file_as_string("user://test_caminhos.html")
-	_check(page.contains("\"passos\":[") and not page.contains("/*DADOS*/"), "página com os dados")
+	_check(page.contains("\"passos\":[") and not page.contains("/*DADOS*/") and not page.contains("/*JOGO*/{}"), "página com os dados")
+	_check(page.contains("\"contador_novo\":7") and page.count("</script>") == 1, "estatísticas dentro da página, sem fechar o script")
+	_check(page.contains("\"nome\":\"Lingote de ouro\"") and page.contains("base64,AAEAAAAK"), "nomes e fonte do jogo")
 	# O arquivo fica limitado às últimas expedições.
 	var line: String = FileAccess.get_file_as_string(PATH).split("\n")[0]
 	file = FileAccess.open(PATH, FileAccess.WRITE)

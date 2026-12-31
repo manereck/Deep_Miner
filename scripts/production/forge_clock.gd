@@ -12,6 +12,6 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var done: Dictionary[StringName, int] = Forge.tick(progress, delta)
+	var done: Dictionary[StringName, int] = Forge.tick(progress, delta * (DevMode.FORGE_SPEED if DevMode.has(&"forge") else 1.0))
 	if not done.is_empty():
 		finished.emit(done)

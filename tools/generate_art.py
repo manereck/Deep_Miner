@@ -2,6 +2,9 @@
 
 A saída é determinística: rodar de novo sem mudar nada gera os mesmos arquivos.
 """
+import base64
+import re
+import struct
 import math
 import random
 from pathlib import Path
@@ -234,11 +237,13 @@ def golden_rock(rng, style=None):
 RAW_GOLD = ("#b06e16", "#f2b32c", "#fff0a0", ("#ffd75e", "#d8921e", "#fff6c8"))
 
 
-def gold_ore(rng, amount, style=None):
-    img = golden_rock(rng, style)
-    pieces = [shaded(mask, *RAW_GOLD[:3], False, RAW_GOLD[3], rng) for mask in rng.sample(PIECES["copper"][min(amount, 3) - 1] * 2, amount)]
-    img.alpha_composite(scatter(rng, pieces))
-    return img
+def golden_ore(kind, colors):
+    def make(rng, amount):
+        img = golden_rock(rng)
+        pieces = [shaded(mask, *colors[:3], False, colors[3], rng) for mask in rng.sample(PIECES[kind][min(amount, 3) - 1] * 2, amount)]
+        img.alpha_composite(scatter(rng, pieces))
+        return img
+    return make
 
 
 def vault_wall(rng):
@@ -354,7 +359,8 @@ ORES = {
     "coal_ore": (ore("coal", "#0d0c12", "#1f1d29", "#5a5870"), (1, 2, 3)),
     "quartz_ore": (ore("quartz", "#5aa6d8", "#a5ecff", "#ffffff"), (2, 3, 4)),
     "scrap_pile": (scrap, (1, 2, 3)),
-    "gold_ore": (gold_ore, (1, 2, 3)),
+    "gold_ore": (golden_ore("copper", RAW_GOLD), (1, 2, 3)),
+    "golden_iron_ore": (golden_ore("iron", RAW_IRON), (1, 2, 3)),
 }
 ORE_VARIANTS = 8
 
@@ -871,26 +877,95 @@ def elevator():
         cage(d, 128, 144, 0, broken)
         frames.append(img)
     save(strip(frames), "structures/elevator_bottom.png")
-    img, f, c = new(96, 112), 112, 48
-    d = ImageDraw.Draw(img)
-    for a, b in ((c - 34, c - 6), (c + 34, c + 6)):
-        d.line([(a, f - 1), (b, f - 92)], fill=rgba(OUTLINE), width=7)
-        d.line([(a, f - 1), (b, f - 92)], fill=rgba("#8a5430"), width=5)
-        d.line([(a - 1, f - 1), (b - 1, f - 92)], fill=rgba("#c08350"))
-    for y, u in ((f - 66, 16), (f - 84, 10)):
-        framed(d, (c - u, y, c + u, y + 4), "#a56c3e")
-    cage(d, c, f, f - 76)
-    d.ellipse([c - 12, f - 108, c + 12, f - 84], fill=rgba(OUTLINE))
-    d.ellipse([c - 10, f - 106, c + 10, f - 86], fill=rgba("#d99a2b"))
-    d.ellipse([c - 7, f - 103, c + 7, f - 89], fill=rgba("#6a3a55"))
-    for angle in range(0, 180, 45):
-        u, v = math.cos(math.radians(angle)) * 9, math.sin(math.radians(angle)) * 9
-        d.line([(c - u, f - 96 - v), (c + u, f - 96 + v)], fill=rgba("#ffe08a"))
-    d.rectangle([c - 2, f - 98, c + 2, f - 94], fill=rgba(OUTLINE))
-    save(img, "structures/elevator_top.png")
+    f, c = 112, 48
+    for broken in (False, True):
+        img = new(96, 112)
+        d = ImageDraw.Draw(img)
+        wood, wood_l, beam = ("#5f4330", "#7a5a42", "#6b4c36") if broken else ("#8a5430", "#c08350", "#a56c3e")
+        for a, b in ((c - 34, c - 6), (c + 34, c + 6)):
+            d.line([(a, f - 1), (b, f - 92)], fill=rgba(OUTLINE), width=7)
+            d.line([(a, f - 1), (b, f - 92)], fill=rgba(wood), width=5)
+            d.line([(a - 1, f - 1), (b - 1, f - 92)], fill=rgba(wood_l))
+        for y, u in ((f - 66, 16), (f - 84, 10)):
+            if broken and u == 16:  # viga solta de um lado
+                d.line([(c - u, y + 1), (c + u, y + 9)], fill=rgba(OUTLINE), width=6)
+                d.line([(c - u + 1, y + 1), (c + u - 1, y + 9)], fill=rgba(beam), width=4)
+            else:
+                framed(d, (c - u, y, c + u, y + 4), beam)
+        cage(d, c, f, f - 76, broken)
+        gold, gold_l = ("#7d6a3a", "#94814e") if broken else ("#d99a2b", "#ffe08a")
+        d.ellipse([c - 12, f - 108, c + 12, f - 84], fill=rgba(OUTLINE))
+        d.ellipse([c - 10, f - 106, c + 10, f - 86], fill=rgba(gold))
+        d.ellipse([c - 7, f - 103, c + 7, f - 89], fill=rgba("#6a3a55"))
+        for angle in range(0, 180, 45):
+            u, v = math.cos(math.radians(angle)) * 9, math.sin(math.radians(angle)) * 9
+            d.line([(c - u, f - 96 - v), (c + (0 if broken and angle == 45 else u), f - 96 + (0 if broken and angle == 45 else v))], fill=rgba(gold_l))
+        d.rectangle([c - 2, f - 98, c + 2, f - 94], fill=rgba(OUTLINE))
+        if broken:
+            d.polygon([(c, f - 96), (c + 5, f - 110), (c + 14, f - 110), (c + 14, f - 100)], fill=(0, 0, 0, 0))  # pedaço que falta na roda
+            d.rectangle([c + 43, f - 12, c + 47, f - 1], fill=(0, 0, 0, 0))
+            framed(d, (c - 28, f - 36, c + 28, f - 22), "#e2b04a")  # placa
+            d.line([(c - 27, f - 35), (c + 27, f - 35)], fill=rgba("#ffd98a"))
+            for x in (c - 26, c + 26):
+                d.point([(x, f - 33), (x, f - 25)], fill=rgba("#7a4a2a"))
+            write(img, "QUEBRADO", c - 23, f - 32, "#5a1f1a")
+        save(img, "structures/elevator_top_broken.png" if broken else "structures/elevator_top.png")
+
+
+def write(img, text, x, y, color):
+    """Texto em maiúsculas com a letra do jogo."""
+    rows = {part[0]: part[2:] for part in GLYPHS.strip().replace("\n", "|").split("|")}
+    for char in text:
+        for i in range(len(rows[char]) // 2):
+            for u in range(5):
+                if int(rows[char][i * 2:i * 2 + 2], 16) >> (4 - u) & 1:
+                    img.putpixel((x + u, y + i), rgba(color))
+        x += 6
+
+
+def forges():
+    """Forja de pedra com chaminé, 32x52 com o chão na última linha: um quadro apagada e quatro acesa."""
+    frames = []
+    for i in range(5):
+        img = new(32, 52)
+        d = ImageDraw.Draw(img)
+        lit = i > 0
+        d.rectangle([18, 12, 24, 28], fill=rgba("#6d7183"))  # chaminé
+        d.line([(18, 12), (18, 28)], fill=rgba("#a9b0c0"))
+        d.rectangle([17, 10, 25, 12], fill=rgba("#484a5b"))
+        d.polygon([(3, 50), (3, 30), (7, 25), (24, 25), (28, 30), (28, 50)], fill=rgba("#6d7183"))  # corpo
+        d.line([(7, 25), (24, 25)], fill=rgba("#a9b0c0"))
+        d.line([(3, 30), (6, 26)], fill=rgba("#a9b0c0"))
+        d.line([(27, 30), (27, 50)], fill=rgba("#535667"))
+        for x, y, w in ((4, 31, 5), (20, 28, 6), (10, 27, 5), (23, 34, 4), (4, 37, 3), (24, 41, 3), (4, 43, 3)):  # pedras
+            d.rectangle([x, y, x + w - 1, y + 2], fill=rgba("#868b9e"))
+            d.line([(x, y + 3), (x + w - 1, y + 3)], fill=rgba("#484a5b"))
+        d.rectangle([2, 48, 29, 50], fill=rgba("#484a5b"))  # soleira
+        d.line([(2, 48), (29, 48)], fill=rgba("#868b9e"))
+        d.polygon([(8, 47), (8, 37), (11, 33), (20, 33), (23, 37), (23, 47)], fill=rgba(OUTLINE))  # boca
+        d.polygon([(9, 47), (9, 38), (12, 34), (19, 34), (22, 38), (22, 47)], fill=rgba("#7c2d1c" if lit else "#2a1a1c"))
+        d.line([(9, 47), (22, 47)], fill=rgba("#e4572e" if lit else "#3a2a2a"))
+        for x in (10, 13, 17, 20):  # brasas
+            d.rectangle([x, 46, x + 1, 46], fill=rgba("#ffb13d" if lit else "#4a3a3c"))
+        if lit:
+            lean, tall = (0, 1, 0, -1)[i - 1], (0, 1, -1, 1)[i - 1]
+            for w, h, color in ((5, 9, "#e4572e"), (3, 6, "#ffb13d"), (1, 3, "#fff1b0")):
+                d.polygon([(15 - w, 46), (15 - w, 43), (15 + lean, 46 - h - tall), (16 + w, 42), (16 + w, 46)], fill=rgba(color))
+            for x, y in ((7, 36), (24, 36), (12, 31), (19, 31)):  # a pedra em volta pega a luz
+                img.putpixel((x, y), rgba("#ffb13d"))
+        img = outline(img)
+        if lit:  # fumaça, sem contorno
+            d = ImageDraw.Draw(img)
+            for n in range(3):
+                rise = (i - 1 + n * 4) % 12
+                x, y, r = 21 + (0, 1, 2, 1)[(rise // 2) % 4], 8 - rise * 2 // 3, 1 + rise // 5
+                d.ellipse([x - r, max(y - r, 0), x + r, y + r], fill=rgba("#b9b2c4", 190 - rise * 12))
+        frames.append(img)
+    save(strip(frames), "structures/forge.png")
 
 
 def structures():
+    forges()
     camp()
     fire()
     sheet = new(48, 16)
@@ -961,6 +1036,7 @@ def icons():
     img.alpha_composite(shaded(KEY, "#b8801e", "#f2c23c", "#fff0a0"), (2, 5))
     save(outline(img), "icons/key.png")
     icon("forge", ("r", [2, 2, 13, 14], "#6d7183"), ("r", [2, 2, 13, 3], "#a9b0c0"), ("r", [4, 7, 11, 14], "#2a1a1c"), ("p", [(5, 14), (5, 11), (7, 8), (9, 10), (10, 9), (10, 14)], "#e4572e"), ("p", [(6, 14), (7, 11), (9, 12), (9, 14)], "#ffd75e"))
+    icon("forge_radio", ("l", [(11, 0), (11, 6)], "#c7ced6"), ("r", [1, 6, 14, 14], "#8a5232"), ("r", [1, 6, 14, 6], "#bd7c4c"), ("e", [2, 8, 7, 13], "#2a1a1c"), ("r", [4, 10, 5, 11], "#8d93a5"), ("p", [(11, 8), (13, 10), (11, 13), (9, 10)], "#a5ecff"))
     icon("elevator", ("l", [(7, 0), (7, 4)], "#c7ced6"), ("p", [(2, 5), (5, 3), (10, 3), (13, 5)], "#d99a2b"), ("r", [2, 5, 13, 14], "#56656b"), ("r", [4, 6, 11, 12], "#3a2620"), ("l", [(6, 6), (6, 12)], "#a9b8bf"), ("l", [(9, 6), (9, 12)], "#a9b8bf"))
     nugget("coal", "#15131c", "#33303f", "#8b88a3")
     icon("quartz", ("p", [(8, 1), (11, 6), (10, 13), (6, 13), (5, 6)], "#a5ecff"), ("p", [(3, 7), (5, 9), (5, 13), (3, 13), (2, 10)], "#5aa6d8"),
@@ -1014,6 +1090,74 @@ ASCENT = 10  # 7 da letra + 3 do acento das maiúsculas
 LINE = 13
 
 
+def web_font(rows):
+    """A mesma fonte em TrueType, para a página do relatório: cada traço horizontal vira um retângulo."""
+    U = 100  # unidades por pixel
+    chars = sorted(rows)
+    glyphs, widths = [b""], [6 * U]
+    for char in chars:
+        used = [x for bits in rows[char].values() for x in range(5) if bits >> (4 - x) & 1]
+        left, right = (0, 4) if char.isdigit() else (min(used), max(used)) if used else (0, 2)
+        boxes = []
+        for y, bits in rows[char].items():
+            x = 0
+            while x < 5:
+                start = x
+                while x < 5 and bits >> (4 - x) & 1:
+                    x += 1
+                if x > start:
+                    boxes.append(((start - left) * U, (6 - y) * U, (x - left) * U, (7 - y) * U))
+                x += 1
+        widths.append((right - left + 2) * U)
+        if not boxes:
+            glyphs.append(b"")
+            continue
+        points = [p for x0, y0, x1, y1 in boxes for p in ((x0, y0), (x0, y1), (x1, y1), (x1, y0))]
+        xs, ys = zip(*points)
+        data = struct.pack(">hhhhh", len(boxes), min(xs), min(ys), max(xs), max(ys))
+        data += struct.pack(f">{len(boxes)}HH", *range(3, len(points), 4), 0) + bytes([1] * len(points))
+        for axis in (xs, ys):
+            data += struct.pack(f">{len(axis)}h", *(b - a for a, b in zip((0, *axis), axis)))
+        glyphs.append(data + bytes(-len(data) % 4))
+    loca, at = [0], 0
+    for data in glyphs:
+        at += len(data)
+        loca.append(at)
+    codes = [ord(c) for c in chars] + [0xFFFF]
+    n = len(codes)
+    search = 2 ** (n.bit_length() - 1)
+    seg = struct.pack(">HHHH", n * 2, search * 2, search.bit_length() - 1, (n - search) * 2) + struct.pack(f">{n}H", *codes) + bytes(2) \
+        + struct.pack(f">{n}H", *codes) + struct.pack(f">{n}H", *((i + 1 - c) % 65536 for i, c in enumerate(codes[:-1])), 1) + bytes(n * 2)
+    cmap = struct.pack(">HHHHLHHH", 0, 1, 3, 1, 12, 4, len(seg) + 6, 0) + seg
+    names = [(1, "Deep Miner"), (2, "Regular"), (3, "Deep Miner"), (4, "Deep Miner"), (6, "DeepMiner")]
+    texts = [t.encode("utf-16-be") for _, t in names]
+    name = struct.pack(">HHH", 0, len(names), 6 + 12 * len(names)) + b"".join(
+        struct.pack(">HHHHHH", 3, 1, 0x409, k, len(t), sum(map(len, texts[:i]))) for i, ((k, _), t) in enumerate(zip(names, texts))) + b"".join(texts)
+    most = max(len(d) and struct.unpack(">h", d[:2])[0] for d in glyphs)
+    up, down, wide = ASCENT * U, (LINE - ASCENT) * U, max(widths)
+    tables = {
+        b"OS/2": struct.pack(">HhHHHhhhhhhhhhhh10B4L4sHHHhhhHHLLhhHHH", 4, 6 * U, 400, 5, 0, 650, 700, 0, 140, 650, 700, 0, 480, 50, 300, 0,
+                             *[0] * 10, 1, 0, 0, 0, b"DEEP", 64, codes[0], codes[-2], up, -down, 0, up, down, 1, 0, 5 * U, 7 * U, 0, 32, 1),
+        b"cmap": cmap, b"glyf": b"".join(glyphs),
+        b"head": struct.pack(">LLLLHHQQhhhhHHhhh", 0x10000, 0x10000, 0, 0x5F0F3CF5, 3, LINE * U, 0, 0, 0, -down, wide, up, 0, 8, 2, 1, 0),
+        b"hhea": struct.pack(">LhhhHhhhhhhhhhhhH", 0x10000, up, -down, 0, wide, 0, 0, wide, 1, 0, 0, 0, 0, 0, 0, 0, len(glyphs)),
+        b"hmtx": b"".join(struct.pack(">Hh", w, struct.unpack(">h", d[2:4])[0] if d else 0) for w, d in zip(widths, glyphs)),
+        b"loca": struct.pack(f">{len(loca)}L", *loca),
+        b"maxp": struct.pack(">LHHHHHHHHHHHHHH", 0x10000, len(glyphs), most * 4, most, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0),
+        b"name": name, b"post": struct.pack(">LLhhLLLLL", 0x30000, 0, -100, 50, 0, 0, 0, 0, 0)}
+    total = lambda data: sum(struct.unpack(f">{(len(data) + 3) // 4}L", data + bytes(-len(data) % 4))) % 2 ** 32
+    power = 2 ** (len(tables).bit_length() - 1)
+    head = struct.pack(">LHHHH", 0x10000, len(tables), power * 16, power.bit_length() - 1, (len(tables) - power) * 16)
+    offset, body = 12 + 16 * len(tables), b""
+    for tag, data in sorted(tables.items()):
+        head += struct.pack(">4sLLL", tag, total(data), offset + len(body), len(data))
+        body += data + bytes(-len(data) % 4)
+    done = bytearray(head + body)
+    start = offset + body.index(tables[b"head"]) + 8
+    done[start:start + 4] = struct.pack(">L", (0xB1B0AFBA - total(bytes(done))) % 2 ** 32)
+    return bytes(done)
+
+
 def font():
     rows = {" ": {}}
     for part in GLYPHS.strip().replace("\n", "|").split("|"):
@@ -1041,6 +1185,9 @@ def font():
         width = right - left + 1
         lines.append(f"char id={ord(char)} x={ox} y={oy} width={width} height={LINE} xoffset=0 yoffset=0 xadvance={width + 1} page=0 chnl=15")
     sheet.save(ROOT / "fonts" / "deep_miner.png")
+    page = ROOT / "reports" / "caminhos.html"
+    data = base64.b64encode(web_font(rows)).decode()
+    page.write_bytes(re.sub(r"(font/ttf;base64,)[^)]*", lambda found: found[1] + data, page.read_bytes().decode("utf-8")).encode("utf-8"))
     (ROOT / "fonts" / "deep_miner.fnt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 

@@ -273,6 +273,18 @@ def machines(rng):
     save("forge", mix((hit(1), 0.9, 0), (hit(1), 0.6, 0.24)), 0.36)
 
 
+
+def crumble(rng):
+    """Tábuas caindo: batidas secas de madeira, cada vez mais espaçadas e fracas."""
+    parts, at = [(env(tone(0.25, 130, 60), 0.002, 0.07), 1.0, 0.0)], 0.03
+    for i in range(9):
+        pitch = rng.uniform(170, 330)
+        knock = mix((env(tone(0.09, pitch, pitch * 0.8, "tri"), 0.001, 0.018), 1.0, 0), (env(noise(rng, 0.03, 1500, 200), 0.001, 0.006), 0.5, 0))
+        parts.append((knock, 0.9 - i * 0.075, at))
+        at += rng.uniform(0.03, 0.06) + i * 0.012
+    save("crumble", mix(*parts), 0.5)
+
+
 if __name__ == "__main__":
     steps(random.Random("passos"))
     effects(random.Random("efeitos"))
@@ -282,4 +294,5 @@ if __name__ == "__main__":
     loops(random.Random("ambiente"))
     golden(random.Random("golden"))
     machines(random.Random("máquinas"))
+    crumble(random.Random("desmoronar"))
     print("sons gerados em", OUT)

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BlockDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/block_definition.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/drop_entry.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/blocks/golden_iron_ore.png" id="100"]
+
+[sub_resource type="Resource" id="drop"]
+script = ExtResource("2")
+item_id = &"iron"
+min_amount = 1
+max_amount = 2
+rich_chance = 0.08
+rich_amount = 3
+
+[resource]
+script = ExtResource("1")
+id = &"golden_iron_ore"
+display_name = "Minério de ferro de Golden"
+max_health = 20.25
+required_tool_id = &"pickaxe"
+minimum_tool_level = 1
+drops = Array[ExtResource("2")]([SubResource("drop")])
+blast_proof = true
+footstep = &"ore"
+texture = ExtResource("100")

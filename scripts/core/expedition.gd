@@ -12,7 +12,7 @@ const SPAWN: Vector2 = Vector2(WorldGenerator.WIDTH * TILE / 2.0, WorldGenerator
 const MAX_HEALTH: int = 100
 const EXPLOSION: Texture2D = preload("res://assets/sprites/effects/explosion.png")
 const PLATFORM: Texture2D = preload("res://assets/sprites/world/platform.png")
-const PLATFORM_LEFT: int = 6  # tábuas para cada lado do centro da base; à direita cabe o elevador
+const PLATFORM_LEFT: int = 10  # tábuas para cada lado do centro da base: à esquerda ficam as forjas, à direita o elevador
 const PLATFORM_RIGHT: int = 10
 const SKY_TOP: int = WorldGenerator.SURFACE - WorldGenerator.SKY_ROWS  # linha do limite de cima
 const MIN_WINDOW: Vector2i = Vector2i(640, 360)
@@ -47,10 +47,12 @@ var _packed: Dictionary = {}  # cache de MineSave.pack
 var _abandoned: bool = false  # a mina atual não deve voltar no próximo jogo
 var _structures: StructureView = StructureView.new()
 var _elevator: ElevatorView = ElevatorView.new()
+var _forges: ForgeView = ForgeView.new()
 var _compass: CompassArrow = CompassArrow.new()
 var _compass_time: float = 0.0
 var _healing: float = 0.0
 var _forge: ForgeClock = ForgeClock.new()
+var _dev: DevPanel = DevPanel.new()
 var _inside_base: bool = true  # começo, mina nova e renascimento já são dentro
 
 @onready var _player: CharacterBody2D = $Player
@@ -58,6 +60,12 @@ var _inside_base: bool = true  # começo, mina nova e renascimento já são dent
 
 
 func _ready() -> void:
+	var settings_path: String = save_path.get_basename() + "_settings.cfg"  # as mesmas nos dois modos
+	if DevMode.active:
+		save_path = DevMode.path_for(save_path)
+		if DevMode.next_seed > 0:
+			seed_value = DevMode.next_seed
+			DevMode.next_seed = 0
 	_saves = SaveService.new(save_path)
 	progress = _saves.load_progress()
 	# Uma seed escolhida à mão sempre cria a mina; sem ela, continua a que estava salva.
@@ -95,7 +103,7 @@ func _ready() -> void:
 	_add_bounds()
 	_add_base_platform()
 
-	_settings = GameSettings.new(save_path.get_basename() + "_settings.cfg")
+	_settings = GameSettings.new(settings_path)
 	add_child(_audio)
 	_audio.setup(_settings)
 	get_window().min_size = MIN_WINDOW
@@ -103,6 +111,10 @@ func _ready() -> void:
 	_apply_view()
 	stats = GameStats.load_from(_stats_path())
 	paths = PathLog.new(_paths_path())
+	if progress.known_guessed:
+		for key: String in stats.counters:
+			if key.begins_with("coletado.") or key.begins_with("cristais_usados."):
+				progress.learn(StringName(key.get_slice(".", 1)))
 	if stats.play_time == 0.0 and not progress.upgrades.is_empty():
 		stats.partial = true
 	stats.add("minas_geradas")
@@ -114,8 +126,11 @@ func _ready() -> void:
 	_inside_base = _at_base()
 	add_child(_structures)
 	_structures.setup(structures)
+	_structures.settle(world.grid, false)
 	add_child(_elevator)
 	_elevator.setup(SPAWN, progress.level(&"elevator") > 0)
+	add_child(_forges)
+	_forges.setup(SPAWN, progress)
 	_player.add_child(_compass)
 	_forge.progress = progress
 	_forge.finished.connect(_on_forged)
@@ -156,7 +171,10 @@ func _ready() -> void:
 		paths.dig(cell, id)
 		if id == &"key_stone":
 			_take_key())
-	_mining.item_collected.connect(func(id: StringName, amount: int) -> void: stats.add("coletado." + id, amount))
+	_mining.item_collected.connect(func(id: StringName, amount: int) -> void:
+		stats.add("coletado." + id, amount)
+		if _learn(id):
+			_hud.notify("%s: novidades na base!" % ItemCatalog.find(id).display_name))
 	_mining.cargo_refused.connect(_count_refusal)
 	add_child(_mining)
 	_connect_sounds()
@@ -186,7 +204,17 @@ func _ready() -> void:
 	_panel.purchased.connect(_on_purchased)
 	_panel.crafted.connect(_on_crafted)
 	_panel.forging_started.connect(_on_forging_started)
+	_panel.forge_changed.connect(_save)
 	_panel.crystal_requested.connect(_take_crystal)
+	add_child(_dev)
+	_dev.setup(progress)
+	_dev.mode_requested.connect(_set_dev)
+	_dev.power_flipped.connect(_flip_power)
+	_dev.level_requested.connect(_dev_level)
+	_dev.item_requested.connect(_dev_item)
+	_dev.place_requested.connect(_dev_go)
+	_dev.mine_requested.connect(_dev_mine)
+	_apply_powers()
 	_hud.export_requested.connect(_export_stats)
 	_hud.paths_requested.connect(_open_paths)
 	if _saves.message != "":
@@ -215,7 +243,7 @@ func _physics_process(delta: float) -> void:
 		stats.save(_stats_path())
 	_player.speed_factor = _buffs.speed()
 	_player.jump_factor = _buffs.jump()
-	_mining.damage_per_second = progress.damage_per_second() * _buffs.mining()
+	_mining.damage_per_second = DevMode.DIG_DAMAGE if DevMode.has(&"dig") else progress.damage_per_second() * _buffs.mining()
 	_world.focus(_view_center())  # antes de o jogador se mover
 	_fog.follow(_world.grid, _player.position)
 	if not _at_base():
@@ -266,15 +294,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		_hud.notify("Escurecimento reduzido" if _fog.reduced else "Escurecimento normal")
 	elif key.physical_keycode == KEY_F3:
 		_hud.toggle_debug()
-	elif key.physical_keycode == KEY_R and not _at_base():
-		defeat("Resgate")
+	elif key.physical_keycode == KEY_F4:
+		_dev.open(_dev_places())
+	elif key.physical_keycode == KEY_V and DevMode.active:
+		_flip_power(&"fly")
 	elif key.physical_keycode == KEY_B:
 		use_compass()
 	elif key.physical_keycode == KEY_E and _interact():
 		return
 	elif key.physical_keycode == KEY_E:
 		_audio.play(&"menu")
-		_panel.open(_at_base(), "Profundidade %d (recorde %d)   Seed %d" % [_depth(), progress.max_depth, seed_value])
+		_panel.open(_at_base(), _panel_info())
 	elif not _at_base():
 		return
 	elif key.physical_keycode == KEY_N:
@@ -289,19 +319,23 @@ func _on_purchased(upgrade: UpgradeDefinition) -> void:
 	_audio.play(&"buy")
 	stats.bought(upgrade.id, progress.level(upgrade.id))
 	stats.save(_stats_path())
+	_apply_upgrades()
+	_hud.notify("%s: %s!" % [upgrade.display_name, "consertado" if upgrade.id == &"elevator" else "comprado"])
+	_save()
+
+
+func _apply_upgrades() -> void:
 	_mining.damage_per_second = progress.damage_per_second()
 	_mining.tool_level = progress.pickaxe_level
 	_sprite.tool_level = progress.pickaxe_level
-	inventory.capacity = progress.capacity()
+	inventory.capacity = DevMode.NO_LIMIT if DevMode.has(&"bag") else progress.capacity()
 	inventory.slots = maxi(int(progress.stat(&"gloves")), 1)
-	if upgrade.id == &"elevator":
-		_open_elevator()
+	_elevator.refresh(progress.level(&"elevator") > 0)
+	_fog.lamps = _structures.lamps() + _elevator.lamps()
 	_fog.radius = progress.stat(&"lantern")
 	_fog.depth = mini(progress.level(&"lantern"), 1)
 	_fog.invalidate()
 	_apply_view()
-	_hud.notify("%s: %s!" % [upgrade.display_name, "consertado" if upgrade.id == &"elevator" else "comprado"])
-	_save()
 
 
 func reset_progress() -> void:
@@ -357,9 +391,9 @@ func _path_context() -> Dictionary:
 
 func _open_paths() -> void:
 	var path: String = "user://caminhos.html"
-	var count: int = paths.trips.size() if paths.write_page(path) else 0
-	_hud.show_paths(ProjectSettings.globalize_path(path), count)
-	if count > 0 and DisplayServer.get_name() != "headless":
+	var written: bool = ReportPage.write(path, paths.trips, stats, progress)
+	_hud.show_paths(ProjectSettings.globalize_path(path), written)
+	if written and DisplayServer.get_name() != "headless":
 		OS.shell_open(ProjectSettings.globalize_path(path))
 
 
@@ -423,7 +457,7 @@ func _connect_sounds() -> void:
 	_mining.block_destroyed.connect(func() -> void: _audio.play(&"break"))
 	_mining.item_collected.connect(func(_id: StringName, _amount: int) -> void: _audio.play(&"collect"))
 	_mining.cargo_refused.connect(func() -> void: _audio.play(&"deny", 0.8))
-	_mining.tool_rejected.connect(func() -> void: _audio.play(&"deny", 0.8))
+	_mining.tool_rejected.connect(func(_level: int) -> void: _audio.play(&"deny", 0.8))
 
 
 # Material sob os pés: tábuas da base, grama ou o bloco pisado (também na beirada).
@@ -477,7 +511,7 @@ func _explode(center: Vector2i) -> void:
 		var definition: BlockDefinition = _world.definition_of(block)
 		if definition.fuse_time > 0.0:
 			_explosives.ignite(cell, Explosives.CHAIN_FUSE)
-		elif not definition.blast_proof:
+		elif not definition.blast_proof and Explosives.breaks(center, cell, definition.max_health):
 			stats.add("blocos_explodidos")
 			paths.dig(cell, &"explosao")
 			_world.remove_block(cell)
@@ -488,10 +522,18 @@ func _explode(center: Vector2i) -> void:
 	if damage > 0:
 		stats.add("dano.explosao", damage)
 		paths.event("explosao", damage)
-		health -= damage
-		_hud.notify("Explosão: -%d de vida" % damage)
-		if health <= 0:
+		if _hurt("Explosão", damage):
 			defeat("Explosão")
+
+
+## Devolve true se o golpe matou.
+func _hurt(cause: String, damage: int) -> bool:
+	if DevMode.has(&"safe"):
+		_hud.notify("%s: tiraria %d de vida" % [cause, damage])
+		return false
+	health -= damage
+	_hud.notify("%s: -%d de vida" % [cause, damage])
+	return health <= 0
 
 
 func _flash(at: Vector2) -> void:
@@ -516,7 +558,23 @@ func _activate(crystal: ConsumableDefinition) -> void:
 	_hud.notify(crystal.display_name + " ativado!")
 
 
+func _panel_info() -> String:
+	return "Profundidade %d (recorde %d)   Seed %d" % [_depth(), progress.max_depth, seed_value]
+
+
+## Primeira vez que pega um item. Devolve true se isso liberou algo na loja ou na forja.
+func _learn(id: StringName) -> bool:
+	var before: int = _offers()
+	return progress.learn(id) and _offers() > before
+
+
+func _offers() -> int:
+	return UpgradeCatalog.ALL.filter(progress.is_offered).size() + UpgradeCatalog.ALL.filter(progress.is_next_known).size() \
+		+ (RecipeCatalog.FORGE + [RecipeCatalog.COMPASS]).filter(func(recipe: RecipeDefinition) -> bool: return progress.knows_all(recipe.inputs)).size()
+
+
 func _on_crystal_collected(crystal: ConsumableDefinition) -> void:
+	progress.learn(crystal.id)
 	if progress.level(&"gloves") > 0 and inventory.hold(crystal):
 		_audio.play(&"collect")
 		_hud.notify(crystal.display_name + " guardado. F: usar")
@@ -585,9 +643,7 @@ func _on_landed(speed: float, height: float) -> void:
 	_audio.play(&"hurt")
 	stats.add("dano.queda", damage)
 	paths.event("queda", damage)
-	health -= damage
-	_hud.notify("Queda: -%d de vida" % damage)
-	if health <= 0:
+	if _hurt("Queda", damage):
 		defeat("Queda fatal")
 
 
@@ -650,8 +706,10 @@ func _hint() -> String:
 	var at: Vector2 = _player.position
 	if _at_base():
 		return "E: inventário, loja e forja    N: nova mina"
+	if _forges.near(at):
+		return "E: usar a forja"
 	if _elevator.near_top(at):
-		return "E: descer para Golden"
+		return "E: descer para Golden" if _elevator.working else "E: ver o elevador quebrado"
 	if _elevator.near_bottom(at):
 		return "E: subir para a base" if progress.level(&"elevator") > 0 else "E: ver o conserto do elevador"
 	if not _structures.chest_near(at).is_empty():
@@ -666,13 +724,24 @@ func _interact() -> bool:
 	var at: Vector2 = _player.position
 	if _at_base():
 		return false
-	if _elevator.near_top(at):
-		_ride(_elevator.bottom_spot)
+	if _forges.near(at):
+		_audio.play(&"menu")
+		_panel.open_forge(_panel_info())
+	elif _elevator.near_top(at):
+		if _elevator.working:
+			_ride(_elevator.bottom_spot)
+		else:
+			_audio.play(&"deny", 0.8)
+			_hud.notify("Elevador quebrado! Conserte na loja ou no outro andar, em Golden." if progress.elevator_found \
+				else "Elevador quebrado! Conserte o outro andar, lá no fundo, em Golden.")
 	elif _elevator.near_bottom(at):
 		if progress.level(&"elevator") > 0:
 			_ride(_elevator.top_spot)
 			return_to_base()
 		else:
+			if not progress.elevator_found:
+				progress.elevator_found = true
+				_save()
 			_hud.show_repair(UpgradeCatalog.find(&"elevator"), progress, _repair_elevator)
 	elif not _structures.chest_near(at).is_empty():
 		_loot(_structures.chest_near(at))
@@ -710,17 +779,9 @@ func _repair_elevator() -> void:
 		_on_purchased(elevator)
 
 
-func _open_elevator() -> void:
-	_elevator.refresh(true)
-	_fog.lamps = _structures.lamps() + _elevator.lamps()
-	_fog.invalidate()
-
-
 func _tick_structures(delta: float) -> void:
 	_structures.follow(_player.position)
-	if not progress.elevator_found and _elevator.in_room(_player.position):
-		progress.elevator_found = true
-		_hud.notify("Você achou um elevador quebrado! Dá para consertar aqui ou na loja da base.")
+	_on_camp_fallen(_structures.settle(_world.grid))
 	if health < MAX_HEALTH and _structures.at_fire(_player.position):
 		_healing += FIRE_HEAL * delta
 		health = mini(health + int(_healing), MAX_HEALTH)
@@ -730,6 +791,20 @@ func _tick_structures(delta: float) -> void:
 	_compass.active = target != null
 	if target != null:
 		_compass.target = target
+
+
+func _on_camp_fallen(pieces: Array[StringName]) -> void:
+	if pieces.is_empty():
+		return
+	_audio.play(&"crumble")
+	if &"fire" in pieces:
+		_fog.lamps = _structures.lamps() + _elevator.lamps()
+		_fog.invalidate()
+	if &"loot" in pieces:
+		_hud.notify("O baú quebrou, e tudo o que havia dentro se perdeu.")
+	elif &"fire" in pieces:
+		_hud.notify("A fogueira desmoronou e se apagou.")
+	_save()
 
 
 func use_compass() -> void:
@@ -751,6 +826,7 @@ func use_compass() -> void:
 func _loot(structure: Dictionary) -> void:
 	var taken: PackedStringArray = []
 	var loot: Dictionary = structure["loot"]
+	var news: bool = false
 	for id: Variant in loot.keys():
 		var crystal: ConsumableDefinition = ConsumableCatalog.find(StringName(id))
 		while int(loot[id]) > 0 and crystal != null:
@@ -763,6 +839,7 @@ func _loot(structure: Dictionary) -> void:
 			amount += 1
 		if amount > 0:
 			stats.add("coletado." + String(id), amount)
+			news = _learn(StringName(id)) or news
 			taken.append("%d de %s" % [amount, ItemCatalog.label(StringName(id))])
 	_structures.refresh()
 	if taken.is_empty():
@@ -771,7 +848,7 @@ func _loot(structure: Dictionary) -> void:
 		return
 	_audio.play(&"chest")
 	stats.add("baus." + String(structure["kind"]))
-	_hud.notify("Baú: +%s%s" % [", ".join(taken), "" if StructureView.is_empty(structure) else ". O resto não coube."])
+	_hud.notify("Baú: +%s%s" % [", ".join(taken), "" if StructureView.is_empty(structure) else ". O resto não coube."] + (" Novidades na base!" if news else ""))
 	_save()
 
 
@@ -833,9 +910,127 @@ func _on_forged(items: Dictionary[StringName, int]) -> void:
 	for item_id: StringName in items:
 		stats.add("forjado." + item_id, items[item_id])
 	_panel.stock_changed()
-	if progress.forges.all(func(work: Dictionary) -> bool: return work.is_empty()):
+	if progress.forges.all(func(work: Dictionary) -> bool: return work.is_empty()) and _hears_forge():
 		_audio.play(&"forge")
 		_hud.notify("A forja terminou: tudo já está na base.")
+
+
+# Sem o rádio, o aviso só chega a quem está em cima das tábuas da base, da forja ao elevador.
+func _hears_forge() -> bool:
+	return progress.level(&"forge_radio") > 0 or (_on_platform(_player.position.x) and _player.position.y <= SPAWN.y + 4.0)
+
+
+# --- Modo desenvolvedor -----------------------------------------------------
+
+func _set_dev(on: bool) -> void:
+	_save()
+	if not on:
+		DevMode.stop()
+	elif not DevMode.start(progress, save_path):
+		_dev.close()
+		_hud.notify("Não foi possível ligar o modo desenvolvedor.")
+		return
+	_reload()
+
+
+func _reload() -> void:
+	get_tree().paused = false
+	if get_tree().current_scene == self:
+		get_tree().reload_current_scene()
+
+
+func _flip_power(power: StringName) -> void:
+	DevMode.flip(power)
+	_apply_powers()
+	_dev.refresh()
+	if power == &"fly":
+		_hud.notify("Voando: atravesse o que quiser" if DevMode.has(power) else "Voo desligado")
+
+
+func _apply_powers() -> void:
+	var was_flying: bool = _player.flying
+	_player.flying = DevMode.has(&"fly")
+	if was_flying and not _player.flying:
+		_unstick()
+	_fog.visible = not DevMode.has(&"light")
+	inventory.capacity = DevMode.NO_LIMIT if DevMode.has(&"bag") else progress.capacity()
+
+
+func _dev_level(upgrade: UpgradeDefinition, level: int) -> void:
+	progress.upgrades[upgrade.id] = clampi(level, 0, upgrade.max_level())
+	progress.elevator_found = progress.elevator_found or progress.level(&"elevator") > 0
+	_apply_upgrades()
+	_dev.refresh()
+	_save()
+
+
+func _dev_item(id: StringName, amount: int) -> void:
+	progress.storage[id] = clampi(progress.stored(id) + amount, 0, SaveService.MAX_VALUE)
+	progress.learn(id)
+	_dev.refresh()
+	_save()
+
+
+func _dev_places() -> Array[StringName]:
+	var result: Array[StringName] = [&"base", &"golden"]
+	for structure: Dictionary in _structures.list:
+		result.append(StringName(structure["kind"]))
+	if result.has(&"vault") and not _structures.vault()["key_taken"]:
+		result.append(&"key")
+	return result
+
+
+func _dev_go(place: StringName) -> void:
+	var to: Vector2 = SPAWN
+	match place:
+		&"golden":
+			to = _elevator.bottom_spot
+		&"camp":
+			for structure: Dictionary in _structures.list:
+				if structure["kind"] == "camp":
+					to = StructureView.fire_of(structure) + Vector2(-24, 0)
+		&"vault":
+			to = StructureView.door_of(_structures.vault()) + Vector2(TILE if _structures.vault()["flip"] else -TILE, 0)
+		&"key":
+			to = Vector2(StructurePlanner.key_cell(_structures.vault()) * TILE) + Vector2(8, 5)
+	_player.restore(to, to.y, 0.0)
+	if not _player.flying:
+		_unstick()
+	_world.focus(_view_center())
+	_fog.invalidate()
+	_dev.close()
+
+
+func _dev_mine(with_structures: bool) -> void:
+	if with_structures:
+		var found: Array[Dictionary] = []
+		while found.size() < 2:
+			DevMode.next_seed = randi_range(1, 999999)
+			WorldGenerator.generate(DevMode.next_seed, found)
+	return_to_base()
+	_abandoned = true
+	_reload()
+
+
+## Dentro de um bloco, leva o jogador ao espaço livre mais próximo em que ele cabe.
+func _unstick() -> void:
+	var body: Rect2 = Rect2(_player.position - Vector2(4, 10), Vector2(8, 20))
+	var first: Vector2i = Vector2i((body.position / TILE).floor())
+	var last: Vector2i = Vector2i((body.end / TILE).floor())
+	var stuck: bool = false
+	for x: int in range(first.x, last.x + 1):
+		for y: int in range(first.y, last.y + 1):
+			stuck = stuck or _world.grid.get_block(Vector2i(x, y)) != null
+	if not stuck:
+		return
+	var best: Vector2 = SPAWN
+	for x: int in WorldGenerator.WIDTH:
+		for y: int in range(1, WorldGenerator.HEIGHT):
+			var at: Vector2 = Vector2(x * TILE + 8, (y + 1) * TILE - 11)
+			if at.distance_squared_to(_player.position) < best.distance_squared_to(_player.position) \
+					and _world.grid.get_block(Vector2i(x, y)) == null and _world.grid.get_block(Vector2i(x, y - 1)) == null:
+				best = at
+	_player.restore(best, best.y, 0.0)
 
 
 func _add_bounds() -> void:

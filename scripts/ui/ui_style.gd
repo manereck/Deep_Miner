@@ -31,6 +31,13 @@ static func theme() -> Theme:
 	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		_theme.set_color(state, "Button", TEXT)
 	_theme.set_color("font_disabled_color", "Button", Color("7a7088"))
+	_theme.set_stylebox("normal", "LineEdit", box(Color("120e1a"), Color("7d68a8"), 3, 4))
+	_theme.set_stylebox("focus", "LineEdit", box(Color("120e1a"), ACCENT, 3, 4))
+	_theme.set_color("font_color", "LineEdit", TEXT)
+	_theme.set_color("caret_color", "LineEdit", ACCENT)
+	_theme.set_color("selection_color", "LineEdit", Color("8a5a2c"))
+	_theme.set_color("font_selected_color", "LineEdit", TEXT)
+	_theme.set_constant("minimum_character_width", "LineEdit", 0)
 	_theme.set_stylebox("slider", "HSlider", box(Color("120e1a"), Color("5b4a78"), 2))
 	_theme.set_stylebox("grabber_area", "HSlider", box(Color("c98f2c"), Color("5b4a78"), 2))
 	_theme.set_stylebox("grabber_area_highlight", "HSlider", box(ACCENT, Color("5b4a78"), 2))

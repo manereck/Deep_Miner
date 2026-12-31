@@ -62,7 +62,7 @@ func save_progress(progress: Progress) -> bool:
 		"generator_version": WorldGenerator.VERSION,
 		"created_at": Time.get_datetime_string_from_system(true),
 		"data": {"storage": progress.storage, "upgrades": progress.upgrades, "max_depth": progress.max_depth,
-			"forges": progress.forges, "elevator_found": progress.elevator_found, "mine": progress.mine},
+			"forges": progress.forges, "elevator_found": progress.elevator_found, "known": progress.known.keys(), "mine": progress.mine},
 	}
 	envelope["check"] = _seal(SCHEMA_VERSION, JSON.parse_string(JSON.stringify(envelope["data"])))
 	var temp: String = path + ".tmp"
@@ -189,6 +189,13 @@ static func _decode(raw: Variant) -> Progress:
 	for upgrade: UpgradeDefinition in UpgradeCatalog.ALL:
 		if progress.level(upgrade.id) > upgrade.max_level():
 			return null
+	# Campo opcional: a 1.4.0-alpha.1 não gravava. Sem ele, a lista é deduzida.
+	if data.get("known") is Array:
+		for id: Variant in data["known"]:
+			if id is String and id != "":
+				progress.learn(StringName(id))
+	else:
+		progress.guess_known()
 	return progress
 
 
