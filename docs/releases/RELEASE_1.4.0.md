@@ -25,7 +25,7 @@ Execução local da revisão com versão 1.4.0 no Godot 4.8.stable.official.6b1d
 | Total | 24/24 |
 | Geração procedural | teste de 1.000 seeds aprovado |
 
-Testes e casos de corrupção da alpha anteriores documentados em [TEST_REPORT_1.4.0-alpha.2.md](TEST_REPORT_1.4.0-alpha.2.md). Os casos deliberadamente inválidos podem produzir log de descompressão, sem falha de asserção/saída do teste.
+Testes e casos de corrupção da alpha anteriores documentados em [TEST_REPORT_1.4.0-alpha.2.md](../testing/TEST_REPORT_1.4.0-alpha.2.md). Os casos deliberadamente inválidos podem produzir log de descompressão, sem falha de asserção/saída do teste.
 
 ## Aceite manual do responsável
 

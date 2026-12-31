@@ -23,7 +23,7 @@ A fase 5 da 1.4 (desmoronamentos gerais e terreno instável anunciado), sala de 
 - [x] Versão 1.4.0, changelog, documentação operacional e registro de release preparados.
 - [x] Commit de fechamento e tag `v1.4.0` verificados no GitHub; tag aponta para `5121abe7eb6fe71cb168769a168c8aa4589c792d`.
 
-As evidências técnicas e manuais, bem como verificações adicionais ainda não realizadas, estão em [RELEASE_1.4.0.md](RELEASE_1.4.0.md). Publicação da tag confirmada; não equivale a certificação de todos os cenários.
+As evidências técnicas e manuais, bem como verificações adicionais ainda não realizadas, estão em [RELEASE_1.4.0.md](releases/RELEASE_1.4.0.md). Publicação da tag confirmada; não equivale a certificação de todos os cenários.
 
 ## 1.5.0 — planejamento aprovado
 
@@ -36,7 +36,7 @@ As evidências técnicas e manuais, bem como verificações adicionais ainda nã
 | beta.1 | Teste e balanceamento do ciclo, regressões, auditoria | Pendente |
 | 1.5.0 | Fechamento após aceite e tag | Pendente |
 
-Detalhes e critérios: [RELEASE_1.5.0_PLAN.md](RELEASE_1.5.0_PLAN.md), [ADR 018](decisions/018-release-1.5.0-content.md). A experiência de longo prazo está definida: Rebirth voluntário e ilimitado com legado; não há duração-alvo fixa. A 1.4.0 continua a versão jogável até as alphas.
+Detalhes e critérios: [RELEASE_1.5.0_PLAN.md](releases/RELEASE_1.5.0_PLAN.md), [ADR 018](decisions/018-release-1.5.0-content.md). A experiência de longo prazo está definida: Rebirth voluntário e ilimitado com legado; não há duração-alvo fixa. A 1.4.0 continua a versão jogável até as alphas. Antes de fechar alpha.3, definir a política anti-esgotamento de recursos obrigatórios (morte, descarte e gastos); nenhuma solução nova autorizada nesta limpeza documental. Histórico de planos encerrados em [HISTORY.md](HISTORY.md).
 
 ## Além da 1.5.0
 

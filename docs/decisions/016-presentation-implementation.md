@@ -1,8 +1,8 @@
 # Decisão 016 — Implementação da apresentação da 1.3.0
 
 **Data:** 2026-12-30
-**Estado:** implementada em `1.3.0-alpha.1`; aguarda revisão do responsável
-**Relacionado:** decisões 007 e 015, `RELEASE_1.3.0_PLAN.md`
+**Estado:** histórica; implementada em `1.3.0-alpha.1` e aceita/consolidada no fechamento da 1.4.0. Ver [fechamento](../releases/RELEASE_1.4.0.md).
+**Relacionado:** decisões 007 e 015, [RELEASE_1.3.0_PLAN.md (histórico)](https://github.com/manereck/Deep_Miner/blob/a52a8eae0aaef6f3b96719da4d721ebf95437030/docs/RELEASE_1.3.0_PLAN.md)
 
 - **Luz:** um shader (`pixel_light.gdshader`) substitui a `PointLight2D` e os oclusores nativos da decisão 007. A luz nativa é suave e não desenha quadradinhos. A regra de percepção (`Visibility`) não mudou, e um bloco oculto é sempre opaco.
 - **Escala:** o esticamento da janela foi desligado. `ViewScale` escolhe escalas inteiras separadas para a câmera e para a interface.

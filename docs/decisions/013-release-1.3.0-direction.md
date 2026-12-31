@@ -2,7 +2,7 @@
 
 **Estado:** aprovada; release renumerada de 1.3.0 para 1.4.0 pela decisão 014  
 **Data:** 2026-12-30  
-**Relacionado:** `RELEASE_1.4.0_PLAN.md`
+**Relacionado:** [RELEASE_1.4.0_PLAN.md (histórico)](https://github.com/manereck/Deep_Miner/blob/a52a8eae0aaef6f3b96719da4d721ebf95437030/docs/RELEASE_1.4.0_PLAN.md)
 
 ## Contexto
 
@@ -33,4 +33,4 @@ A próxima expansão deve ampliar exploração e sobrevivência, aprofundar a in
 
 ## Fonte de detalhamento
 
-`docs/RELEASE_1.4.0_PLAN.md` contém fases, contratos técnicos, critérios de aceite, testes e parâmetros ainda não aprovados.
+[RELEASE_1.4.0_PLAN.md (histórico)](https://github.com/manereck/Deep_Miner/blob/a52a8eae0aaef6f3b96719da4d721ebf95437030/docs/RELEASE_1.4.0_PLAN.md) contém fases, contratos técnicos, critérios de aceite, testes e parâmetros ainda não aprovados.

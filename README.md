@@ -9,7 +9,7 @@ Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. 
 - **Versão:** 1.4.0 — fechamento aprovado em 31/12/2026; commit de fechamento `5121abe` e tag `v1.4.0` confirmados no GitHub.
 - **Apresentação 1.3.x:** aceita pelo responsável e consolidada na 1.4.0, sem retroagir tag.
 - **Conteúdo:** Golden, forjas, elevador, estruturas, save da mina, descoberta e modo desenvolvedor.
-- **Próxima atualização:** [1.5.0 — plano aprovado](docs/RELEASE_1.5.0_PLAN.md), ainda não implementada. Volcanic Depths e Forgotten Depths, profundidade 150, Rebirth e árvore ancestral; três alphas e uma beta planejadas.
+- **Próxima atualização:** [1.5.0 — plano aprovado](docs/releases/RELEASE_1.5.0_PLAN.md), ainda não implementada. Volcanic Depths e Forgotten Depths, profundidade 150, Rebirth e árvore ancestral; três alphas e uma beta planejadas.
 - **Tecnologia:** Godot 4.8 + GDScript tipado.
 - **Direção visual:** pixel art; câmera lateral (side view).
 - **Mundo:** exploração subterrânea vertical, com regiões e áreas especiais.
@@ -56,28 +56,25 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_discovery.
 
 ## Documentos
 
-| Documento | Conteúdo |
+A versão executável é 1.4.0; o plano 1.5.0 é aprovado, não implementado. Consulte somente as seções vigentes para comportamento atual e as seções-alvo para a próxima atualização.
+
+| Documento | Fonte de referência |
 |---|---|
-| [GDD.md](docs/GDD.md) | Fonte da verdade para visão, pilares e escopo macro |
-| [GAME_DESIGN.md](docs/GAME_DESIGN.md) | Regras e contratos operacionais de gameplay |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Stack, módulos, dados e persistência |
-| [WORLD_GENERATION.md](docs/WORLD_GENERATION.md) | Geração procedural, regiões e áreas |
-| [PROGRESSION.md](docs/PROGRESSION.md) | Economia, morte, equipamentos e melhorias |
-| [ROADMAP.md](docs/ROADMAP.md) | Fases e critérios de conclusão |
-| [PRE_EXPANSION_AUDIT.md](docs/PRE_EXPANSION_AUDIT.md) | Auditoria técnica anterior à expansão |
-| [RELEASE_1.1.0_PLAN.md](docs/RELEASE_1.1.0_PLAN.md) | Histórico do planejamento da 1.1.0 |
-| [RELEASE_1.2.0_PLAN.md](docs/RELEASE_1.2.0_PLAN.md) | Plano histórico da expansão 1.2.0 |
-| [RELEASE_1.3.0_PLAN.md](docs/RELEASE_1.3.0_PLAN.md) | Histórico: HUD, arte e som (aceitos na 1.4.0) |
-| [TEST_REPORT_1.3.0.md](docs/TEST_REPORT_1.3.0.md) | Testes da 1.3.0 e o que falta validar |
-| [CREDITS.md](docs/CREDITS.md) | Origem da arte e dos sons |
-| [RELEASE_1.4.0_PLAN.md](docs/RELEASE_1.4.0_PLAN.md) | Plano histórico da linha atual, com perigos adiados |
-| [TEST_REPORT_1.4.0-alpha.2.md](docs/TEST_REPORT_1.4.0-alpha.2.md) | Evidências históricas da estabilização |
-| [RELEASE_1.4.0.md](docs/RELEASE_1.4.0.md) | Fechamento, evidências de aceite e notas da versão |
-| [RELEASE_1.5.0_PLAN.md](docs/RELEASE_1.5.0_PLAN.md) | Plano aprovado da próxima atualização, fases e critérios de teste |
-| [ADR 018](docs/decisions/018-release-1.5.0-content.md) | Decisões de expansão e Rebirth |
-| [PRE_RELEASE_AUDIT_1.2.0.md](docs/PRE_RELEASE_AUDIT_1.2.0.md) | Verificações técnicas antes da 1.2.0 |
-| [CHANGELOG.md](docs/CHANGELOG.md) | Histórico de versões |
-| [decisions/](docs/decisions/) | Decisões de projeto e ADRs, incluindo a ordem das próximas releases |
+| [GDD](docs/GDD.md) | Visão, pilares, experiência e limites de escopo |
+| [Game Design](docs/GAME_DESIGN.md) | Regras operacionais e fluxo de gameplay |
+| [Architecture](docs/ARCHITECTURE.md) | Stack, contratos técnicos, módulos, save e integração |
+| [World Generation](docs/WORLD_GENERATION.md) | Regiões, distribuição, geração, estruturas e invariantes |
+| [Progression](docs/PROGRESSION.md) | Economia, equipamento, receitas, atributos e valores de balanceamento |
+| [Roadmap](docs/ROADMAP.md) | Estado de execução e sequência de versões |
+| [Changelog](docs/CHANGELOG.md) | Alterações realmente entregues e planejamento identificado como tal |
+| [Credits](docs/CREDITS.md) | Origem de arte, som e fontes |
+| [Plano 1.5.0](docs/releases/RELEASE_1.5.0_PLAN.md) | Escopo aprovado, Rebirth, fases e critérios de aceite |
+| [Fechamento 1.4.0](docs/releases/RELEASE_1.4.0.md) | Último aceite, evidências e limitações |
+| [Testes 1.4.0-alpha.2](docs/testing/TEST_REPORT_1.4.0-alpha.2.md) | Relatório de estabilização, evidência histórica |
+| [Índice de ADRs](docs/decisions/README.md) | Decisões vigentes, históricas e substituídas |
+| [Histórico documental](docs/HISTORY.md) | Planos, auditorias e relatórios antigos preservados por commit |
+
+Não seguir instruções de planos encerrados ou ADRs substituídas. Em caso de divergência, separar versão executável de escopo-alvo e consultar a fonte temática correspondente; registrar alterações aprovadas, sem adotar regras históricas por engano. O changelog é registro, não catálogo de configuração.
 
 ## Princípios de desenvolvimento
 

@@ -93,7 +93,7 @@ Comportamento de estruturas interativas ou persistentes no mundo, como elevadore
 Inventário da expedição, recursos carregados/protegidos, limites de capacidade, compras, vendas e transações. É a autoridade para alterar saldos e quantidades.
 
 ### Progression
-Melhorias permanentes, desbloqueios, profundidade máxima e estatísticas persistentes. Não depende de uma cena específica nem de elementos visuais.
+Melhorias do ciclo (persistentes na 1.4.0), desbloqueios e recordes; na 1.5.0, estado ancestral separado de estado do ciclo. Não depende de uma cena específica nem de elementos visuais.
 
 ### Data
 Tipos e contratos de dados compartilhados, validação de definições e conversões de serialização. Definições concretas podem ser organizadas por categoria em `resources/`.
@@ -218,7 +218,7 @@ Invariantes:
 
 Implementado: `SaveService` grava `user://save.json` (schema 5), com envelope, checksum, temporário, backup e migração de schemas 1–4. Manter IDs e cópias de versões anteriores. Recusar gravação de save de schema futuro, inclusive quando há backup antigo; se não houver principal válido, proteger também backup de schema futuro (correção de estabilização incorporada à 1.4.0).
 
-- Permanentes: depósito, upgrades, recorde, descobertas, elevador encontrado e processos de forja.
+- Persistentes na 1.4.0: depósito, melhorias do ciclo, recorde, descobertas, elevador encontrado e processos de forja. Na 1.5.0, o Rebirth reiniciará o estado comum e preservará somente o legado e demais dados explicitamente definidos no plano.
 - Mina ativa: seed, snapshot compactado dos blocos, mapa explorado, estruturas e saque, posição, queda, vida, mochila, cristais, buffs e bússola. Não salva rachaduras parciais nem pavios acesos.
 - `MineSave` compacta/valida dados; arena de save usa mapa completo, não referências a nós. Nunca gerar silenciosamente a mina salva por mudança do gerador.
 - `SaveService` valida o temporário antes de substituir o principal; backup bom não deve ser substituído por arquivo corrompido. Se somente a mina estiver ilegível e não existir backup utilizável, preserva o progresso permanente e gera uma nova mina. Arquivos inválidos são preservados em cópia.
@@ -256,7 +256,7 @@ Revisar a arquitetura quando houver mudança aprovada de stack, alteração rele
 - A UI deve observar estado e enviar intenções; não duplicar regras de custos, capacidade ou timers.
 - Chunks, luz pixelada, buffs, forja, save ativo e descoberta já implementados: não classificar como funcionalidades futuras.
 
-Os contratos anteriores e decisões são rastreáveis nos planos 1.1/1.2/1.3/1.4 e ADRs 001–017.
+Os contratos anteriores são rastreáveis no [histórico documental](HISTORY.md) e no [índice de ADRs](decisions/README.md).
 
 ## 13. Controle de versão Godot
 
@@ -266,7 +266,7 @@ Os contratos anteriores e decisões são rastreáveis nos planos 1.1/1.2/1.3/1.4
 
 ## 14. Contratos-alvo 1.5.0 (a implementar)
 
-A stack e a divisão de módulos permanecem. Os nomes abaixo são responsabilidades propostas, não classes já existentes. Ver [ADR 018](decisions/018-release-1.5.0-content.md) e [plano da release](RELEASE_1.5.0_PLAN.md).
+A stack e a divisão de módulos permanecem. Os nomes abaixo são responsabilidades propostas, não classes já existentes. Ver [ADR 018](decisions/018-release-1.5.0-content.md) e [plano da release](releases/RELEASE_1.5.0_PLAN.md).
 
 ### 14.1. Separar estado de ciclo e legado
 - Progression/Economy: equipamento, depósito, descobertas operacionais, desbloqueios, forjas, medidores, elevadores por ciclo. Manter distinção de carga e depósito. Descarte valida ID, quantidade positiva e estoque, muta atomicamente e atualiza peso, sem spawn.
