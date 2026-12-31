@@ -2,13 +2,13 @@
 
 **Projeto:** Deep Miner  
 **Versão-alvo:** 1.4.0  
-**Estado:** implementado em `1.4.0-alpha.1`, menos a fase 5 (perigos); regras e números aprovados na decisão 017, que prevalece sobre este plano; balanceamento pendente  
-**Baseline de planejamento:** 1.3.0 (apresentação), ainda não implementada.  
+**Estado:** plano histórico; fases 1–4 e 6 implementadas nas alphas.1–2, fase 5 adiada; fase 7 em validação. Regras vigentes em ADR 017, changelog, Game Design e Progression.  
+**Baseline histórica de planejamento:** 1.3.0 (apresentação), posteriormente implementada nas alphas.1–3, aceite pendente.  
 **Tecnologia:** Godot 4.8 + GDScript tipado.
 
 > Este plano era o da 1.3.0 e passou para a 1.4.0 (decisão 014). A base de inventário e HUD é entregue antes, na 1.3.0; aqui ficam as telas de depósito e forja. Precisa de auditoria técnica antes da implementação.
 >
-> Este documento define escopo e contratos de produção. Não declara funcionalidades implementadas e não fixa números de balanceamento que ainda dependem de teste. Decisões aprovadas estão separadas de parâmetros propostos.
+> Este documento conserva o planejamento original; não usar como descrição executável atual. ADR 017 e changelog substituem propostas de receita, combustível, elevador, cancelamento, produção offline, etc. A fase 5 foi adiada e seus critérios não são bloqueadores da linha atual. Critérios e pendências de estabilização vigentes em ROADMAP.md.
 
 ## 1. Objetivo da release
 

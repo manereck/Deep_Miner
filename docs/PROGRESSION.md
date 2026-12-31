@@ -1,81 +1,72 @@
 # Progression — Deep Miner
 
-**Estado:** regras atuais da baseline 1.1.0 e expansão planejada 1.2.0 claramente separadas.
+**Baseline:** 1.4.0-alpha.2; valores atuais em `resources/upgrades/`, `resources/items/`, `resources/recipes/` e ADR 017. Ainda provisórios para balanceamento.
 
-## 1. Princípios
+## 1. Economia e morte
 
-A progressão combina recursos carregados durante a expedição com recursos protegidos na base. A expedição cria risco; o retorno converte coleta em progresso permanente.
+Mochila por peso, depósito protegido automático ao retornar. Capacidade inicial 100; melhorias permanentes. Cada item tem peso configurado; coleta de drop inteiro ou nenhuma. Cristais portáteis contam peso, mas ativam na hora quando não cabem. Não há venda implementada: os materiais pagam melhorias e receitas.
 
-## 2. Estado atual documentado (1.1.0)
+Derrota perde 100% de cada recurso carregado sem amuleto; níveis de amuleto reduzem perda a 75%, 50% e 25%, arredondada para cima. Recursos preservados ficam na mochila no renascimento; depósito anterior e melhorias não são afetados. Cristais portáteis e buffs são perdidos; a chave retorna ao lugar.
 
-- Itens documentados: cobre e ferro, além de equipamentos/melhorias.
-- Picareta básica e picareta de cobre.
-- Botas reforçadas reduzem dano de queda em 25%, conforme decisão 005.
-- Valores de referência (não há venda): cobre 5; ferro 12.
-- Derrota perde metade de cada item carregado, arredondada para cima, conforme decisão 005.
-- Melhorias permanentes e recursos protegidos permanecem separados dos recursos carregados.
+Dano por queda: 0 até 5 blocos, 12 por bloco inteiro adicional; sem proteção, vida cheia é perdida a partir de 14 blocos. Botas e cristal de impulso reduzem dano. Capacete reduz dano recebido de dinamites em 50%.
 
-Consultar `decisions/005-release-1.1.0-content.md` para os valores de conteúdo da release.
+## 2. Equipamentos e custos atuais
 
-## 3. Mudanças planejadas para 1.2.0
+| Melhoria | Níveis/efeitos (base → upgrades) | Custos sucessivos |
+|---|---|---|
+| Picareta | dano/s 4 → 7 → 11 → 16 | 8 lingotes de cobre; 9 de ferro; 10 aços |
+| Mochila | 100 → 150 → 225 → 325 → 450 | 10 lingotes de cobre; 6 de ferro; 12 de ferro; 12 de ouro |
+| Botas | dano de queda 100% → 75% → 50% | 6 lingotes de ferro; 4 de ouro |
+| Amuleto | carga perdida 100% → 75% → 50% → 25% | 30 quartzos; 60 quartzos; 6 lingotes de ouro |
+| Lampião | alcance 5 → 7 → 9 tiles | 10 lingotes de cobre + 10 carvões; 6 lingotes de ferro + 20 carvões |
+| Luvas | 0 → 1 → 2 cristais portáteis | 20 quartzos; 4 lingotes de ouro |
+| Capacete | dano de explosão 100% → 50% | 15 sucatas |
+| Visor | altura mínima vista 180 → 225 → 300 pixels | 5 lingotes de cobre + 10 de ferro + 25 sucatas; 5 aços + 10 lingotes de ouro + 50 sucatas |
+| Forja extra | 1 → 2 → 3 estações | 5 aços; 5 lingotes de ouro |
+| Elevador | quebrado → reparado permanente | 20 carvões + 10 lingotes de cobre + 10 de ferro + 5 de ouro; descoberta prévia |
+| Rádio de cristal | aviso da forja só na base → na mina toda | 15 quartzos + 10 sucatas |
 
-### Mochila
-- A mochila substitui a coleta sem limite.
-- Capacidade medida por peso total.
-- Cada item define peso por unidade.
-- Coleta que excederia a capacidade é bloqueada integralmente.
-- Recursos são transferidos automaticamente para o armazenamento protegido ao retornar à base.
-- Melhorias da mochila podem aumentar a capacidade; números e custos serão balanceados.
+Picareta de cobre permite minerar ferro; picareta de ferro permite minerar ouro; aço acelera a mineração. A rocha comum de Golden não exige picareta especial. A luz melhorada revela um bloco dentro das paredes. Visor não aumenta a luz.
 
-### Iluminação
-- O jogador começa com alcance de visão reduzido.
-- Melhorias de lampião compradas/desbloqueadas na base aumentam o alcance.
-- Iluminação não substitui detecção de recursos.
+## 3. Recursos (peso por unidade)
 
-### Cristais e buffs
-- Recursos cristalinos têm peso unitário menor que minérios comuns de referência.
-- Depósitos cristalinos podem conceder múltiplas unidades.
-- Cristal de Foco: velocidade de mineração temporária.
-- Cristal de Impulso: velocidade de movimento e impulso/altura de pulo temporários.
-- Luvas: permitem levar um cristal, com peso normal; sem elas, ou sem espaço, o efeito é imediato.
-- Duração, potência, raridade e acúmulo ainda precisam de balanceamento.
+| Recurso | Peso |
+|---|---:|
+| Carvão | 2 |
+| Quartzo | 2 |
+| Cobre bruto | 4 |
+| Ferro bruto | 7 |
+| Ouro bruto | 8 |
+| Sucata | 3 |
+| Lingote de cobre | 6 |
+| Lingote de ferro | 10 |
+| Lingote de ouro | 12 |
+| Aço | 12 |
 
-### Áreas independentes
-- Cavernas Cristalinas e uma segunda área de tema ainda em definição.
-- Nenhuma deve ser requisito de desbloqueio da outra.
+Carvão, cobre, ferro e sucata têm blocos ricos (8% com 3 unidades, provisório); quartzo tem 2–4 unidades. Quantidades por depósito são determinadas pela seed e célula. Cristais de Mineração e Impulso duram 30 s; o mesmo tipo renova e tipos diferentes podem coexistir. Peso de cristal portátil 3, sem redução por upgrade. Mineração ×1,6; Impulso: movimento ×1,3, altura de pulo ×1,35 e dano de queda ×0,5.
 
-## 4. Regras que exigem teste
+## 4. Produção
 
-- O depósito automático não pode duplicar recursos.
-- A mochila cheia não pode perder drops silenciosamente.
-- A morte/resgate deve aplicar a regra de perda somente ao que estiver carregado.
-- Buffs devem expirar corretamente e não quebrar requisitos de ferramenta, física ou colisões.
-- Peso e valor dos cristais precisam ser balanceados para não tornar outras rotas irrelevantes.
+| Receita | Entrada | Duração por unidade | Com carvão |
+|---|---|---:|---:|
+| Cobre | 2 cobres brutos | 5 s | 3,33 s |
+| Ferro | 2 ferros brutos | 8 s | 5,33 s |
+| Ouro | 2 ouros brutos | 12 s | 8 s |
+| Aço | 2 lingotes de ferro | 15 s | 10 s |
+| Bússola | 2 lingotes de ouro | instantânea | não aplicável |
 
-## 5. Valores ainda não aprovados
+Carvão opcional: um por unidade, tempo reduzido a 2/3. Pode ser adicionado durante o processo; mantém o progresso proporcional da unidade atual. Cancelar deixa a unidade atual terminar, devolvendo insumos e combustível das demais. Produto pronto vai direto ao depósito. Uma receita por forja; quantidade selecionável, sem fila. Produção avança somente enquanto o jogo está aberto (inclusive menus e expedição); estado preservado no save. A bússola tem uso único.
 
-Capacidade inicial, níveis de mochila, pesos individuais, duração e intensidade dos buffs, custos de upgrades e valores de venda da nova área são parâmetros de balanceamento. Não tratá-los como decisões finais.
+Loja e receitas desbloqueiam sua exibição por descoberta dos materiais; conhecer minério conta para seu lingote. Não voltar a ocultar após morte.
 
-## 6. Persistência atual (1.1.0)
+## 5. Testes de balanceamento necessários
 
-`SaveService`, `user://save.json`, schema 4 (desde a 1.2.0-alpha.1): itens da base, níveis das melhorias e recorde de profundidade, com validação, backup e migração. A expedição ativa (mapa, posição, carga) não é salva.
+- Tempo e expedições até primeira picareta, mochila e primeira chegada a Golden.
+- Frequência de retornos, enchimento da mochila e mortes por causa.
+- Tempo efetivamente esperando na forja e produção simultânea durante exploração.
+- Utilidade de carvão, duas/três forjas e rádio.
+- Ganhos com Golden e cofre versus custo de acesso/retorno, custo total de equipamentos.
+- Efeito do elevador sobre exploração e variedade; testar antes/depois de consertar.
+- Comparar runs com versão, seed, tempo jogado, condições iniciais e modo normal equivalentes; não fixar novos valores antes da aprovação.
 
-## 7. Mochila (1.2.0-alpha.2, valores provisórios)
-
-Cobre pesa 4 e ferro 7. Capacidade 100, ampliável para 150, 225 e 325 por 20, 40 e 80 de cobre da base. Valores nos `.tres` de itens e melhorias.
-
-## 8. Carvão e quartzo (1.2.0-alpha.5, provisório)
-
-Lampião nível 2: 20 cobre e 10 carvão. Nível 3: 12 ferro e 20 carvão. O quartzo das Cavernas Cristalinas ainda não tem uso definido.
-
-## 9. Ajuste 1.2.0-alpha.10 (provisório)
-
-Picareta: 15 de cobre, depois 18 de ferro. Mochila: 20 de cobre, depois 12 e 24 de ferro. Ferro solta 1 ou 2 por bloco. Substitui os custos de mochila citados acima.
-
-## 10. Blocos ricos (1.3.0-alpha.3, provisório)
-
-Carvão, cobre, ferro e sucata: 8% dos blocos soltam 3. A média por bloco sobe de 1,5 para 1,62 (+8%).
-
-## 11. Lingotes e ouro (1.4.0-alpha.1, provisório)
-
-Custo por nível, em lingotes: picareta 8 de cobre, 9 de ferro e 10 aços; mochila 10 de cobre, 6 e 12 de ferro e 12 de ouro; botas 6 de ferro e 4 de ouro; lampião 10 de cobre com 10 carvões e 6 de ferro com 20 carvões; luvas 20 quartzos e 4 lingotes de ouro; amuleto 30 e 60 quartzos e 6 lingotes de ouro; bússola 2 de ouro. Substitui os custos das seções 7 a 9. O save passou ao schema 5 e guarda também a mina atual. Tempos da forja e demais regras: decisão 017.
+Histórico da 1.1/1.2: consulte os planos correspondentes, changelog e decisões 005–017. Não aplicar custos antigos em minério bruto nem regras antigas de perda de metade.

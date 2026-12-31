@@ -1,138 +1,49 @@
 # Roadmap — Deep Miner
 
-**Baseline:** 1.1.0 concluída conforme declaração do responsável.
-**Concluída:** 1.2.0.
-**Linha em teste:** 1.4.0 (`1.4.0-alpha.2`) — Golden, forja, elevador e estruturas, sobre a 1.3.0 (HUD, arte e som).
+**Linha publicada no repositório:** 1.4.0-alpha.2 em teste. **Última release concluída declarada:** 1.2.0. A revisão de estabilização local não altera a numeração nem fecha releases por conta própria.
 
-## Concluído
+## Histórico
 
-- **1.0.0 — MVP:** ciclo inicial de mineração e expedição.
-- **1.0.1 — Estabilização:** correções e ajustes de base.
-- **1.1.0 — Primeira expansão:** ferro, ferramentas, botas e ajustes de economia/save conforme changelog e plano da release.
+| Linha | Estado | Entregas |
+|---|---|---|
+| 1.0.0–1.0.2 | Concluída | MVP, estabilidade e save |
+| 1.1.0 | Concluída | Ferro, picareta, botas, loja e economia |
+| 1.2.0 | Concluída declarada/tag | Mochila, chunks, luz, cristais, complexo, dinamite, stats; sessão final do autor e FPS ainda sem evidência registrada |
+| 1.3.0-alpha.1–3 | Implementada, aceite pendente | HUD, inventário, pixel art, escala, áudio, montanhas, caminhos e ajustes de apresentação |
+| 1.4.0-alpha.1–2 | Implementada parcialmente, em teste | Golden, produção, armazenamento, elevador, acampamento/cofre, save ativo e dev mode |
 
-## 1.2.0 — Expansão de exploração e expedição
+Planejamentos e auditorias históricos permanecem nos planos 1.1–1.4, changelog e ADRs. A fase 5 da 1.4 (desmoronamentos gerais e terreno instável anunciado) foi explicitamente adiada, assim como sala de desafio e troca de mina paga (ADR 017). Não bloquear o fechamento da 1.4 pela ausência de conteúdo adiado nem incluí-lo nesta revisão.
 
-### Fase 12 — Consolidação documental e auditoria
-- Sincronizar documentação com o estado entregue da 1.1.0.
-- Confirmar build, testes e save real.
-- Fechar decisões de design pendentes.
-- Critério: nenhum documento apresenta proposta antiga como estado atual sem identificação.
+## Etapa atual — estabilizar antes de expandir
 
-### Fase 12B — Fundação técnica e correção de save
-- Corrigir migração de save 1.1.0 preservando cobre, ferro, botas, picareta e recorde.
-- Generalizar itens/economia/melhorias e resolver contrato de drops.
-- Estado: implementada; falta a validação manual.
+### P0 — integridade e regressão
 
-### Fase 13 — Mochila e armazenamento
-- Mochila por peso.
-- Coleta atômica bloqueada quando exceder capacidade.
-- Descarregamento automático na base.
-- Migração de save e UI de carga.
-- Critério: testes de capacidade, retorno, morte e migração aprovados. O golpe final é bloqueado sem destruir o bloco quando o drop não cabe; o drop fica preservado para a próxima tentativa.
-- Estado: implementada; falta a validação manual.
+- [ ] Aplicar e revisar o patch candidato da proteção de saves futuros (inclui regressão).
+- [ ] Reexecutar a suíte completa na branch/build que será publicada e registrar resultado.
+- [ ] Validar migração de uma cópia de save real 1.2/1.3, continuar mina da 1.4 e testar guardar/reabrir durante uma forja.
+- [ ] Validar que dev mode não afeta arquivo normal; saques não reaparecem; materiais não duplicam; depósito, morte e elevador preservam regras.
+- [ ] Corrigir qualquer crash, corrupção, softlock ou perda indevida reproduzível. Não usar save principal para testes.
 
-### Fase 13B — Mundo ampliado e chunks
-- Separar geração, estado, carregamento e visibilidade (decisão 011).
-- Critério: estado preservado ao recarregar e desempenho medido.
-- Estado: implementada; falta medir quadros por segundo no computador do autor.
+### P1 — jogabilidade e balanceamento
 
-### Fase 14 — Visibilidade e lampião
-- Visão inicial limitada.
-- Lampião com luzes/oclusores 2D Godot, integrados ao carregamento de chunks.
-- Visão/percepção separada da luz física; regiões fora do alcance ficam ocultas.
-- Oclusão e apresentação legível.
-- Critério: mapa não fica todo visível e melhorias alteram o alcance de forma verificável.
-- Estado: implementada; falta a validação visual e de desempenho.
+- [ ] Executar sessão normal com save novo (sem N, F4 ou poderes): primeira picareta → mochila → ferro → Golden → conserto do elevador.
+- [ ] Exercitar descoberta independente de regiões, capacidade cheia, cristais, dinamite, morte com/sem amuleto, acampamento, cofre e chave.
+- [ ] Testar 1, 2 e 3 forjas; iniciar/cancelar/adicionar carvão, pausar e reabrir; confirmar tempo de produção e avisos do rádio.
+- [ ] Registrar relatórios de runs comparáveis. Aprovar mudanças de custos/tempo/dano somente após evidência; nenhuma mudança de balanceamento automática.
+- [ ] Testar retorno antes/depois de elevador, renderização/áudio/HUD em resolução alvo, F11, contraste e FPS em jogo normal.
+- [ ] Uma pessoa sem instrução externa consegue começar, minerar, retornar e fabricar primeira melhoria.
 
-### Fase 15 — Cavernas Cristalinas
-- Recursos leves.
-- Drops múltiplos.
-- Cristal de Foco e Cristal de Impulso.
-- Upgrade de luvas para transporte/ativação manual de um cristal; sem upgrades de peso.
-- Critério: peso, coleta, armazenamento, morte e buffs validados em conjunto.
-- Estado: implementada (região, minério, consumíveis e luvas); falta a validação manual.
+### P2 — documentação e publicação
 
-### Fase 16 — Complexo Abandonado
-- Região artificial/industrial conectada fisicamente às Cavernas Cristalinas no mesmo mundo.
-- Criar recursos, estruturas e recompensas próprias; mecânicas específicas permanecem a definir.
-- Garantir descoberta independente e preservar estado dos chunks.
-- Critério: qualquer área pode aparecer primeiro sem softlock.
-- Estado: implementada; falta a validação manual.
+- [ ] Revisar documentos consolidados (GDD, Game Design, Architecture, World Generation, Progression, README, Roadmap, Changelog) e registrar mudanças futuras.
+- [ ] Checklist de aceite do autor: estabilidade, desempenho, migração, arte, som e balanceamento.
+- [ ] Se aprovado, escolher com o responsável a versão/tag final; atualizar project.godot, README, changelog e relatório. Não retroagir tags nem declarar 1.3 ou 1.4 final sem decisão.
+- [ ] Confirmar licenciamento e arquivos exportáveis (inclusive HTML do relatório) antes de distribuição.
 
-### Fase 17 — Integração e release
-- Balanceamento.
-- Testes de regressão e sessões manuais.
-- Atualização do changelog e documentação.
-- Critério: build e todos os testes aprovados; saves migrados; riscos documentados.
+## Critério de concluído
 
+Build e suíte aprovadas na mesma revisão, save validado, sem bloqueador crítico, aprovação humana e changelog fiel. As evidências da cópia local estão no relatório de estabilização; não representam automaticamente a branch remota.
 
-## Fechamento da 1.2.0
-- [ ] Sessão final e desempenho confirmados pelo autor.
-- [x] Relatório de testes da 1.2.0 e documentos atualizados.
-- [x] Versão `1.2.0` no projeto e tag `v1.2.0`.
+## Depois da estabilização (não iniciar agora)
 
-## 1.3.0 — Apresentação: HUD, arte e som
-**Estado:** implementada em `1.3.0-alpha.1`; falta a validação do autor. Ver `RELEASE_1.3.0_PLAN.md`.
-- [x] Definir estilo, origem da arte e dos sons e inventário.
-- [x] Aprovar a câmera.
-- [x] Aprovar os detalhes das montanhas.
-- [x] Céu maior, sem limite visível.
-- [x] Câmera para várias resoluções.
-- [x] HUD, inventário e loja por categorias.
-- [x] Grama e montanhas mineráveis.
-- [x] Pixel art do minerador, blocos, base, fundos e ícones.
-- [x] Iluminação em pixels.
-- [x] Sons e controle de volume.
-- [ ] Teste com quem nunca jogou, desempenho e release.
-
-## 1.4.0 — Golden, produção e sobrevivência
-
-**Estado:** fases 1 a 4 e 6 implementadas em `1.4.0-alpha.1`, em teste (decisão 017). A fase 5 ficou de fora. Falta o balanceamento com jogadores. Ver `RELEASE_1.4.0_PLAN.md`.
-
-### Fase 1 — Fundação de itens
-- Expandir e validar o `ItemCatalog` existente, com IDs estáveis e categorias.
-- Definir ouro, lingotes, aço e itens necessários às receitas.
-- Validar compatibilidade com saves existentes.
-
-### Fase 2 — Base e produção
-- Armazenamento central como fonte única para as estações.
-- Uma forja inicial e até duas adicionais desbloqueadas por melhorias.
-- Processos temporizados, combustível opcional e estado persistente.
-- Cada forja executa uma receita por vez; sem fila automática.
-
-### Fase 3 — Expansão vertical e Golden
-- Expandir a profundidade máxima e posicionar Golden como região mais profunda.
-- Introduzir ouro e baixa frequência de cristais de buff/dinamites.
-- Preservar determinismo, chunks e acessibilidade.
-
-### Fase 4 — Estruturas e recompensas
-- Estruturas muito raras, com elegibilidade regional.
-- Recompensa principal garantida e extras variáveis.
-- Persistência do saque e validação de acessibilidade.
-
-### Fase 5 — Perigos ambientais
-- Desmoronamentos e terreno instável com telegraph visual/sonoro.
-- Armadilhas adicionais somente se os sistemas prioritários estiverem estáveis.
-
-### Fase 6 — Interface e integração
-- Telas de depósito e forja sobre o inventário da 1.3.0.
-- Evitar exibir permanentemente todos os recursos no HUD.
-
-### Fase 7 — Balanceamento, auditoria e release
-- Testes de regressão, saves, geração, produção, perigos e desempenho.
-- Build validada e changelog restrito ao que foi entregue.
-
-## Possíveis expansões futuras (não comprometidas)
-
-- Elevadores e pontos de retorno (adiados explicitamente para atualização futura).
-- Inimigos e perigos ambientais.
-- Crafting mais profundo.
-- Eventos subterrâneos.
-- Mais biomas e estruturas.
-- Sistema de missões/objetivos.
-
-Itens desta seção não fazem parte do escopo obrigatório da 1.2.0 sem aprovação posterior.
-
-## Pendências herdadas da 1.1.0
-- [ ] Testar expedições curtas, médias e longas.
-- [ ] Medir tempo até a primeira melhoria e profundidade alcançada.
+Definir experiência de longo prazo, motivo de troca de mina, metas de exploração após Golden e o que diferencia expedições. Perigos ambientais anunciados são a prioridade de discussão posterior; não há versão, conteúdo nem valores novos aprovados. Inimigos e combate não são requisito.

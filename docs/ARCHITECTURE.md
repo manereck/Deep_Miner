@@ -1,8 +1,8 @@
 # Architecture — Deep Miner
 
-**Versão:** 0.2.0  
-**Estado:** aprovada para a stack Godot 4.8 + GDScript tipado  
-**Escopo:** arquitetura inicial de implementação; detalhes de balanceamento continuam nos documentos de design.
+**Baseline:** 1.4.0-alpha.2 — revisão de estabilização local.  
+**Estado:** stack Godot 4.8 + GDScript tipado; contratos-alvo e implementação distinguidos.  
+**Escopo:** arquitetura vigente; números em PROGRESSION.md e WORLD_GENERATION.md.
 
 ## 1. Objetivo
 
@@ -23,7 +23,7 @@ A decisão formal está em `decisions/002-technology-pending.md`, cujo nome hist
 
 1. Usar tipagem explícita em variáveis, parâmetros, retornos e propriedades públicas. Evitar `Variant` quando o tipo real é conhecido.
 2. Usar `class_name` apenas para tipos de domínio reutilizados; evitar registrar classes globais para scripts específicos de uma cena.
-3. Representar definições de conteúdo com `Resource`s imutáveis em runtime sempre que possível. Ex.: `BlockDefinition`, `MineralDefinition` e `UpgradeDefinition`.
+3. Representar definições de conteúdo com `Resource`s imutáveis em runtime sempre que possível. Ex.: `BlockDefinition`, `ItemDefinition` e `UpgradeDefinition`.
 4. Separar definição (`Resource`) de estado mutável da instância. A resistência restante de um bloco no mapa não deve alterar o `.tres` compartilhado.
 5. Manter cálculo de dano, drops, transações, progressão e validação de geração em funções/classes sem dependência de `Node`. Adaptadores de cena chamam essas funções.
 6. Usar `Node`/`Node2D`/`CharacterBody2D` para comportamento ligado ao ciclo de vida, física, sinais e apresentação.
@@ -32,51 +32,39 @@ A decisão formal está em `decisions/002-technology-pending.md`, cujo nome hist
 9. Não usar `TileMap`/camadas de tile como fonte única dos dados de domínio. A representação visual deve poder ser reconstruída a partir do estado do mundo.
 10. Manter geração determinística: mesma seed, versão do gerador e parâmetros devem produzir o mesmo resultado.
 
-## 4. Estrutura de pastas
+## 4. Estrutura de pastas vigente
 
 ```text
-DEEP_MINER/
-├── assets/
-│   ├── sprites/
-│   ├── tilesets/
-│   ├── animations/
-│   ├── audio/
-│   ├── fonts/
-│   └── ui/
+Deep_Miner/
+├── assets/             # sprites, fontes, áudio e relatórios HTML
 ├── scenes/
-│   ├── main/
-│   ├── player/
-│   ├── world/
-│   ├── mining/
-│   ├── enemies/
-│   ├── structures/
-│   └── ui/
+│   ├── main/           # mine e test_room
+│   └── player/
 ├── scripts/
 │   ├── core/
 │   ├── player/
 │   ├── world/
 │   ├── generation/
 │   ├── mining/
-│   ├── enemies/
 │   ├── structures/
-│   ├── ui/
-│   ├── progression/
 │   ├── economy/
-│   └── data/
-├── resources/
-│   ├── blocks/
-│   ├── minerals/
-│   ├── upgrades/
-│   ├── items/
-│   └── enemies/
-├── tests/
-│   ├── unit/
-│   └── integration/
+│   ├── progression/
+│   ├── data/
+│   ├── consumables/
+│   ├── visibility/
+│   ├── production/
+│   ├── ui/
+│   ├── audio/
+│   ├── stats/
+│   └── dev/
+├── resources/          # blocks, items, upgrades, recipes, consumables
+├── tests/              # unit e integration
+├── tools/              # geração de arte e som
 ├── docs/
 └── project.godot
 ```
 
-As pastas podem ser criadas sob demanda, mas os caminhos acima são os destinos oficiais. Scripts que controlam cenas de UI ficam em `scripts/ui/`; cenas visuais ficam em `scenes/ui/`. A pasta `resources/` contém definições serializadas, não scripts de comportamento.
+Cenas e scripts especializados podem ser criados sob demanda. UI e estruturas atuais são compostas principalmente por scripts; `scenes/ui/`, `scenes/structures/` e módulos de inimigos continuam destinos previstos, não pastas atuais. Não criar pastas vazias apenas para obedecer ao diagrama histórico.
 
 ## 5. Responsabilidades dos módulos
 
@@ -95,7 +83,7 @@ Gera terreno, depósitos, cavernas e posicionamento inicial de estruturas/inimig
 ### Mining
 Resolve alvo, alcance, ferramenta, resistência, progresso e resultado da quebra. Solicita ao `World` a remoção/alteração do bloco e à `Economy` a concessão de drops. Não desenha HUD nem escolhe a disposição do mapa.
 
-### Enemies
+### Enemies (contrato futuro; não implementado)
 Comportamento de inimigos durante a sessão: percepção, estados, movimento, dano e interação com o jogador. Definições estáticas (vida-base, dano, drops e cenas) ficam em `resources/enemies/`; cenas em `scenes/enemies/`; scripts em `scripts/enemies/`. A geração apenas posiciona inimigos; `Enemies` controla seu comportamento em runtime.
 
 ### Structures
@@ -113,9 +101,27 @@ Tipos e contratos de dados compartilhados, validação de definições e convers
 ### UI
 Apresenta estado e recebe comandos do jogador. Cenas em `scenes/ui/`; controladores e componentes em `scripts/ui/`. A UI não é dona de regras de mineração, economia, progressão ou persistência: envia intenções aos sistemas e apresenta os resultados.
 
+### Consumables
+`ConsumableDefinition`, catálogo e `CrystalBuffs`: efeitos, duração e restauração dos buffs; luvas/carga integram Economy e Progression.
+
+### Visibility
+`Visibility` calcula percepção em grade; `FogOfWar` guarda memória. `pixel_light.gdshader` desenha luz pixelada (substitui luzes/oclusores nativos da 1.2). Não altera os blocos reais.
+
+### Production
+`Forge` é lógica sem nós para receitas, débito, duração, combustível, cancelamento e crédito de cada unidade. `ForgeClock` integra o tempo com o ciclo Godot, inclusive menus. `Progress` contém armazenamento e trabalhos serializáveis; UI solicita operações.
+
+### Audio
+`GameAudio` observa eventos e estado; não decide regras. Preferências são separadas do save.
+
+### Stats
+`GameStats` e `PathLog` persistem métricas locais; `ReportPage` prepara visualização HTML offline. Não alteram progressão.
+
+### Dev
+`DevMode` e `DevPanel` isolam o modo de teste em uma cópia do save. Poderes de teste não devem afetar a campanha normal.
+
 ## 6. Contratos mínimos de dados
 
-Os exemplos abaixo definem o contrato inicial, não valores finais de balanceamento.
+Os exemplos abaixo ilustram contratos e não substituem as classes ou os Resources reais. ItemDefinition substituiu MineralDefinition na 1.1.0. Consulte `scripts/data/` para nomes e tipos vigentes.
 
 ### Definição de bloco
 
@@ -135,15 +141,16 @@ extends Resource
 
 `id` é estável e único. `max_health` deve ser positivo. `drops` referencia definições de item/minério, nunca nós de cena. O estado de uma ocorrência no mundo guarda `definition_id` e `current_health` separadamente.
 
-### Definição de minério e drop
+### Definição de item e drop
 
 ```gdscript
-class_name MineralDefinition
+class_name ItemDefinition
 extends Resource
 
 @export var id: StringName
 @export var display_name: String
 @export var base_value: int = 0
+@export var weight_per_unit: int = 1
 @export var icon: Texture2D
 ```
 
@@ -196,8 +203,8 @@ Contrato de fluxo:
 2. `Mining` resolve um único alvo válido no mundo.
 3. `Mining` valida alcance, existência, estado não destruído, ferramenta e nível mínimo.
 4. Se válido, calcula e aplica progresso/dano à instância de `BlockState`.
-5. Se a resistência chegar a zero, `Mining` marca a operação como concluída e pede ao `World` para remover o bloco.
-6. `Mining` calcula drops uma única vez e solicita à `Economy` adicionar os itens ao inventário carregado.
+5. Os drops são determinados na criação do bloco pela seed e célula. Antes da quebra final, `Mining` consulta a capacidade da mochila; se recusado, mantém bloco e drop.
+6. Se permitido, conclui a quebra, solicita remoção e entrega à Economy/Inventory; consumíveis seguem o contrato de cristais.
 7. `World`/`Mining` emitem evento de alteração; `UI` atualiza a apresentação a partir do estado resultante.
 
 Invariantes:
@@ -209,28 +216,16 @@ Invariantes:
 
 ## 8. Persistência e compatibilidade
 
-**Contrato-alvo da arquitetura; não corresponde integralmente ao código atual.** Desde a 1.0.1, `scripts/core/save_service.gd` cumpre validação, backup e migração em `user://save.json` (ver `TEST_REPORT_1.0.1.md`). Histórico anterior: A implementação presente em `scripts/progression/progress.gd` grava somente progresso permanente em `user://save.json`, versão 1, sem escrita atômica, backup, envelope completo ou migrações. A auditoria em `PRE_EXPANSION_AUDIT.md` define as correções P0 antes de ampliar os dados salvos.
+Implementado: `SaveService` grava `user://save.json` (schema 5), com envelope, checksum, temporário, backup e migração de schemas 1–4. Manter IDs e cópias de versões anteriores. Recusar gravação de save de schema futuro, inclusive quando há backup antigo; se não houver principal válido, proteger também backup de schema futuro (correção candidata desta estabilização).
 
-### Formato
-Usar JSON UTF-8 em `user://saves/`. Cada arquivo de save contém `schema_version`, `game_version`, `generator_version`, `created_at` e os dados persistentes. Escrita deve ser atômica: gravar arquivo temporário, validar resultado e então substituir o arquivo principal. Se a plataforma não permitir rename atômico, manter backup anterior antes de substituir.
-
-### Separação dos dados
-- **Permanentes:** melhorias, desbloqueios, recursos protegidos, profundidade máxima e estatísticas.
-- **Expedição ativa:** seed, versão do gerador, parâmetros, posição do jogador, estado do mundo alterado e recursos carregados.
-- **Configurações:** volume, controles e preferências, em arquivo separado do progresso.
-
-### Invariantes
-- Nunca salvar referências a `Node`, `Object`, `Resource` em memória ou caminhos de cena como estado mutável. Salvar IDs estáveis e valores serializáveis.
-- Não sobrescrever um save válido com dados inválidos ou incompletos.
-- `schema_version` deve ser validado antes de carregar.
-- O carregador deve rejeitar versões futuras desconhecidas sem modificar o arquivo.
-- Migrações são explícitas, sequenciais e testadas; não inferir conversões silenciosamente.
-- Uma falha ao salvar não pode apagar o último save válido.
-- Recursos protegidos e melhorias permanentes sobrevivem ao encerramento/morte de uma expedição; recursos carregados seguem a regra de perda de `PROGRESSION.md`.
-- A seed e a versão do gerador devem ser preservadas para reprodução. O save de uma expedição ativa deve registrar alterações feitas no mundo ou dados suficientes para reconstruí-las.
-
-### Compatibilidade
-Incrementar `schema_version` quando a estrutura persistida mudar. Mudanças compatíveis podem receber migração automática; mudanças sem migração segura exigem aviso e preservação do arquivo original. `game_version` é informativa e não substitui `schema_version`.
+- Permanentes: depósito, upgrades, recorde, descobertas, elevador encontrado e processos de forja.
+- Mina ativa: seed, snapshot compactado dos blocos, mapa explorado, estruturas e saque, posição, queda, vida, mochila, cristais, buffs e bússola. Não salva rachaduras parciais nem pavios acesos.
+- `MineSave` compacta/valida dados; arena de save usa mapa completo, não referências a nós. Nunca gerar silenciosamente a mina salva por mudança do gerador.
+- `SaveService` valida o temporário antes de substituir o principal; backup bom não deve ser substituído por arquivo corrompido. Se somente a mina estiver ilegível e não existir backup utilizável, preserva o progresso permanente e gera uma nova mina. Arquivos inválidos são preservados em cópia.
+- Configurações, estatísticas e caminhos em arquivos próprios; relatório offline. Dev usa caminho de save separado.
+- Autosave em intervalos de 20 s quando no chão e em eventos relevantes, além do encerramento normal. Não prometer recuperação de cada ação após fechamento abrupto.
+- `schema_version` muda com formato incompatível de persistência; `generator_version` muda quando mesma seed passa a gerar resultado diferente; `game_version` identifica a build.
+- Campos do envelope: schema_version, game_version, generator_version, created_at, data e check. O caminho histórico proposto `user://saves/` não é o caminho implementado.
 
 ## 9. Testabilidade
 
@@ -252,44 +247,13 @@ Priorizar testes unitários de lógica pura para resistência/quebra, drops, inv
 
 Revisar a arquitetura quando houver mudança aprovada de stack, alteração relevante no modelo do mundo, persistência/migração ou divisão de módulos. A stack atual só muda por nova decisão registrada.
 
-**Nota de estado:** esta arquitetura descreve contratos-alvo. Ao avaliar o código, distinguir o que já está implementado do que ainda é requisito. Em particular, o save robusto da seção 8 e os contratos de resultado explícito da mineração ainda precisam ser implementados e testados, conforme `PRE_EXPANSION_AUDIT.md`.
+## 12. Contratos vigentes de integração
 
+- `WorldGrid` mantém estado; `WorldView` carrega chunks de 16×16 com margem. Descarregar remove apresentação/colisão instanciada, não o estado.
+- `Generation` cria blocos e `StructurePlanner` posiciona estruturas; `Structures` controla interações. Os perigos gerais continuam futuros.
+- `Inventory` controla carga e peso; `Progress` controla depósito, pagamento, melhorias e estado permanente. `Forge` opera sobre o depósito central. Manter validação antes de mutações e testar atomicidade; Progress também centraliza transações hoje.
+- `Expedition` compõe e coordena física, UI, saves, estruturas, explosões, estatísticas e modo de teste. Com cerca de 1.048 linhas, acompanhar crescimento e considerar extração somente com cobertura de regressão; sem refatoração ampla nesta estabilização.
+- A UI deve observar estado e enviar intenções; não duplicar regras de custos, capacidade ou timers.
+- Chunks, luz pixelada, buffs, forja, save ativo e descoberta já implementados: não classificar como funcionalidades futuras.
 
-## 12. Preparação arquitetural para a 1.2.0 (planejado)
-
-Os sistemas abaixo são escopo planejado, não implementação confirmada.
-
-### Backpack / ExpeditionInventory
-- A autoridade de capacidade e quantidades deve ficar em `Economy` ou em um serviço de inventário de expedição explicitamente pertencente a `Economy`.
-- `ItemDefinition` deve fornecer `weight_per_unit`; peso total é derivado das quantidades e definições.
-- Operações de coleta devem ser atômicas: aceitar o drop inteiro ou rejeitá-lo sem mutação.
-- O retorno à base solicita uma transferência única para o armazenamento protegido.
-- UI apenas apresenta peso/capacidade e envia comandos; não calcula nem altera saldos diretamente.
-
-### Visibility / Lantern
-- A visibilidade é apresentação derivada da posição do jogador, alcance de iluminação e oclusão.
-- O estado do `World` permanece independente da visibilidade.
-- Detecção de recursos não deve ser acoplada ao lampião.
-- Melhorias são dados de progressão; o efeito é aplicado por um serviço/componente de iluminação.
-
-### Temporary buffs
-- Buffs são estado temporário da expedição, não mutação das definições de `Resource`.
-- Definir duração, origem, efeito e regra de renovação.
-- A aplicação deve passar por um serviço de atributos/efeitos com testes puros.
-- Buff de mineração não pode ignorar requisitos de ferramenta; buff de movimento/pulo não pode quebrar física ou limites.
-
-### New areas
-- `Generation` escolhe/gera áreas com seed e versão; `World` mantém instâncias ativas; `Structures` controla interações.
-- As duas áreas novas devem ser independentes em requisitos de progressão.
-- Dados de área, depósitos, itens e buffs devem ser configuráveis por `Resource`s tipados.
-
-
-## Diretrizes arquiteturais aprovadas para 1.2.0
-
-- **Mochila:** inventário de expedição por peso; `can_add` e `add` devem garantir coleta atômica. O golpe final que não comporta o drop não destrói o bloco; o resultado do drop é preservado para nova tentativa.
-- **Base:** entrada na base dispara depósito automático e cura completa uma vez por entrada. A interação `E` abre a loja.
-- **Cristais:** estoque protegido separado do único espaço portátil. Luvas habilitam transporte e ativação manual; cristal que não puder ser levado ativa na hora. Sem upgrades de peso.
-- **Exploração:** áreas vistas ficam mapeadas; a memória pertence à expedição e não é salva. Chunks seguem a decisão 011.
-- **Mundo:** regiões conectadas no mesmo mundo procedural. Separar geração de blocos, carregamento/instanciação por chunks e visibilidade/percepção. Chunks descarregados preservam estado e alterações; não rerrolar sua geração ao recarregar.
-- **Iluminação:** luzes e oclusores 2D nativos da Godot, instanciados apenas para conteúdo carregado. Visibilidade lógica continua separada da luz física.
-- **Save:** corrigir e testar migração 1.1.0 antes de alterar schema; preservar todos os campos existentes de progresso.
+Os contratos anteriores e decisões são rastreáveis nos planos 1.1/1.2/1.3/1.4 e ADRs 001–017.

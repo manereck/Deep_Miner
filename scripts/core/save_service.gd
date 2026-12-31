@@ -22,16 +22,18 @@ func load_progress() -> Progress:
 	if not has_main and not FileAccess.file_exists(path + ".bak"):
 		return Progress.new()
 	var raw: Variant = _read(path)
+	# Uma versão futura tem prioridade sobre recuperação por backup: não sabemos
+	# validar seu selo nem migrar seus dados sem risco de destruir progresso.
+	if raw is Dictionary and _is_future(raw):
+		read_only = true
+		message = "Save de versão mais nova: nada será gravado."
+		return Progress.new()
 	if raw is Dictionary and not _sealed(raw):
 		# Legível, mas não é o que o jogo gravou: vale o backup, se ele estiver perfeito.
 		var older: Variant = _read(path + ".bak")
 		if _is_perfect(older) and _keep_corrupt():
 			message = "Save com problema: backup recuperado."
 			return _decode(older)
-	if raw is Dictionary and _is_future(raw):
-		read_only = true
-		message = "Save de versão mais nova: nada será gravado."
-		return Progress.new()
 	var progress: Progress = _decode(raw)
 	if progress != null:
 		# Formato antigo: guarda o original antes de qualquer gravação.
@@ -45,7 +47,12 @@ func load_progress() -> Progress:
 		return progress
 	if has_main and not _keep_corrupt():
 		read_only = true
-	progress = _decode(_read(path + ".bak"))
+	var backup: Variant = _read(path + ".bak")
+	if backup is Dictionary and _is_future(backup):
+		read_only = true
+		message = "Backup de versão mais nova: nada será gravado."
+		return Progress.new()
+	progress = _decode(backup)
 	if progress != null:
 		message = "Save com problema: backup recuperado."
 		return progress
@@ -141,7 +148,7 @@ static func _read(file_path: String) -> Variant:
 
 static func _is_future(raw: Dictionary) -> bool:
 	var version: Variant = raw.get("schema_version")
-	return version is float and version > SCHEMA_VERSION
+	return (version is float or version is int) and version > SCHEMA_VERSION
 
 
 ## Devolve null se qualquer campo estiver ausente, com tipo errado ou fora da faixa.

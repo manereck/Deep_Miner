@@ -1,6 +1,23 @@
 # World Generation — Deep Miner
 
-**Estado:** documentação da geração atual da 1.1.0 e requisitos planejados para a 1.2.0.
+**Baseline vigente:** 1.4.0-alpha.2, gerador v12. Os requisitos e as versões anteriores abaixo são históricos.
+
+## Estado atual (v12)
+
+| Elemento | Configuração |
+|---|---|
+| Mina | 120×98 tiles de 16×16; superfície na linha 8; pedra na linha 30 ±2 |
+| Céu | 32 linhas acima da superfície; montanhas nos cantos, até 6 blocos de altura |
+| Cavernas comuns | 32; 110 veios de cobre, 60 de ferro e 130 de carvão (tentativas de geração) |
+| Cavernas Cristalinas | 42×34, início linha 24; quartzo, 10 cristais de cada tipo |
+| Complexo Abandonado | 42 colunas, início linha 30; sucata, 6 salas e 12 dinamites |
+| Golden | início linha 67 (profundidade aproximadamente 60); 16 cavernas, 4 salões, 57 veios de ouro e 18 de ferro; até 2 cristais de cada tipo e 2 dinamites |
+| Elevador | sala fixa 16×5 (x=52, y=81) e poço; aparece em todas as minas |
+| Estruturas | acampamento: chance 50%, profundidade 20–55; cofre: 25%, profundidade 40–89, com chave próxima |
+| Chunks | 16×16; margem de carga 1 e retenção 2 |
+
+Quantidades de veios e chances são parâmetros do gerador, não garantias de rendimento de cada mina. As áreas intermediárias ficam em lados opostos e têm descoberta independente. A v12 vale para novas minas; o snapshot do save preserva o mundo anterior. Para alterações de algoritmo, incrementar VERSION e testar determinismo, distribuição, acesso e retomada.
+
 
 ## 1. Responsabilidade
 
@@ -14,7 +31,7 @@ O módulo `Generation` cria terreno, depósitos, cavernas, áreas e posicionamen
 - Conteúdo de áreas especiais deve ser configurável por dados.
 - A versão do gerador deve ser incrementada quando uma mudança altera o resultado de uma mesma seed.
 
-## 3. Geração documentada na 1.1.0
+## 3. Histórico — geração documentada na 1.1.0
 
 A documentação da release descreve:
 - Mina-base de 60×68 blocos.
@@ -26,7 +43,7 @@ A documentação da release descreve:
 
 Esses parâmetros devem ser confirmados contra o código antes de serem tratados como descrição executável definitiva.
 
-## 4. Requisitos da 1.2.0
+## 4. Histórico — requisitos da 1.2.0
 
 ### Cavernas Cristalinas
 - Área com identidade visual e distribuição de cristais própria.
@@ -47,7 +64,7 @@ Esses parâmetros devem ser confirmados contra o código antes de serem tratados
 - Testar cenários em que Área A aparece primeiro e Área B aparece primeiro.
 - Não colocar a única fonte de um requisito essencial de uma área dentro da outra.
 
-## 5. Não prometer ainda
+## 5. Histórico — limites da 1.2.0
 
 A 1.2.0 não exige mundo infinito. O mapa será ampliado e carregado por chunks (decisão 011), e as duas regiões ficam na mesma mina, ligadas por passagens naturais.
 

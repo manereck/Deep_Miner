@@ -1,110 +1,60 @@
 # Game Design — Deep Miner
 
-**Versão:** 0.2.0  
-**Estado:** especificação operacional complementar ao GDD; balanceamento pendente
+**Baseline operacional:** 1.4.0-alpha.2 — em validação; revisão de estabilização local.
+**Hierarquia:** o [GDD](GDD.md) define visão e pilares. Este arquivo descreve o jogo atual; ADRs e changelog preservam a evolução. Valores de balanceamento refletem a configuração vigente, não aprovação definitiva.
 
-> **Hierarquia documental:** `GDD.md` é a fonte da verdade para visão, pilares e escopo do MVP. Este documento detalha regras e contratos de gameplay. Não redefine pilares nem amplia o MVP; se houver conflito de visão ou escopo, prevalece o GDD.
+## 1. Ciclo e experiência
 
-## 1. Personagem e movimentação
+Preparar na base → explorar e minerar → administrar carga, vida e caminhos → retornar/depositar ou sofrer derrota → produzir materiais e melhorar equipamentos → explorar novamente.
 
-A movimentação será híbrida:
-- O personagem se desloca livremente no plano horizontal.
-- Pode pular, cair e atravessar plataformas.
-- A mineração e a interação com o terreno são baseadas em blocos.
-- A movimentação não deve ficar presa a uma grade de células.
+Exploração, mineração manual, descoberta e risco/recompensa continuam centrais. Não há combate/inimigos implementados. Perigos gerais de teto e terreno instável foram adiados; o acampamento já perde peças quando o piso de suporte é retirado.
 
-A física deve priorizar controle previsível e leitura clara de saltos e quedas. Velocidade, aceleração, altura do pulo e tolerâncias de colisão serão definidas durante o protótipo.
+## 2. Movimentação e mineração
 
-Controles do protótipo: A/D ou setas movem; Espaço, W ou seta para cima pulam (soltar cedo encurta o pulo); S ou seta para baixo + pulo desce de plataformas. Valores iniciais em `scripts/player/player_movement.gd`.
+- Deslocamento livre em plataforma 2D; A/D ou setas, Espaço/W/↑ para pular, S/↓ + pulo para atravessar plataformas. Soltar cedo encurta o salto.
+- Mouse aponta, botão esquerdo segurado minera. Alcance de dois tiles (32 px) do centro à borda do bloco; não atravessa outro bloco. Mira só é apresentada sobre blocos visíveis.
+- Dano persistente durante a sessão por instância. A picareta inicial causa 4/s; níveis e requisitos estão em [PROGRESSION.md](PROGRESSION.md).
+- Definições de bloco guardam ID, vida máxima, requisito, drops e apresentação. Estado mutável é separado; o drop é determinado pela seed e célula.
+- Golpe final recusado quando o drop inteiro não cabe; preserva o bloco e o drop. Consumíveis cristalinos são exceção: quando não podem ser guardados, ativam na hora.
+- Dinamite acende com golpe e explode após pavio; efeito depende da dureza do terreno. Minérios, sucata e cristais são poupados de quebra direta pela explosão. Capacete reduz o dano ao jogador.
 
-## 2. Mineração manual
+## 3. Expedição e base
 
-Mira no protótipo: mouse. Alcance de 2 tiles (32 px) do centro do jogador até a borda do bloco. Contorno amarelo ao alcance, vermelho fora. Não se minera um bloco escondido atrás de outro. Segurar o botão esquerdo causa 4 de dano por segundo; o dano fica no bloco ao soltar; o bloco escurece conforme perde resistência. Os drops vão direto para o inventário.
+- Mochila medida por peso, sem descarte automático. Inventário protegido da base é distinto da carga.
+- Entrar na base deposita recursos automaticamente e cura. A derrota por queda tem precedência sobre a cura. E não executa depósito.
+- E abre inventário (pausa a mina); na base acessa a loja e produção. Diante de uma forja ou estrutura, E interage diretamente.
+- Loja e receitas aparecem conforme o jogador descobre seus materiais. Descobertas não se perdem ao morrer; saves antigos deduzem descobertas.
+- Forja consome do depósito central e devolve cada unidade pronta; até três processos independentes. Continua com o jogo aberto, inclusive menus e expedições; não progride offline.
+- N na base gera outra mina. A tecla continua provisória para testes; não foi definido um ciclo definitivo de troca de mina. R (resgate) foi removida.
+- Derrota retorna à base da mesma mina; perde carga conforme o amuleto, perde cristais portáteis e buffs. Equipamentos e recursos protegidos permanecem.
 
-A mineração é iniciada pelo jogador, não automaticamente por proximidade.
+## 4. Mundo e descoberta
 
-Contrato funcional:
-- O jogador aponta ou seleciona um bloco válido próximo.
-- Mantém o comando de mineração para executar golpes/progresso.
-- Cada bloco possui resistência máxima e resistência atual por instância.
-- A ferramenta e seus atributos determinam eficiência e materiais que pode quebrar.
-- Ao destruir um bloco, a recompensa é calculada e concedida uma única vez, quando existir.
+Uma mina contínua, gerada por seed: superfície, terra/pedra, Cavernas Cristalinas, Complexo Abandonado e Golden. As duas áreas intermediárias são acessíveis independentemente e trocam de lado conforme seed. Ver [WORLD_GENERATION.md](WORLD_GENERATION.md).
 
-**Implementação atual:** cursor do mouse, alcance de 2 tiles (32 px) a partir do centro do jogador até a borda do bloco e bloqueio de mineração através de outro bloco. Mudanças nesse contrato exigem atualização dos testes e deste documento. O fluxo obrigatório e suas invariantes estão em `ARCHITECTURE.md`, seção 7.
+- Lampião limita percepção, explorado fica mapeado e escurecido; nunca visto fica oculto. Shader pixelado é apresentação, não fonte das regras.
+- Cristais de Mineração e de Impulso geram buffs temporários. Sem luvas ativam imediatamente; com luvas podem ser guardados e usados com F. O estoque da base é separado.
+- Acampamento: fogueira cura e ilumina; baú oferece recursos. Remover o chão de suporte destrói a peça correspondente e o conteúdo não retirado do baú.
+- Cofre: chave próxima, parede e piso indestrutíveis, recompensa persistente. Chave carregada retorna ao local se o jogador morrer.
+- Elevador: existe em toda mina; precisa ser interagido no fundo para aparecer como melhoria na loja. Após conserto permanente, funciona nos dois sentidos em outras minas.
+- Bússola consumível aponta para a estrutura com saque mais próxima durante 60 s; B usa a bússola. Se não houver alvo, não é gasta.
 
-## 3. Blocos, minérios e itens
+## 5. Apresentação e controles auxiliares
 
-Cada definição de bloco deve ter:
-- `id` estável e único.
-- Nome de exibição.
-- Resistência máxima.
-- Ferramenta/nível mínimo exigido, quando aplicável.
-- Tabela de drops.
-- Propriedades de colisão e apresentação.
+HUD fixa com vida, peso e ferramenta; avisos, buffs e indicadores contextuais quando necessários. Inventário completo no E. F3 mostra desempenho; F4 abre modo desenvolvedor isolado; L reduz escurecimento; F11 alterna tela cheia; Esc pausa, ajuda, volumes e relatório local de estatísticas e caminhos.
 
-Definições de minério/item devem ter identificador estável, nome, valor-base e metadados de apresentação. A definição compartilhada não guarda quantidade coletada nem resistência atual.
+Pixel art de 16×16, escala inteira de câmera e UI separadas. Estilo misterioso e colorido. Arte, som, legibilidade e desempenho ainda precisam de aceite humano na linha atual.
 
-Conteúdo mínimo de teste:
-- Terra: bloco comum e fácil de escavar.
-- Pedra: bloco mais resistente.
-- Cobre: depósito mineral que fornece recurso.
+## 6. Persistência e invariantes
 
-Os tipos e exemplos de contrato ficam em `ARCHITECTURE.md`, seção 6.
+A mina, posição, vida, carga, cristais, buffs, mapa explorado, estruturas, depósito, descobertas, melhorias e forjas são persistidos (schema 5). Rachaduras parciais e pavios acesos não são retomados: dinamite volta apagada. Ver [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## 4. Inventário e economia da expedição
+- UI apresenta e envia intenções; não concede recursos.
+- Mineração valida alcance, ferramenta, resistência e capacidade; recompensa única.
+- Geração e visibilidade são separadas do estado real do mundo.
+- Depósito, produção, saque e derrota não podem duplicar nem apagar recursos indevidamente.
+- Não alterar regras, custos ou pilares sem ADR/aprovação. Regra vigente e números: [PROGRESSION.md](PROGRESSION.md), ADR 017 e changelog.
 
-O inventário inicial precisa:
-- Guardar recursos coletados durante a expedição.
-- Exibir quantidades.
-- Impedir ou tratar coleta acima da capacidade, caso exista limite.
-- Separar claramente recursos carregados de recursos já protegidos na base.
+## 7. Pendências de estabilização
 
-No MVP não há limite de capacidade (decisão 003). Capacidade, slots e empilhamento serão definidos após testar o ciclo de coleta. A UI apenas solicita operações e apresenta resultados; `Economy` valida e altera quantidades.
-
-## 5. Interações e estruturas
-
-Estruturas previstas:
-- Loja ou posto de serviço.
-- Elevador ou ponto de retorno.
-- Entrada para caverna especial.
-- Depósitos e salas de recompensa.
-
-A geração define posição e tipo conforme as regras de `WORLD_GENERATION.md`. O módulo `Structures` controla interação e efeitos em runtime. Estruturas que realizem compras solicitam a transação à `Economy`, que permanece responsável pela validação e alteração de saldo.
-
-## 6. Inimigos e perigos
-
-Perigos e inimigos fazem parte da visão futura, mas não são necessários para validar a primeira versão de mineração. O primeiro protótipo prioriza movimentação, terreno, mineração e coleta.
-
-Na versão analisada, inimigos ainda não possuem implementação concreta. Quando implementados, definições estáticas ficam em `Resource`s e comportamento em runtime pertence ao módulo `Enemies`, conforme `ARCHITECTURE.md`.
-
-## 7. Retorno à superfície e encerramento
-
-O retorno usará uma combinação de métodos:
-- Elevadores ou pontos de extração encontrados no mundo.
-- Itens consumíveis de retorno, se o jogador os possuir.
-- Caminhos físicos que permitam subir novamente.
-
-Esses métodos devem ser úteis sem eliminar a tensão da expedição. **Implementação atual do MVP:** a base oferece depósito e melhoria; o resgate pela tecla `R` foi removido (decisão 017). Elevadores, consumíveis de retorno e outras estruturas continuam planejados, não implementados. Regras de perda e preservação estão em `PROGRESSION.md`.
-
-## 8. Mundo híbrido
-
-O mundo será contínuo na navegação, sem exigir uma tela de carregamento entre cada camada. Ao mesmo tempo, será dividido em regiões ou biomas subterrâneos reconhecíveis.
-
-As transições podem ocorrer gradualmente por profundidade, com mudanças de terreno, paleta, minérios, estruturas e ameaças. Regras técnicas e determinismo da geração estão em `WORLD_GENERATION.md`.
-
-## 9. Contratos de implementação
-
-- A cena do jogador envia intenção de mineração; não altera blocos nem inventário diretamente.
-- O sistema de mineração valida e resolve a quebra; não controla HUD.
-- O mundo mantém instâncias e posições; não decide drops nem regras de geração.
-- A geração produz o estado inicial a partir de seed/versionamento; não executa IA ou interações.
-- Estruturas solicitam operações aos sistemas responsáveis; não duplicam economia ou progressão.
-- A UI apresenta estado; não é fonte definitiva de dados.
-- O save serializa IDs e valores, nunca referências de nós.
-
-Os contratos tipados e invariantes de persistência estão em `ARCHITECTURE.md`.
-
-
-## 10. Estado atual versus planejamento
-
-O MVP implementa movimentação, mineração manual, terra/pedra/cobre, inventário sem limite, geração procedural limitada, dano de queda, derrota/resgate, depósito e uma melhoria de picareta. Não considerar implementados: biomas completos, inimigos, lojas independentes, elevadores, crafting, ferramentas múltiplas ou estruturas especiais. A expansão da 1.1.0 está em `RELEASE_1.1.0_PLAN.md`; correções obrigatórias estão em `PRE_EXPANSION_AUDIT.md`.
+Validar jogo normal, migração/retomada de save, forjas, Golden, elevador, acampamento/cofre, descoberta, áudio, HUD e desempenho na máquina do responsável. O plano de aceitação está em [ROADMAP.md](ROADMAP.md). Não declarar a versão concluída enquanto permanecerem bloqueadores ou falta de aprovação.

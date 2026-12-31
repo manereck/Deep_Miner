@@ -1,7 +1,7 @@
 # GDD — Deep Miner
 
 **Versão:** 0.2.0  
-**Estado:** baseline de visão e escopo aprovado; detalhes operacionais em documentos complementares
+**Estado:** baseline de visão e escopo inicial aprovado (histórico do MVP); regras vigentes da 1.4.0-alpha.2 estão em `GAME_DESIGN.md`, `PROGRESSION.md` e `WORLD_GENERATION.md`. O escopo do MVP abaixo é histórico, não uma lista de limitações atuais.
 
 ## 1. Visão geral
 
@@ -77,9 +77,9 @@ A dificuldade deve crescer por profundidade e por combinação de obstáculos, n
 
 ## 8. Fonte da verdade e documentos complementares
 
-Este arquivo é a **fonte da verdade para visão, pilares, experiência e escopo do MVP**. Não deve duplicar especificações operacionais detalhadas.
+Este arquivo é a **fonte da verdade para visão, pilares, experiência e escopo histórico do MVP**. Expansões aprovadas posteriormente são registradas em ADRs, planos e changelog; não duplicar especificações operacionais detalhadas.
 
-- `GAME_DESIGN.md`: contratos e regras operacionais de gameplay. Deve permanecer compatível com os pilares e o escopo deste GDD; em caso de divergência sobre visão/escopo, prevalece este GDD.
+- `GAME_DESIGN.md`: contratos e regras operacionais de gameplay. Deve permanecer compatível com os pilares e o escopo deste GDD; em caso de divergência sobre visão/pilares, prevalece este GDD; para escopo de releases posteriores consultar ADRs e roadmap.
 - `ARCHITECTURE.md`: decisões técnicas, módulos, dados, fluxo de sistemas e persistência.
 - `WORLD_GENERATION.md`: regras de geração do mundo.
 - `PROGRESSION.md`: economia, morte e melhorias.

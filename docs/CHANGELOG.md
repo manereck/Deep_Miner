@@ -2,6 +2,13 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
+## [Não publicado — candidato de estabilização sobre 1.4.0-alpha.2]
+
+- Corrige a ordem de verificação da versão do save: um arquivo de schema futuro não pode ser recuperado/substituído por um backup antigo; backup futuro sem principal válido também impede escrita.
+- Adiciona regressões de proteção dos arquivos e consolida documentação vigente.
+- Sem alterações de balanceamento, conteúdo, versão ou gerador. Só considerar publicado após integração e aceite.
+
+
 ## [1.4.0-alpha.2] — em teste
 
 ### Adicionado
@@ -107,9 +114,9 @@ Mudanças relevantes por versão. Planejamento não é funcionalidade implementa
 ### Pendente
 - Validação de som, aparência e desempenho pelo autor. Ver `TEST_REPORT_1.3.0.md`.
 
-## [1.4.0] — Planejado (antes 1.3.0; decisão 014)
+## [1.4.0] — Planejamento histórico (antes 1.3.0; decisão 014)
 
-> Planejamento; nenhum item abaixo deve ser interpretado como implementado.
+> Registro do planejamento original; ver alphas.1–2 e ADR 017 para o que de fato foi implementado e adiado.
 
 ### Planejado
 - Golden como região mais profunda, com expansão da profundidade máxima da mina e ouro voltado à fabricação.
@@ -229,7 +236,7 @@ Fecha a linha de alphas abaixo, sem mudança de comportamento em relação à `1
 - `ItemCatalog` e `UpgradeCatalog`; melhorias com níveis definidos em `.tres`.
 - O drop é sorteado antes do golpe final e pode ser recusado (ainda sem limite de carga).
 
-## [1.2.0] — Em validação; não declarada concluída
+## [1.2.0] — Registro histórico da validação anterior à release
 
 - As funcionalidades estão registradas nas entradas alpha.1 a alpha.11 acima.
 - A conclusão depende de build, testes, desempenho, validação manual e auditoria de release.
@@ -276,7 +283,7 @@ Valores do balanceamento confirmados após o teste do autor. Ver `TEST_REPORT_1.
 - Novos testes de save e mineração; geração em 1000 seeds. Ver `TEST_REPORT_1.0.1.md`.
 - Sessão manual do autor pendente.
 
-## [1.1.0] — Planejamento
+## [1.1.0] — Planejamento histórico
 
 ### Planejado
 - Fase 7 de estabilização da 1.0.0 antes da expansão.

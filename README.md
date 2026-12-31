@@ -1,14 +1,15 @@
 # Deep Miner
 
-**Documentação do projeto — linha 1.4.0 em teste**
+**Documentação do projeto — linha 1.4.0 em teste (revisão de estabilização candidata)**
 
 Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. O jogador explora um mundo subterrâneo, minera blocos manualmente, coleta recursos, descobre regiões e estruturas e investe o que conquista em melhorias permanentes.
 
 ## Estado do projeto
 
 - **Linha atual em teste:** 1.4.0 (`1.4.0-alpha.2`) — Golden, forja, elevador, acampamento, cofre e mina salva.
-- **Última concluída:** 1.2.0.
-- **Depois:** perigos anunciados (desmoronamentos), ainda sem versão definida.
+- **Última concluída declarada:** 1.2.0; 1.3.0 implementada, sem aceite final registrado.
+- **Estado desta revisão:** patch local de segurança de save e consolidação documental, ainda sujeito a integração e aceite.
+- **Depois:** estabilizar e fechar a linha atual; perigos anunciados adiados, ainda sem versão definida.
 - **Tecnologia:** Godot 4.8 + GDScript tipado.
 - **Direção visual:** pixel art; câmera lateral (side view).
 - **Mundo:** exploração subterrânea vertical, com regiões e áreas especiais.
@@ -22,7 +23,7 @@ A linha 1.2.0 introduziu, em alphas, mochila por peso, armazenamento automático
 
 A arte e os sons são gerados por `tools/generate_art.py` e `tools/generate_audio.py` (ver [CREDITS.md](docs/CREDITS.md)). Só é preciso rodá-los para mudar algo.
 
-Testes (no terminal, na pasta do projeto, depois de abrir o projeto uma vez):
+Testes (no terminal, na pasta do projeto, depois de importar com Godot 4.8; usar ambiente/save de teste separado):
 
 ```
 godot --headless --script res://tests/unit/test_player_movement.gd
@@ -47,6 +48,8 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_mine_smoke
 godot --headless --fixed-fps 60 --script res://tests/integration/test_resume.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_dev_mode.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke.gd
+godot --headless --fixed-fps 60 --script res://tests/integration/test_camp_fall.gd
+godot --headless --fixed-fps 60 --script res://tests/integration/test_discovery.gd
 ```
 
 ## Documentos
@@ -65,7 +68,8 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke
 | [RELEASE_1.3.0_PLAN.md](docs/RELEASE_1.3.0_PLAN.md) | Release em validação: HUD, arte e som |
 | [TEST_REPORT_1.3.0.md](docs/TEST_REPORT_1.3.0.md) | Testes da 1.3.0 e o que falta validar |
 | [CREDITS.md](docs/CREDITS.md) | Origem da arte e dos sons |
-| [RELEASE_1.4.0_PLAN.md](docs/RELEASE_1.4.0_PLAN.md) | Release seguinte: Golden, forjas e perigos |
+| [RELEASE_1.4.0_PLAN.md](docs/RELEASE_1.4.0_PLAN.md) | Plano histórico da linha atual, com perigos adiados |
+| [TEST_REPORT_1.4.0-alpha.2.md](docs/TEST_REPORT_1.4.0-alpha.2.md) | Evidências locais de estabilização e pendências de aceite |
 | [PRE_RELEASE_AUDIT_1.2.0.md](docs/PRE_RELEASE_AUDIT_1.2.0.md) | Verificações técnicas antes da 1.2.0 |
 | [CHANGELOG.md](docs/CHANGELOG.md) | Histórico de versões |
 | [decisions/](docs/decisions/) | Decisões de projeto e ADRs, incluindo a ordem das próximas releases |
