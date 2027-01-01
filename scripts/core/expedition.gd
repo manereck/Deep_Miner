@@ -206,6 +206,7 @@ func _ready() -> void:
 	_panel.forging_started.connect(_on_forging_started)
 	_panel.forge_changed.connect(_save)
 	_panel.crystal_requested.connect(_take_crystal)
+	_panel.discard_requested.connect(_on_discard_requested)
 	add_child(_dev)
 	_dev.setup(progress)
 	_dev.mode_requested.connect(_set_dev)
@@ -313,6 +314,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return_to_base()
 		_abandoned = true
 		get_tree().reload_current_scene()
+
+
+func _on_discard_requested(id: StringName, amount: int) -> void:
+	if not _panel.visible or not inventory.discard(id, amount):
+		return
+	stats.add("descartado." + String(id), amount)
+	stats.save(_stats_path())
+	_hud.notify("-%d de %s (descartado)" % [amount, ItemCatalog.label(id)])
+	_save()
 
 
 func _on_purchased(upgrade: UpgradeDefinition) -> void:

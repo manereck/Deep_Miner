@@ -9,6 +9,7 @@ signal crystal_requested(id: StringName)
 signal crafted(recipe: RecipeDefinition)
 signal forging_started
 signal forge_changed  # recebeu carvão ou foi cancelada
+signal discard_requested(id: StringName, amount: int)
 
 const ROW: Vector2 = Vector2(410, 18)
 const BAR: float = 200.0
@@ -29,6 +30,11 @@ var _rows: VBoxContainer = VBoxContainer.new()
 var _tabs: Dictionary[StringName, Button] = {}
 var _weight: Label
 var _footer: Label
+var _discard_id: StringName = &""
+var _discard_bar: HBoxContainer = HBoxContainer.new()
+var _discard_label: Label = UiStyle.label("", UiStyle.ACCENT)
+var _discard_amount: SpinBox = SpinBox.new()
+var _discard_button: Button
 var _hint: PanelContainer = PanelContainer.new()
 var _hint_title: Label = UiStyle.label("", UiStyle.ACCENT)
 var _hint_text: Label = UiStyle.label("")
@@ -69,6 +75,19 @@ func setup(progress: Progress, inventory: Inventory) -> void:
 	_rows.custom_minimum_size.x = ROW.x
 	_rows.add_theme_constant_override("separation", 2)
 	_scroll.add_child(_rows)
+	body.add_child(_discard_bar)
+	_discard_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_discard_bar.add_child(_discard_label)
+	_discard_amount.min_value = 1
+	_discard_amount.step = 1
+	_discard_amount.rounded = true
+	_discard_amount.custom_minimum_size.x = 64
+	_discard_bar.add_child(_discard_amount)
+	_discard_bar.add_child(UiStyle.button("Máx", _max_discard))
+	_discard_button = UiStyle.button("Descartar", _discard_selected)
+	_discard_button.add_theme_color_override("font_color", UiStyle.BAD)
+	_discard_bar.add_child(_discard_button)
+	_discard_bar.hide()
 	var bottom: HBoxContainer = HBoxContainer.new()
 	body.add_child(bottom)
 	_footer = UiStyle.label("", UiStyle.MUTED)
@@ -84,6 +103,7 @@ func open(at_base: bool, info: String = "") -> void:
 	_at_base = at_base
 	_at_forge = at_base
 	_tab = &"bag"
+	_discard_id = &""
 	_footer.text = info
 	visible = true
 	get_tree().paused = true
@@ -138,6 +158,7 @@ func refresh() -> void:
 		&"shop": _fill_shop()
 		&"forge": _fill_forge()
 		_: _fill_bag()
+	_update_discard_bar()
 
 
 ## A forja entregou algo: os saldos na tela mudam. A aba da forja se atualiza sozinha.
@@ -165,7 +186,13 @@ func _fill_bag() -> void:
 		for item: ItemDefinition in items:
 			if item.category == category:
 				var carried: int = _inventory.count(item.id)
-				_item_row(item.icon, item.display_name, carried, carried * item.weight_per_unit, _progress.stored(item.id))
+				var row: HBoxContainer = _item_row(item.icon, item.display_name, carried, carried * item.weight_per_unit, _progress.stored(item.id))
+				if carried > 0:
+					var choose: Button = UiStyle.button("Escolher", _select_discard.bind(item.id))
+					choose.toggle_mode = true
+					choose.set_pressed_no_signal(_discard_id == item.id)
+					row.add_child(choose)
+					_hints.append([choose, "Descartar recurso", "Escolha a quantidade abaixo. O descarte é permanente."])
 	var crystals: Array[ConsumableDefinition] = ConsumableCatalog.ALL.filter(func(crystal: ConsumableDefinition) -> bool: return _inventory.held.has(crystal.id) or _progress.knows(crystal.id))
 	if not crystals.is_empty():
 		_heading("Cristais")
@@ -180,6 +207,49 @@ func _fill_bag() -> void:
 	if _progress.knows(&"compass") or _progress.knows_all(RecipeCatalog.COMPASS.inputs):
 		_heading("Ferramentas")
 		_item_row(RecipeCatalog.COMPASS.icon, RecipeCatalog.COMPASS.display_name, 0, 0, _progress.stored(&"compass"))
+
+
+# O seletor trabalha apenas com recursos da mochila; a ação é uma intenção para o Core.
+func _select_discard(id: StringName) -> void:
+	if _tab != &"bag" or ItemCatalog.find(id) == null or _inventory.count(id) <= 0:
+		return
+	_discard_id = id
+	_discard_amount.value = 1
+	refresh()
+
+
+func _update_discard_bar() -> void:
+	var item: ItemDefinition = ItemCatalog.find(_discard_id)
+	var carried: int = _inventory.count(_discard_id)
+	if item == null or carried <= 0:
+		_discard_id = &""
+	_discard_bar.visible = _tab == &"bag" and _discard_id != &""
+	if _discard_bar.visible:
+		_discard_label.text = "Descartar: " + item.display_name
+		_discard_amount.max_value = carried
+		_discard_amount.value = clampi(int(_discard_amount.value), 1, carried)
+	_fit()
+
+
+func _max_discard() -> void:
+	if _discard_bar.visible:
+		_discard_amount.value = _inventory.count(_discard_id)
+
+
+func _discard_selected() -> void:
+	if not visible or _tab != &"bag" or not _discard_bar.visible:
+		return
+	if _discard_amount.get_line_edit().has_focus():
+		_discard_amount.apply()
+	var id: StringName = _discard_id
+	var amount: int = int(_discard_amount.value)
+	var before: int = _inventory.count(id)
+	if amount <= 0 or amount > before:
+		return
+	discard_requested.emit(id, amount)
+	if _inventory.count(id) < before:
+		_discard_amount.value = 1
+	refresh()
 
 
 func _item_row(icon: Texture2D, title: String, carried: int, weight: int, stored: int) -> HBoxContainer:
@@ -523,7 +593,8 @@ func _cell(text: String, width: float, right: bool, color: Color = UiStyle.TEXT)
 
 func _fit() -> void:
 	var area: Vector2 = UiStyle.fit(self, _root)
-	_scroll.custom_minimum_size = Vector2(ROW.x + 12.0, minf(area.y - 76.0, 270.0))
+	var reserved: float = 110.0 if _discard_bar.visible else 76.0
+	_scroll.custom_minimum_size = Vector2(ROW.x + 12.0, minf(area.y - reserved, 270.0))
 
 
 func _input(event: InputEvent) -> void:
