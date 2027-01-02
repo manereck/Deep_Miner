@@ -115,7 +115,7 @@ static func _spot(rng: RandomNumberGenerator, size: Vector2i, depth: Vector2i, m
 static func _key_spot(rng: RandomNumberGenerator, vault: Dictionary, cells: Dictionary[Vector2i, StringName], blocked: Array[Rect2i]) -> Vector2i:
 	var walls: Rect2i = inner(vault).grow(1)
 	var near: Rect2i = walls.grow(KEY_NEAR - 1)
-	var limits: Rect2i = Rect2i(1, WorldGenerator.SURFACE + 3, WorldGenerator.WIDTH - 2, WorldGenerator.HEIGHT - WorldGenerator.SURFACE - 4)
+	var limits: Rect2i = Rect2i(1, WorldGenerator.SURFACE + 3, WorldGenerator.WIDTH - 2, WorldGenerator.GOLDEN_END - WorldGenerator.SURFACE - 4)
 	var shown: Array[Vector2i] = []
 	var buried: Array[Vector2i] = []
 	for cell: Vector2i in _cells(walls.grow(KEY_FAR).intersection(limits)):

@@ -6,7 +6,7 @@
 
 | Elemento | Configuração |
 |---|---|
-| Mina | 120×98 tiles de 16×16; superfície na linha 8; pedra na linha 30 ±2 |
+| Mina | 120×158 tiles de 16×16 (150 blocos abaixo da superfície); superfície na linha 8; pedra na linha 30 ±2 |
 | Céu | 32 linhas acima da superfície; montanhas nos cantos, até 6 blocos de altura |
 | Cavernas comuns | 32; 110 veios de cobre, 60 de ferro e 130 de carvão (tentativas de geração) |
 | Cavernas Cristalinas | 42×34, início linha 24; quartzo, 10 cristais de cada tipo |
@@ -129,4 +129,8 @@ Cor gradativa laranja (90–100), vermelho-alaranjado (100–110), vermelho prof
 Os máximos são referências, não garantia de contagem ou taxa. A decisão final permite ausência de cada tipo opcional; substitui a proposta anterior de mínimos garantidos. Distribuir horizontalmente sem sobrepor estruturas fixas ou ocupar zonas inviáveis. Evitar colocar fontes únicas de progressão em estruturas opcionais. Validar recursos suficientes para custo do santuário e uma rota viável de ferramentas/proteções em cada seed; reserva determinística/realocação dentro de limites se geração aleatória falhar. Considerar custos de infraestrutura opcionais sem reduzir a quantidade essencial a zero. Bússola aprimorada consulta estruturas presentes e elegíveis, nunca aponta para estrutura inexistente.
 
 ### Legado e testes
-Separar sorteios de faixas, estruturas e minério para limitar regressão de seeds antigas; registrar versão, seed e parâmetros de geração ancestrais no snapshot. Abundância e raridade só afetam novas minas, com limites de espaço e invariantes; mesma entrada produz mesma mina. Aumentar capacidade da serialização independente do tamanho 120×98 antigo. Revisar limites de chunks, posição e câmera; verificar profundidade/fim da mina nos relatórios. Testes >=1.000 seeds e cenários extremos conforme [plano](releases/RELEASE_1.5.0_PLAN.md). Não adotar valores de distribuição não testados como configuração vigente. A geração-alvo deverá garantir recursos para o caminho obrigatório e o pagamento inicial; perdas, descartes e gastos podem esgotar a mina. A política de recuperação é pendência de design (ver plano da release), não uma mecânica aprovada.
+Separar sorteios de faixas, estruturas e minério para limitar regressão de seeds antigas; registrar versão, seed e parâmetros de geração ancestrais no snapshot. Abundância e raridade só afetam novas minas, com limites de espaço e invariantes; mesma entrada produz mesma mina. Aumentar capacidade da serialização independente do tamanho 120×98 antigo. Revisar limites de chunks, posição e câmera; verificar profundidade/fim da mina nos relatórios. Testes >=1.000 seeds e cenários extremos conforme [plano](RELEASE_1.5.0_PLAN.md). Não adotar valores de distribuição não testados como configuração vigente.
+
+### Gerador v13 — base da expansão 1.5 (alpha.1)
+
+A altura passa de 98 para 158 linhas, com profundidade jogável máxima 150. Golden termina na linha 97 (prof. 90); Volcanic ocupa linhas 98–127 (prof. 91–120) e Forgotten 128–157 (prof. 121–150). A extensão usa pedra provisória, sem novos minérios, estruturas ou perigos. Os sorteios e limites das regiões anteriores não mudam. Saves experimentais v5 são arquivados e ampliados sem regenerar os primeiros 90 blocos; o formato v6 registra as dimensões. O perfil da versão oficial continua separado.

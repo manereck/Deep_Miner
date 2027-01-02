@@ -148,6 +148,27 @@ func _run() -> void:
 	_reopen()
 	_check(int(mine.get("health")) == after_fall - 3, "vida preservada no fechamento normal")
 
+	# Esc mostra o botão no canto superior direito; o checkpoint não depende do autosave.
+	var hud: Hud = mine.get("_hud")
+	hud.toggle_help()
+	var exit_button: Button = hud.get("_exit_button")
+	_check(paused and exit_button.is_visible_in_tree(), "menu mostra Salvar e sair")
+	_check(exit_button.anchor_left == 1.0 and exit_button.anchor_top == 0.0, "botão no topo direito")
+	_check(hud.exit_requested.is_connected(mine._on_exit_requested), "saída conectada ao jogo")
+	# Testa o clique sem encerrar o runner.
+	hud.exit_requested.disconnect(mine._on_exit_requested)
+	var clicks: Array[int] = [0]
+	hud.exit_requested.connect(func() -> void: clicks[0] += 1)
+	exit_button.pressed.emit()
+	_check(clicks[0] == 1, "clique solicita saída")
+	hud.exit_requested.connect(mine._on_exit_requested)
+	mine.set("health", after_fall - 4)
+	_check(mine.call("_prepare_exit"), "sair salva antes de encerrar")
+	checkpoint = SaveService.new(PATH).load_progress()
+	_check(int(checkpoint.mine["health"]) == after_fall - 4, "checkpoint de saída com vida atual")
+	_reopen()
+	_check(int(mine.get("health")) == after_fall - 4, "reabre após checkpoint de saída")
+
 	# Cofre: trancado, chave, morte devolve a chave, e o saque vale uma vez.
 	vault = mine.get("_structures").vault()
 	bag = mine.get("inventory")
@@ -218,7 +239,7 @@ func _run() -> void:
 	# O salvamento rápido, que só refaz o que mudou, é igual ao completo.
 	world = mine.get("_world")
 	for i: int in 300:
-		var cell: Vector2i = Vector2i(randi_range(0, 119), randi_range(10, 97))
+		var cell: Vector2i = Vector2i(randi_range(0, 119), randi_range(10, WorldGenerator.HEIGHT - 1))
 		if i % 3 == 0:
 			world.add_block(load("res://resources/blocks/stone.tres"), cell)
 		else:
@@ -236,6 +257,17 @@ func _run() -> void:
 	mine.get("_structures").list[0]["loot"] = {}
 	_press(KEY_B)
 	_check(progress.stored(&"compass") == 1, "não gasta à toa")
+
+	# O fundo físico e o checkpoint funcionam na nova extensão.
+	var bottom: Vector2i = Vector2i(60, WorldGenerator.HEIGHT - 1)
+	for x: int in [bottom.x, bottom.x + 1]:
+		for y: int in range(bottom.y - 2, bottom.y + 1):
+			world.remove_block(Vector2i(x, y))
+	await _go(Vector2(bottom.x * 16 + 16, (bottom.y + 1) * 16 - 11))
+	_check(mine.call("_depth") == 150 and mine.call("_region") == "forgotten" and player.is_on_floor(), "fundo físico de 150 blocos")
+	_check(progress.max_depth == 150 and mine.call("_save"), "recorde no fundo gravado")
+	_reopen()
+	_check(mine.call("_depth") == 150 and (mine.get("progress") as Progress).max_depth == 150, "reabre no fundo de 150 blocos")
 
 	# Apagar progresso apaga a mina também.
 	mine.call("reset_progress")
@@ -256,6 +288,7 @@ func _run() -> void:
 	await _wait(20)
 	_check((mine.get("_saves") as SaveService).read_only, "save futuro abre protegido")
 	_check(not mine.call("reset_progress"), "reset recusado na mina futura")
+	_check(not mine.call("_prepare_exit") and paused, "falha ao salvar impede saída silenciosa")
 	mine.call("_save")
 	mine.free()
 	_check(FileAccess.get_file_as_string(PATH) == future, "save futuro intacto ao fechar")

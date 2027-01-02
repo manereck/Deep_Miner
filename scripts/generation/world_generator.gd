@@ -2,9 +2,12 @@ class_name WorldGenerator
 extends RefCounted
 ## Gera o mapa como dados (célula -> id do bloco). Mesma seed e versão = mesmo mapa.
 
-const VERSION: int = 12
+const VERSION: int = 13
 const WIDTH: int = 120
-const HEIGHT: int = 98
+const MAX_DEPTH: int = 150
+const HEIGHT: int = SURFACE + MAX_DEPTH
+const GOLDEN_END: int = 98
+const VOLCANIC_END: int = 128
 const MINE_END: int = 68     # fim da mina antiga; daqui para baixo é Golden
 const SURFACE: int = 8       # primeira linha de terreno
 const SKY_ROWS: int = 32     # céu acima da superfície; o limite nunca aparece na tela
@@ -91,6 +94,10 @@ static func generate(seed_value: int, structures: Array[Dictionary] = []) -> Dic
 	var rows: PackedInt32Array = surface_rows(seed_value)
 	for x: int in WIDTH:
 		cells[Vector2i(x, rows[x])] = &"dirt"
+	# Extensão provisória: as novas regiões terão conteúdo próprio na próxima etapa.
+	for y: int in range(GOLDEN_END, HEIGHT):
+		for x: int in WIDTH:
+			cells[Vector2i(x, y)] = rock_at(y)
 	return cells
 
 
@@ -146,7 +153,7 @@ static func _add_mountains(cells: Dictionary[Vector2i, StringName], seed_value: 
 
 ## Terreno liso da linha: o que preenche o chão das salas.
 static func rock_at(y: int) -> StringName:
-	return &"golden_rock" if y >= GOLDEN_START else &"stone" if y >= STONE_START else &"dirt"
+	return &"golden_rock" if y >= GOLDEN_START and y < GOLDEN_END else &"stone" if y >= STONE_START else &"dirt"
 
 
 ## Golden: ouro e um pouco de ferro, com cristais e dinamites muito raros. Sorteio próprio: nada acima muda.
@@ -154,18 +161,18 @@ static func _add_golden(cells: Dictionary[Vector2i, StringName], seed_value: int
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash("golden:%d" % seed_value)
 	for x: int in WIDTH:
-		for y: int in range(GOLDEN_START + rng.randi_range(-1, 1), HEIGHT):
+		for y: int in range(GOLDEN_START + rng.randi_range(-1, 1), GOLDEN_END):
 			if y >= MINE_END or cells.get(Vector2i(x, y)) == &"stone":
 				cells[Vector2i(x, y)] = &"golden_rock"
 	for i: int in GOLDEN_CAVES:
-		var at: Vector2i = Vector2i(rng.randi_range(2, WIDTH - 4), rng.randi_range(MINE_END + 3, HEIGHT - 5))
+		var at: Vector2i = Vector2i(rng.randi_range(2, WIDTH - 4), rng.randi_range(MINE_END + 3, GOLDEN_END - 5))
 		for j: int in 26:
 			for offset: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
 				cells.erase(at + offset)
-			at = (at + STEPS[rng.randi_range(0, 3)]).clamp(Vector2i(0, MINE_END + 1), Vector2i(WIDTH - 2, HEIGHT - 3))
+			at = (at + STEPS[rng.randi_range(0, 3)]).clamp(Vector2i(0, MINE_END + 1), Vector2i(WIDTH - 2, GOLDEN_END - 3))
 	_add_golden_halls(cells, seed_value)
 	for i: int in GOLD_VEINS + GOLDEN_IRON_VEINS:
-		var at: Vector2i = Vector2i(rng.randi_range(0, WIDTH - 1), rng.randi_range(MINE_END + 1, HEIGHT - 1))
+		var at: Vector2i = Vector2i(rng.randi_range(0, WIDTH - 1), rng.randi_range(MINE_END + 1, GOLDEN_END - 1))
 		for j: int in rng.randi_range(2, 4):
 			if cells.get(at) == &"golden_rock":
 				cells[at] = &"gold_ore" if i < GOLD_VEINS else &"golden_iron_ore"
@@ -173,7 +180,7 @@ static func _add_golden(cells: Dictionary[Vector2i, StringName], seed_value: int
 	for id: StringName in [&"impulse_crystal", &"mining_crystal", &"dynamite"]:
 		var placed: int = 0
 		while placed < GOLDEN_RARE:
-			var at: Vector2i = Vector2i(rng.randi_range(0, WIDTH - 1), rng.randi_range(MINE_END + 1, HEIGHT - 1))
+			var at: Vector2i = Vector2i(rng.randi_range(0, WIDTH - 1), rng.randi_range(MINE_END + 1, GOLDEN_END - 1))
 			if cells.get(at) == &"golden_rock" and not ELEVATOR_ROOM.grow(2).has_point(at) and not ELEVATOR_SHAFT.has_point(at):
 				cells[at] = id
 				placed += 1
@@ -187,7 +194,7 @@ static func _add_golden_halls(cells: Dictionary[Vector2i, StringName], seed_valu
 	for i: int in GOLDEN_HALLS:
 		var half: int = rng.randi_range(9, 13)
 		var center: int = sector * i + rng.randi_range(half, sector - half)
-		var ground: int = rng.randi_range(MINE_END + 11, HEIGHT - 4)
+		var ground: int = rng.randi_range(MINE_END + 11, GOLDEN_END - 4)
 		var tall: int = rng.randi_range(6, 8)
 		var column: int = center + rng.randi_range(3, half - 4) * (1 if rng.randf() < 0.5 else -1)
 		for x: int in range(maxi(center - half, 0), mini(center + half + 1, WIDTH)):

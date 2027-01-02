@@ -2,6 +2,7 @@ class_name Hud
 extends CanvasLayer
 ## Painel fixo, avisos e telas de ajuda, morte e confirmação. Só exibe; as regras ficam fora daqui.
 
+signal exit_requested
 signal reset_confirmed
 signal export_requested
 signal paths_requested
@@ -33,6 +34,7 @@ var _notice: Label
 var _notice_box: PanelContainer
 var _debug: Label
 var _overlay: ColorRect = ColorRect.new()
+var _exit_button: Button
 var _screen: PanelContainer = PanelContainer.new()
 var _notice_time: float = 0.0
 var _black: ColorRect = ColorRect.new()
@@ -81,6 +83,11 @@ func setup(inventory: Inventory, settings: GameSettings = null) -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.add_child(center)
 	center.add_child(_screen)
+	_exit_button = UiStyle.button("Salvar e sair", exit_requested.emit)
+	_overlay.add_child(_exit_button)
+	_exit_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 6)
+	_exit_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_exit_button.hide()
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 
@@ -186,6 +193,7 @@ func show_paths(path: String, written: bool) -> void:
 
 func _show_help() -> void:
 	var body: VBoxContainer = _open_screen("DEEP MINER", UiStyle.ACCENT)
+	_exit_button.show()
 	var columns: HBoxContainer = HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 14)
 	body.add_child(columns)
@@ -216,7 +224,14 @@ func _ask_reset() -> void:
 	body.add_child(_buttons([["Cancelar", _show_help], ["Sim, apagar tudo", reset_confirmed.emit]]))
 
 
+func show_exit_failed() -> void:
+	var body: VBoxContainer = _open_screen("NÃO FOI POSSÍVEL SALVAR", UiStyle.BAD)
+	body.add_child(_paragraph("O jogo não foi fechado. Seu último save foi mantido.", 280))
+	body.add_child(_buttons([["Voltar", _show_help], ["Tentar novamente", exit_requested.emit]]))
+
+
 func _open_screen(title: String, color: Color) -> VBoxContainer:
+	_exit_button.hide()
 	for child: Node in _screen.get_children():
 		_screen.remove_child(child)
 		child.queue_free()

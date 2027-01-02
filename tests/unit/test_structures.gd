@@ -16,7 +16,7 @@ func _init() -> void:
 		var cells: Dictionary[Vector2i, StringName] = WorldGenerator.generate(seed_value, structures)
 		var count: Callable = func(id: StringName, area: Rect2i) -> int:
 			return cells.keys().filter(func(cell: Vector2i) -> bool: return cells[cell] == id and area.has_point(cell)).size()
-		var deep: Rect2i = Rect2i(0, WorldGenerator.MINE_END + 1, WorldGenerator.WIDTH, WorldGenerator.HEIGHT)
+		var deep: Rect2i = Rect2i(0, WorldGenerator.MINE_END + 1, WorldGenerator.WIDTH, WorldGenerator.GOLDEN_END - WorldGenerator.MINE_END - 1)
 		if seed_value <= 40:
 			gold += count.call(&"gold_ore", Rect2i(0, 0, 999, 999))
 			_check(count.call(&"gold_ore", Rect2i(0, 0, WorldGenerator.WIDTH, WorldGenerator.GOLDEN_START - 1)) == 0, "ouro só em Golden, seed %d" % seed_value)

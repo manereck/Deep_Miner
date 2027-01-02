@@ -201,6 +201,7 @@ func _ready() -> void:
 	add_child(_hud)
 	_hud.setup(inventory, _settings)
 	_hud.reset_confirmed.connect(_on_reset_confirmed)
+	_hud.exit_requested.connect(_on_exit_requested)
 	add_child(_panel)
 	_panel.setup(progress, inventory)
 	_panel.purchased.connect(_on_purchased)
@@ -378,6 +379,19 @@ func reset_progress() -> bool:
 	return true
 
 
+func _prepare_exit() -> bool:
+	if not _save():
+		_hud.show_exit_failed()
+		return false
+	_saved_on_close = true
+	return true
+
+
+func _on_exit_requested() -> void:
+	if _prepare_exit():
+		get_tree().quit()
+
+
 func _on_reset_confirmed() -> void:
 	if reset_progress():
 		get_tree().paused = false
@@ -412,7 +426,9 @@ func _path_context() -> Dictionary:
 		levels[String(id)] = progress.upgrades[id]
 	var areas: Dictionary = {}
 	for entry: Array in [["cavernas", WorldGenerator.crystal_area(seed_value)], ["complexo", WorldGenerator.complex_area(seed_value)],
-			["golden", Rect2i(0, WorldGenerator.GOLDEN_START, WorldGenerator.WIDTH, WorldGenerator.HEIGHT - WorldGenerator.GOLDEN_START)]]:
+			["golden", Rect2i(0, WorldGenerator.GOLDEN_START, WorldGenerator.WIDTH, WorldGenerator.GOLDEN_END - WorldGenerator.GOLDEN_START)],
+			["volcanic", Rect2i(0, WorldGenerator.GOLDEN_END, WorldGenerator.WIDTH, WorldGenerator.VOLCANIC_END - WorldGenerator.GOLDEN_END)],
+			["forgotten", Rect2i(0, WorldGenerator.VOLCANIC_END, WorldGenerator.WIDTH, WorldGenerator.HEIGHT - WorldGenerator.VOLCANIC_END)]]:
 		var area: Rect2i = entry[1]
 		areas[entry[0]] = [area.position.x, area.position.y, area.size.x, area.size.y]
 	return {"versao": str(ProjectSettings.get_setting("application/config/version")), "gerador": WorldGenerator.VERSION,
@@ -439,6 +455,10 @@ func _region() -> String:
 		return "base"
 	if WorldGenerator.crystal_area(seed_value).has_point(cell):
 		return "cavernas"
+	if cell.y >= WorldGenerator.VOLCANIC_END:
+		return "forgotten"
+	if cell.y >= WorldGenerator.GOLDEN_END:
+		return "volcanic"
 	if cell.y >= WorldGenerator.GOLDEN_START:
 		return "golden"
 	return "complexo" if WorldGenerator.complex_area(seed_value).has_point(cell) else "mina"

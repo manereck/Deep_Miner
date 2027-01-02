@@ -204,7 +204,7 @@ function ruler(c, w, h, surface) {
 function base(c, t) { c.fillStyle = css("--text"); c.fillRect(t.base - 1, t.superficie - 1.6, 2, 1.6); }
 
 function drawHeat(list) {
-  const canvas = $("heat"), w = list[0]?.largura || 120, h = list[0]?.altura || 98, c = setup(canvas, w, h);
+  const canvas = $("heat"), w = Math.max(...list.map(t => t.largura), 120), h = Math.max(...list.map(t => t.altura), 98), c = setup(canvas, w, h);
   const cells = new Map();
   for (const t of list) {
     const seen = new Set(), p = t.passos;
@@ -233,12 +233,12 @@ const place = (t, x, y) => { const d = y - t.superficie + 1, s = x - t.base;
 
 function drawRoute(canvas, list, color) {
   if (!list.length) { setup(canvas, 120, 98); canvas.onmousemove = null; return; }
-  const t = list[0], w = t.largura, h = t.altura, c = setup(canvas, w, h), ink = css(color), many = list.length > 1;
+  const t = list[0], w = Math.max(...list.map(o => o.largura)), h = Math.max(...list.map(o => o.altura)), c = setup(canvas, w, h), ink = css(color), many = list.length > 1;
   if (list.every(o => mineOf(o) === mineOf(t))) { // minas diferentes não têm um terreno em comum
     const bits = Uint8Array.from(atob(t.terreno), ch => ch.charCodeAt(0));
-    const golden = t.areas?.golden?.[1] ?? 999;
+    const golden = t.areas?.golden?.[1] ?? 999, goldenEnd = golden + (t.areas?.golden?.[3] ?? 0);
     for (const [id, tone] of [["cavernas", "--crystal"], ["complexo", "--ruins"]]) if (t.areas?.[id]) { c.fillStyle = css(tone); c.fillRect(...t.areas[id]); }
-    for (let y = 0; y < h; y++) { c.fillStyle = css(y >= golden ? "--golden" : y >= 30 ? "--stone" : "--dirt");
+    for (let y = 0; y < h; y++) { c.fillStyle = css(y >= golden && y < goldenEnd ? "--golden" : y >= 30 ? "--stone" : "--dirt");
       for (let x = 0; x < w; x++) { const i = y * w + x; if (bits[i >> 3] >> (i & 7) & 1) c.fillRect(x, y, 1.03, 1.03); } }
   }
   const dug = new Set(list.flatMap(o => o.cavados.map(d => d[0] + "," + d[1])));
@@ -318,7 +318,7 @@ const get = key => { used.add(key); return Math.round(C[key] || 0); };
 const group = prefix => Object.keys(C).filter(k => k.startsWith(prefix)).map(k => [k.slice(prefix.length), get(k)]);
 const total = list => list.reduce((n, e) => n + e[1], 0);
 const item = id => (game.itens || []).find(i => i.id === id);
-const REGIONS = {base: "Base", mina: "Mina", cavernas: "Cavernas Cristalinas", complexo: "Complexo Abandonado", golden: "Golden"};
+const REGIONS = {base: "Base", mina: "Mina", cavernas: "Cavernas Cristalinas", complexo: "Complexo Abandonado", golden: "Golden", volcanic: "Volcanic (provisória)", forgotten: "Forgotten (provisória)"};
 const KINDS = {queda: "Queda", explosao: "Explosão", camp: "Baús de acampamento", vault: "Baús de cofre"};
 
 function bars(target, rows, show = count) { // [ícone ou null, nome, valor]

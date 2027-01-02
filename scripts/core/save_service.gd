@@ -2,7 +2,7 @@ class_name SaveService
 extends RefCounted
 ## Lê e grava o progresso e a mina atual, sempre no mesmo arquivo, com uma única cópia de segurança. Nunca descarta um save inválido sem guardar cópia.
 
-const SCHEMA_VERSION: int = 5
+const SCHEMA_VERSION: int = 6
 const MAX_VALUE: int = 1_000_000_000
 
 var path: String
@@ -28,7 +28,8 @@ func load_progress() -> Progress:
 		return Progress.new()
 
 	if _is_perfect(raw):
-		_archive_legacy(raw, path)
+		if _archive_legacy(raw, path) and raw.get("schema_version") == 5 and not raw["data"].get("mine", {}).is_empty():
+			message = "Mina ampliada até 150 blocos. Progresso mantido e save antigo arquivado."
 		return _decode(raw)
 
 	# Antes de substituir qualquer arquivo inválido, preservar uma cópia conferida.
@@ -205,7 +206,11 @@ static func _is_perfect(raw: Variant) -> bool:
 
 static func _mine_broken(raw: Variant) -> bool:
 	var mine: Variant = raw["data"].get("mine", {}) if raw is Dictionary and raw.get("data") is Dictionary else {}
-	return not (mine is Dictionary and mine.is_empty()) and not MineSave.is_valid(mine)
+	return not (mine is Dictionary and mine.is_empty()) and not _valid_mine(mine, 5 if raw.get("schema_version") == 5 else SCHEMA_VERSION)
+
+
+static func _valid_mine(mine: Variant, schema: int) -> bool:
+	return MineSave.is_valid(mine, WorldGenerator.GOLDEN_END, false) if schema == 5 else MineSave.is_valid(mine)
 
 
 static func _read(file_path: String) -> Variant:
@@ -252,8 +257,8 @@ static func _decode(raw: Variant) -> Progress:
 					return null
 				progress.forges.append(job)
 			progress.elevator_found = data["elevator_found"]
-			if MineSave.is_valid(data.get("mine")):
-				progress.mine = data["mine"]
+			if _valid_mine(data.get("mine"), schema):
+				progress.mine = MineSave.expand_legacy(data["mine"]) if schema == 5 else data["mine"]
 	else:
 		if not (is_count(data.get("bank"), 0, MAX_VALUE) and is_count(data.get("pickaxe_level"), 0, 1)):
 			return null

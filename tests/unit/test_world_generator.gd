@@ -5,6 +5,8 @@ extends SceneTree
 
 func _init() -> void:
 	var failures: int = 0
+	if WorldGenerator.HEIGHT - WorldGenerator.SURFACE != 150:
+		failures += 1
 	if WorldGenerator.generate(7) != WorldGenerator.generate(7):
 		failures += 1
 	if WorldGenerator.generate(7) == WorldGenerator.generate(8):
@@ -24,10 +26,14 @@ func _init() -> void:
 		var rows: PackedInt32Array = WorldGenerator.surface_rows(seed_value)
 		failures += _mountain_failures(cells, rows)
 		for cell: Vector2i in cells:
-			if not bounds.has_point(cell) and cell.y < rows[cell.x]:
+			if cell.x < 0 or cell.x >= WorldGenerator.WIDTH or cell.y >= WorldGenerator.HEIGHT or cell.y < rows[cell.x]:
 				failures += 1
 			if cells[cell] == &"iron_ore" and cell.y < WorldGenerator.IRON_START:
 				failures += 1
+		for y: int in range(WorldGenerator.GOLDEN_END, WorldGenerator.HEIGHT):
+			for x: int in WorldGenerator.WIDTH:
+				if cells.get(Vector2i(x, y)) != &"stone":
+					failures += 1
 		var crystal: Rect2i = WorldGenerator.crystal_area(seed_value)
 		var gold: int = cells.values().count(&"gold_ore")
 		var iron: int = cells.values().count(&"golden_iron_ore")

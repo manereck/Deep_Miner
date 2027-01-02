@@ -34,6 +34,34 @@ func _init() -> void:
 	_check(again.storage == progress.storage and MineSave.unpack(again.mine) == MineSave.unpack(progress.mine), "40 voltas sem mudar nada")
 	var good: String = FileAccess.get_file_as_string(PATH)
 
+	# Um save v5, com a mina de 90 blocos, é expandido sem perder células ou visibilidade.
+	_clean()
+	var legacy: Dictionary = JSON.parse_string(good)
+	legacy["schema_version"] = 5
+	legacy["generator_version"] = 12
+	var old_mine: Dictionary = legacy["data"]["mine"]
+	var old_size: int = WorldGenerator.WIDTH * WorldGenerator.GOLDEN_END
+	var old_blocks: PackedByteArray = MineSave.stretch(old_mine["blocks"]).slice(0, old_size)
+	var old_seen: PackedByteArray = MineSave.stretch(old_mine["seen"]).slice(0, old_size)
+	old_mine["blocks"] = MineSave.squeeze(old_blocks)
+	old_mine["seen"] = MineSave.squeeze(old_seen)
+	old_mine.erase("width")
+	old_mine.erase("height")
+	legacy["check"] = SaveService._seal(5, legacy["data"])
+	var legacy_text: String = JSON.stringify(legacy)
+	_write(PATH, legacy_text)
+	var migrated: Progress = saves.load_progress()
+	_check(MineSave.is_valid(migrated.mine), "mina v5 ampliada")
+	_check(migrated.storage == progress.storage and migrated.mine["player"] == old_mine["player"] and migrated.mine["health"] == old_mine["health"], "progresso v5 preservado")
+	var new_blocks: PackedByteArray = MineSave.stretch(migrated.mine["blocks"])
+	var new_seen: PackedByteArray = MineSave.stretch(migrated.mine["seen"])
+	_check(new_blocks.slice(0, old_size) == old_blocks and new_seen.slice(0, old_size) == old_seen, "terreno e exploração originais intactos")
+	var stone: int = migrated.mine["ids"].find("stone") + 1
+	_check(Array(new_blocks.slice(old_size)).all(func(v: int) -> bool: return v == stone) and Array(new_seen.slice(old_size)).all(func(v: int) -> bool: return v == 0), "extensão preenchida e não revelada")
+	_check(FileAccess.get_file_as_string(PATH + ".v5") == legacy_text, "backup v5 exato")
+	_check(saves.save_progress(migrated) and MineSave.is_valid(saves.load_progress().mine), "grava e reabre formato novo")
+	_clean()
+
 	# Arquivo cortado em qualquer ponto (queda de energia): sempre volta pelo backup.
 	for i: int in 60:
 		_write(PATH, good.left(good.length() * i / 60))
