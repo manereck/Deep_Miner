@@ -61,9 +61,11 @@ func _physics_process(delta: float) -> void:
 	fall_from = minf(fall_from, position.y)
 	_last_y = position.y
 	if is_on_floor():
-		if not was_on_floor:
-			landed.emit(fall_speed, (position.y - fall_from) / 16.0)
+		var height: float = (position.y - fall_from) / 16.0
+		# A queda já terminou quando os ouvintes salvarem; evita dano duplicado ao retomar.
 		fall_from = position.y
+		if not was_on_floor:
+			landed.emit(fall_speed, height)
 
 
 func _fly(delta: float) -> void:

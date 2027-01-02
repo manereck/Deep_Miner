@@ -44,6 +44,7 @@ var _audio: GameAudio = GameAudio.new()
 var _settings: GameSettings
 var _save_timer: float = 0.0
 var _save_failed: bool = false
+var _saved_on_close: bool = false
 var _packed: Dictionary = {}  # cache de MineSave.pack
 var _abandoned: bool = false  # a mina atual não deve voltar no próximo jogo
 var _structures: StructureView = StructureView.new()
@@ -274,11 +275,18 @@ func _view_center() -> Vector2:
 	return _player.position.clamp(half + Vector2(0, SKY_TOP * TILE), size - half)
 
 
+# A janela pode ser fechada antes de o próximo autosave acontecer.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
+		_saved_on_close = _save()
+
+
 # Sair ou trocar de mina salva o recorde.
 func _exit_tree() -> void:
 	paths.finish("interrompida", "Jogo fechado", inventory.current_weight(), inventory.capacity)
 	_save_stats()
-	_save()
+	if not _saved_on_close:
+		_save()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -556,7 +564,11 @@ func _hurt(cause: String, damage: int) -> bool:
 		return false
 	health -= damage
 	_hud.notify("%s: -%d de vida" % [cause, damage])
-	return health <= 0
+	if health <= 0:
+		return true  # a derrota salva somente depois de aplicar todas as perdas
+	if damage > 0 and _save():
+		_save_stats()
+	return false
 
 
 func _flash(at: Vector2) -> void:
@@ -700,13 +712,14 @@ func _on_platform(x: float) -> bool:
 # --- Save -------------------------------------------------------------------
 
 ## Progresso e mina vão sempre juntos: um baú aberto e o que saiu dele nunca se separam.
-func _save() -> void:
+func _save() -> bool:
 	_save_timer = 0.0
 	progress.mine = {} if _abandoned else _snapshot()
 	var ok: bool = _saves.save_progress(progress)
 	if not ok and not _save_failed and not _saves.read_only and _hud.is_inside_tree():
 		_hud.notify("Não foi possível salvar. O último save foi mantido.")
 	_save_failed = not ok
+	return ok
 
 
 func _save_stats() -> void:

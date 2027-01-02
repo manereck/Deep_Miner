@@ -132,6 +132,21 @@ func _run() -> void:
 	_reopen()
 	await _wait(60)
 	_check(int(mine.get("health")) == 100 - 12 * 4, "queda de 9 blocos fechada no meio: vida %d" % mine.get("health"))
+	# A perda de vida já deve estar no disco, mesmo se a execução for interrompida sem sair normalmente.
+	var after_fall: int = int(mine.get("health"))
+	var checkpoint: Progress = SaveService.new(PATH).load_progress()
+	_check(int(checkpoint.mine.get("health", -1)) == after_fall, "dano não letal salvo sem esperar autosave")
+	_check(is_equal_approx(float(checkpoint.mine.get("from", -1.0)), float(checkpoint.mine["player"][1])), "checkpoint não mantém queda já concluída")
+	_reopen()
+	await _wait(20)
+	_check(int(mine.get("health")) == after_fall, "reabre após sofrer dano sem repetir a queda")
+	# A solicitação de fechamento precisa salvar antes da saída da cena.
+	mine.set("health", after_fall - 3)
+	mine.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	checkpoint = SaveService.new(PATH).load_progress()
+	_check(int(checkpoint.mine.get("health", -1)) == after_fall - 3, "fechamento da janela grava vida atual")
+	_reopen()
+	_check(int(mine.get("health")) == after_fall - 3, "vida preservada no fechamento normal")
 
 	# Cofre: trancado, chave, morte devolve a chave, e o saque vale uma vez.
 	vault = mine.get("_structures").vault()
