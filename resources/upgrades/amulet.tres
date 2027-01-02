@@ -6,12 +6,12 @@
 [resource]
 script = ExtResource("1")
 id = &"amulet"
-display_name = "Amuleto de quartzo"
-description = "Ao morrer, você perde o que está na mochila. Cada nível do amuleto salva mais um quarto da carga."
-costs = Array[Dictionary]([{&"quartz": 30}, {&"quartz": 60}, {&"gold_ingot": 6}])
-values = Array[float]([1.0, 0.75, 0.5, 0.25])
+display_name = "Amuleto"
+level_names = Array[String](["Amuleto", "Amuleto de quartzo", "Amuleto de quartzo", "Amuleto de quartzo", "Amuleto de obsidiana"])
+description = "Cada nível preserva mais 15% de cada recurso da mochila ao morrer. Só ficam unidades inteiras. Cristais guardados nas luvas são perdidos."
+costs = Array[Dictionary]([{&"quartz": 30}, {&"quartz": 60}, {&"gold_ingot": 6}, {&"obsidian": 10, &"gold_ingot": 4}])
+values = Array[float]([0, 15, 30, 45, 60])
 icons = Array[Texture2D]([ExtResource("100")])
 category = "Proteção"
-effect_label = "Carga perdida ao morrer"
-display_factor = 100.0
+effect_label = "Carga preservada"
 display_suffix = "%"

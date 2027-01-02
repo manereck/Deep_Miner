@@ -57,6 +57,31 @@ func _run() -> void:
 	var camp: Dictionary = mine.get("_structures").list[0]
 	var vault: Dictionary = mine.get("_structures").vault()
 	var progress: Progress = mine.get("progress")
+	var instruments: UpgradeDefinition = UpgradeCatalog.find(&"instruments")
+	_check(mine.call("_panel_info") == "Seed %d" % seed_value and not (mine.get("_hud") as Hud)._debug.text.contains("prof."), "profundidade oculta antes da compra")
+	_check(mine.call("_instrument_readings") == "", "sem medidores no início")
+	progress.storage = {&"copper": 5, &"iron": 5, &"gold": 3}
+	_check(not progress.buy(instruments), "minérios brutos não pagam medidores")
+	progress.storage = {&"gold_ingot": 4, &"iron_ingot": 5}
+	_check(not progress.buy(instruments), "não pula o medidor de profundidade")
+	progress.storage[&"copper_ingot"] = 5
+	_check(progress.buy(instruments) and mine.call("_instrument_readings") == "Profundidade: 0", "primeiro medidor")
+	_check("Máximo" in mine.call("_panel_info"), "máximo liberado")
+	_check(progress.buy(instruments) and mine.call("_instrument_readings") == "Profundidade: 0\nHorizontal: 0", "origem na base")
+	_check(not progress.buy(instruments), "quatro lingotes de ouro não bastam")
+	progress.storage[&"gold_ingot"] += 1
+	_check(progress.buy(instruments) and not progress.buy(instruments), "terceiro medidor encerra a sequência")
+	for id: StringName in [&"copper_ingot", &"iron_ingot", &"gold_ingot"]:
+		_check(progress.stored(id) == 0, "custo em lingotes de " + id)
+	_check(mine.call("_instrument_readings") == "Profundidade: 0\nHorizontal: 0\nBase", "região da base")
+	var start: Vector2 = player.position
+	player.position = Vector2(start.x - 16, WorldGenerator.GOLDEN_END * 16)
+	_check(mine.call("_instrument_readings") == "Profundidade: 91\nHorizontal: -1\nVolcanic Depths", "fronteira vulcânica")
+	player.position = Vector2(start.x + 16, (WorldGenerator.HEIGHT - 1) * 16)
+	_check(mine.call("_instrument_readings") == "Profundidade: 150\nHorizontal: +1\nForgotten Depths", "fundo da mina")
+	player.position = start
+	mine.call("_save")
+	_check(SaveService.new(PATH).load_progress().level(&"instruments") == 3, "medidores salvos")
 	var bag: Inventory = mine.get("inventory")
 	progress.upgrades = {&"copper_pickaxe": 1, &"backpack": 1, &"gloves": 2}
 	bag.capacity = progress.capacity()
@@ -132,6 +157,48 @@ func _run() -> void:
 	_reopen()
 	await _wait(60)
 	_check(int(mine.get("health")) == 100 - 12 * 4, "queda de 9 blocos fechada no meio: vida %d" % mine.get("health"))
+	# A perda de vida já deve estar no disco, mesmo se a execução for interrompida sem sair normalmente.
+	var after_fall: int = int(mine.get("health"))
+	var checkpoint: Progress = SaveService.new(PATH).load_progress()
+	_check(int(checkpoint.mine.get("health", -1)) == after_fall, "dano não letal salvo sem esperar autosave")
+	_check(is_equal_approx(float(checkpoint.mine.get("from", -1.0)), float(checkpoint.mine["player"][1])), "checkpoint não mantém queda já concluída")
+	_reopen()
+	await _wait(20)
+	_check(int(mine.get("health")) == after_fall, "reabre após sofrer dano sem repetir a queda")
+	# A solicitação de fechamento precisa salvar antes da saída da cena.
+	mine.set("health", after_fall - 3)
+	mine.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	checkpoint = SaveService.new(PATH).load_progress()
+	_check(int(checkpoint.mine.get("health", -1)) == after_fall - 3, "fechamento da janela grava vida atual")
+	_reopen()
+	_check(int(mine.get("health")) == after_fall - 3, "vida preservada no fechamento normal")
+
+	# Esc mostra o botão no canto superior direito; o checkpoint não depende do autosave.
+	var hud: Hud = mine.get("_hud")
+	hud.toggle_help()
+	await process_frame
+	await process_frame
+	var exit_button: Button = hud.get("_exit_button")
+	var footer: HBoxContainer = hud._screen.get_child(0).get_child(-1) as HBoxContainer
+	var resume_button: Button = footer.get_child(0) as Button
+	_check(exit_button.size.y == resume_button.size.y and exit_button.size == exit_button.get_combined_minimum_size(), "saída compacta com a altura dos botões inferiores")
+	_check(hud._screen.get_global_rect().encloses(exit_button.get_global_rect()), "saída dentro do painel")
+	_check(paused and exit_button.is_visible_in_tree(), "menu mostra Salvar e sair")
+	_check(exit_button.anchor_left == 1.0 and exit_button.anchor_top == 0.0, "botão no topo direito")
+	_check(hud.exit_requested.is_connected(mine._on_exit_requested), "saída conectada ao jogo")
+	# Testa o clique sem encerrar o runner.
+	hud.exit_requested.disconnect(mine._on_exit_requested)
+	var clicks: Array[int] = [0]
+	hud.exit_requested.connect(func() -> void: clicks[0] += 1)
+	exit_button.pressed.emit()
+	_check(clicks[0] == 1, "clique solicita saída")
+	hud.exit_requested.connect(mine._on_exit_requested)
+	mine.set("health", after_fall - 4)
+	_check(mine.call("_prepare_exit"), "sair salva antes de encerrar")
+	checkpoint = SaveService.new(PATH).load_progress()
+	_check(int(checkpoint.mine["health"]) == after_fall - 4, "checkpoint de saída com vida atual")
+	_reopen()
+	_check(int(mine.get("health")) == after_fall - 4, "reabre após checkpoint de saída")
 
 	# Cofre: trancado, chave, morte devolve a chave, e o saque vale uma vez.
 	vault = mine.get("_structures").vault()
@@ -203,7 +270,7 @@ func _run() -> void:
 	# O salvamento rápido, que só refaz o que mudou, é igual ao completo.
 	world = mine.get("_world")
 	for i: int in 300:
-		var cell: Vector2i = Vector2i(randi_range(0, 119), randi_range(10, 97))
+		var cell: Vector2i = Vector2i(randi_range(0, 119), randi_range(10, WorldGenerator.HEIGHT - 1))
 		if i % 3 == 0:
 			world.add_block(load("res://resources/blocks/stone.tres"), cell)
 		else:
@@ -222,18 +289,58 @@ func _run() -> void:
 	_press(KEY_B)
 	_check(progress.stored(&"compass") == 1, "não gasta à toa")
 
+	# O fundo físico e o checkpoint funcionam na nova extensão.
+	var bottom: Vector2i = Vector2i(60, WorldGenerator.HEIGHT - 1)
+	for x: int in [bottom.x, bottom.x + 1]:
+		for y: int in range(bottom.y - 2, bottom.y + 1):
+			world.remove_block(Vector2i(x, y))
+	await _go(Vector2(bottom.x * 16 + 16, (bottom.y + 1) * 16 - 11))
+	_check(mine.call("_depth") == 150 and mine.call("_region") == "forgotten" and player.is_on_floor(), "fundo físico de 150 blocos")
+	_check(progress.max_depth == 150 and mine.call("_save"), "recorde no fundo gravado")
+	var log_before: GameStats = mine.get("stats")
+	var generated: int = log_before.count("minas_geradas")
+	var trip_id: String = progress.journal["active"]["percurso"]["expedicao"]
+	_reopen()
+	var log_after: GameStats = mine.get("stats")
+	var resumed: PathLog = mine.get("paths")
+	_check(log_after.context["mina"] == log_before.context["mina"] and log_after.count("minas_geradas") == generated, "retomar preserva a mina")
+	_check(resumed.checkpoint()["percurso"]["expedicao"] == trip_id and log_after.trips.size() == resumed.trips.size(), "mesma expedição sem duplicar a interrupção")
+	_check(mine.call("_depth") == 150 and (mine.get("progress") as Progress).max_depth == 150, "reabre no fundo de 150 blocos")
+	mine.call("defeat", "Teste")
+	_check(log_after.trips.back()["expedicao"] == trip_id and resumed.trips.back()["expedicao"] == trip_id and not log_after.trips.back().has("volta"), "derrota sem volta fictícia")
+
 	# Apagar progresso apaga a mina também.
 	mine.call("reset_progress")
 	_reopen()
 	_check((mine.get("progress") as Progress).storage.is_empty() and int(mine.get("seed_value")) != 0 and mine.call("_at_base"), "começa do zero")
 	mine.free()
 	_clean()
+
+	# Abrir uma versão futura não deve sobrescrever nem os registros associados.
+	var future: String = '{"schema_version":99,"data":{},"check":"futuro"}'
+	var stats_path: String = PATH.get_basename() + "_stats.json"
+	var paths_path: String = PATH.get_basename() + "_caminhos.jsonl"
+	for entry: Array in [[PATH, future], [stats_path, "estatística futura"], [paths_path, "caminhos futuros"]]:
+		var file: FileAccess = FileAccess.open(entry[0], FileAccess.WRITE)
+		file.store_string(entry[1])
+		file.close()
+	_open()
+	await _wait(20)
+	_check((mine.get("_saves") as SaveService).read_only, "save futuro abre protegido")
+	_check(not mine.call("reset_progress"), "reset recusado na mina futura")
+	_check(not mine.call("_prepare_exit") and paused, "falha ao salvar impede saída silenciosa")
+	mine.call("_save")
+	mine.free()
+	_check(FileAccess.get_file_as_string(PATH) == future, "save futuro intacto ao fechar")
+	_check(FileAccess.get_file_as_string(stats_path) == "estatística futura", "estatística futura intacta")
+	_check(FileAccess.get_file_as_string(paths_path) == "caminhos futuros", "caminhos futuros intactos")
+	_clean()
 	print("resume: %d falha(s)" % _failures)
 	quit(1 if _failures > 0 else 0)
 
 
 func _clean() -> void:
-	for name: String in DirAccess.get_files_at("user://"):
+	for name: String in DirAccess.get_files_at(ProjectSettings.globalize_path("user://")):
 		if name.begins_with("resume_save"):
 			DirAccess.remove_absolute("user://" + name)
 

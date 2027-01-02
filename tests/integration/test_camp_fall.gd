@@ -122,7 +122,7 @@ func _forge_notice() -> void:
 
 
 func _clean() -> void:
-	for file: String in DirAccess.get_files_at("user://"):
+	for file: String in DirAccess.get_files_at(ProjectSettings.globalize_path("user://")):
 		if file.begins_with("camp_fall_save"):
 			DirAccess.remove_absolute("user://" + file)
 

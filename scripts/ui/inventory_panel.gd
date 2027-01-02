@@ -9,6 +9,7 @@ signal crystal_requested(id: StringName)
 signal crafted(recipe: RecipeDefinition)
 signal forging_started
 signal forge_changed  # recebeu carvão ou foi cancelada
+signal discard_requested(id: StringName, amount: int)
 
 const ROW: Vector2 = Vector2(410, 18)
 const BAR: float = 200.0
@@ -29,6 +30,14 @@ var _rows: VBoxContainer = VBoxContainer.new()
 var _tabs: Dictionary[StringName, Button] = {}
 var _weight: Label
 var _footer: Label
+var _discard_id: StringName = &""
+var _discard_bar: HBoxContainer = HBoxContainer.new()
+var _discard_label: Label = UiStyle.label("", UiStyle.ACCENT)
+var _discard_amount: LineEdit = _quantity_box(7)
+var _discard_less: Button
+var _discard_more: Button
+var _discard_max: Button
+var _discard_button: Button
 var _hint: PanelContainer = PanelContainer.new()
 var _hint_title: Label = UiStyle.label("", UiStyle.ACCENT)
 var _hint_text: Label = UiStyle.label("")
@@ -69,6 +78,23 @@ func setup(progress: Progress, inventory: Inventory) -> void:
 	_rows.custom_minimum_size.x = ROW.x
 	_rows.add_theme_constant_override("separation", 2)
 	_scroll.add_child(_rows)
+	body.add_child(_discard_bar)
+	_discard_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_discard_bar.add_child(_discard_label)
+	_discard_less = UiStyle.button("-", _change_discard_amount.bind(-1))
+	_discard_more = UiStyle.button("+", _change_discard_amount.bind(1))
+	_discard_max = UiStyle.button("Máx", _max_discard)
+	_discard_button = UiStyle.button("Descartar", _discard_selected)
+	_discard_button.add_theme_color_override("font_color", UiStyle.BAD)
+	for part: Control in [_discard_less, _discard_amount, _discard_more, _discard_max, _discard_button]:
+		part.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_discard_bar.add_child(part)
+	_discard_amount.text_changed.connect(func(typed: String) -> void:
+		_keep_digits(_discard_amount, typed)
+		_update_discard_limits())
+	_discard_amount.text_submitted.connect(func(_text: String) -> void: _discard_amount.release_focus())
+	_discard_amount.focus_exited.connect(func() -> void: _set_discard_amount(_discard_count()))
+	_discard_bar.hide()
 	var bottom: HBoxContainer = HBoxContainer.new()
 	body.add_child(bottom)
 	_footer = UiStyle.label("", UiStyle.MUTED)
@@ -84,6 +110,7 @@ func open(at_base: bool, info: String = "") -> void:
 	_at_base = at_base
 	_at_forge = at_base
 	_tab = &"bag"
+	_discard_id = &""
 	_footer.text = info
 	visible = true
 	get_tree().paused = true
@@ -138,6 +165,7 @@ func refresh() -> void:
 		&"shop": _fill_shop()
 		&"forge": _fill_forge()
 		_: _fill_bag()
+	_update_discard_bar()
 
 
 ## A forja entregou algo: os saldos na tela mudam. A aba da forja se atualiza sozinha.
@@ -165,7 +193,13 @@ func _fill_bag() -> void:
 		for item: ItemDefinition in items:
 			if item.category == category:
 				var carried: int = _inventory.count(item.id)
-				_item_row(item.icon, item.display_name, carried, carried * item.weight_per_unit, _progress.stored(item.id))
+				var row: HBoxContainer = _item_row(item.icon, item.display_name, carried, carried * item.weight_per_unit, _progress.stored(item.id))
+				if carried > 0:
+					var choose: Button = UiStyle.button("Escolher", _select_discard.bind(item.id))
+					choose.toggle_mode = true
+					choose.set_pressed_no_signal(_discard_id == item.id)
+					row.add_child(choose)
+					_hints.append([choose, "Descartar recurso", "Escolha a quantidade abaixo. O descarte é permanente."])
 	var crystals: Array[ConsumableDefinition] = ConsumableCatalog.ALL.filter(func(crystal: ConsumableDefinition) -> bool: return _inventory.held.has(crystal.id) or _progress.knows(crystal.id))
 	if not crystals.is_empty():
 		_heading("Cristais")
@@ -180,6 +214,69 @@ func _fill_bag() -> void:
 	if _progress.knows(&"compass") or _progress.knows_all(RecipeCatalog.COMPASS.inputs):
 		_heading("Ferramentas")
 		_item_row(RecipeCatalog.COMPASS.icon, RecipeCatalog.COMPASS.display_name, 0, 0, _progress.stored(&"compass"))
+
+
+# O seletor trabalha apenas com recursos da mochila; a ação é uma intenção para o Core.
+func _select_discard(id: StringName) -> void:
+	if _tab != &"bag" or ItemCatalog.find(id) == null or _inventory.count(id) <= 0:
+		return
+	_discard_id = id
+	_set_discard_amount(1)
+	refresh()
+
+
+func _update_discard_bar() -> void:
+	var item: ItemDefinition = ItemCatalog.find(_discard_id)
+	var carried: int = _inventory.count(_discard_id)
+	if item == null or carried <= 0:
+		_discard_id = &""
+	_discard_bar.visible = _tab == &"bag" and _discard_id != &""
+	if _discard_bar.visible:
+		_discard_label.text = "Descartar: " + item.display_name
+		_set_discard_amount(_discard_count())
+	_fit()
+
+
+func _discard_count() -> int:
+	return clampi(_discard_amount.text.to_int(), 1, maxi(_inventory.count(_discard_id), 1))
+
+
+func _update_discard_limits() -> void:
+	var amount: int = _discard_count()
+	var limit: int = _inventory.count(_discard_id)
+	_discard_less.disabled = amount <= 1
+	_discard_more.disabled = amount >= limit
+	_discard_max.disabled = amount >= limit
+	_discard_button.disabled = limit <= 0
+
+
+func _set_discard_amount(amount: int) -> void:
+	_discard_amount.text = str(clampi(amount, 1, maxi(_inventory.count(_discard_id), 1)))
+	_update_discard_limits()
+
+
+func _change_discard_amount(delta: int) -> void:
+	if _discard_bar.visible:
+		_set_discard_amount(_discard_count() + delta)
+
+
+func _max_discard() -> void:
+	if _discard_bar.visible:
+		_set_discard_amount(_inventory.count(_discard_id))
+
+
+func _discard_selected() -> void:
+	if not visible or _tab != &"bag" or not _discard_bar.visible:
+		return
+	var id: StringName = _discard_id
+	var amount: int = _discard_count()
+	var before: int = _inventory.count(id)
+	if amount <= 0 or amount > before:
+		return
+	discard_requested.emit(id, amount)
+	if _inventory.count(id) < before:
+		_set_discard_amount(1)
+	refresh()
 
 
 func _item_row(icon: Texture2D, title: String, carried: int, weight: int, stored: int) -> HBoxContainer:
@@ -355,22 +452,33 @@ static func _clock(seconds: float) -> String:
 	return "%ds" % total if total < 60 else "%dmin %02ds" % [total / 60, total % 60]
 
 
-## Caixa para digitar a quantidade; só aceita algarismos. Passar do que o saldo paga vira o máximo.
-func _count_box(recipe: RecipeDefinition) -> LineEdit:
+## Mesmo campo numérico para forja e descarte.
+static func _quantity_box(max_digits: int) -> LineEdit:
 	var box: LineEdit = LineEdit.new()
-	box.max_length = 4
+	box.max_length = max_digits
 	box.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.custom_minimum_size.x = 38
 	box.select_all_on_focus = true
 	box.context_menu_enabled = false
+	return box
+
+
+static func _keep_digits(box: LineEdit, typed: String) -> String:
+	var digits: String = ""
+	for letter: String in typed:
+		if letter >= "0" and letter <= "9":
+			digits += letter
+	if digits != typed:
+		box.text = digits
+		box.caret_column = digits.length()
+	return digits
+
+
+## Caixa para digitar a quantidade; só aceita algarismos. Passar do que o saldo paga vira o máximo.
+func _count_box(recipe: RecipeDefinition) -> LineEdit:
+	var box: LineEdit = _quantity_box(4)
 	box.text_changed.connect(func(typed: String) -> void:
-		var digits: String = ""
-		for letter: String in typed:
-			if letter >= "0" and letter <= "9":
-				digits += letter
-		if digits != typed:
-			box.text = digits
-			box.caret_column = digits.length()
+		var digits: String = _keep_digits(box, typed)
 		if digits.to_int() > 0:
 			_amounts[recipe.id] = digits.to_int())
 	box.text_submitted.connect(func(_text: String) -> void: box.release_focus())
@@ -523,7 +631,8 @@ func _cell(text: String, width: float, right: bool, color: Color = UiStyle.TEXT)
 
 func _fit() -> void:
 	var area: Vector2 = UiStyle.fit(self, _root)
-	_scroll.custom_minimum_size = Vector2(ROW.x + 12.0, minf(area.y - 76.0, 270.0))
+	var reserved: float = 110.0 if _discard_bar.visible else 76.0
+	_scroll.custom_minimum_size = Vector2(ROW.x + 12.0, minf(area.y - reserved, 270.0))
 
 
 func _input(event: InputEvent) -> void:

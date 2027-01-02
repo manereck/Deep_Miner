@@ -1,12 +1,12 @@
 # Progression — Deep Miner
 
-**Baseline:** 1.4.0; valores atuais em `resources/upgrades/`, `resources/items/`, `resources/recipes/` e ADR 017. Aceitos para esta release pelo responsável; ajustes futuros exigem evidências e aprovação.
+**Versão 1.5.0-alpha.1** — Os recursos de melhorias, itens e receitas definem os valores em uso. A seção 6 inclui também referências para as próximas alphas.
 
 ## 1. Economia e morte
 
 Mochila por peso, depósito protegido automático ao retornar. Capacidade inicial 100; melhorias do ciclo (persistentes na 1.4.0, resetadas pelo Rebirth planejado, salvo heranças). Cada item tem peso configurado; coleta de drop inteiro ou nenhuma. Cristais portáteis contam peso, mas ativam na hora quando não cabem. Não há venda implementada: os materiais pagam melhorias e receitas.
 
-Derrota perde 100% de cada recurso carregado sem amuleto; níveis de amuleto reduzem perda a 75%, 50% e 25%, arredondada para cima. Recursos preservados ficam na mochila no renascimento; depósito anterior e melhorias não são afetados. Cristais portáteis e buffs são perdidos; a chave retorna ao lugar.
+Sem amuleto, a derrota consome toda a carga. O jogo arredonda a quantidade preservada para baixo por recurso. Ela fica na mochila e o depósito e as melhorias permanecem intactos. Cristais portáteis e buffs são perdidos. A chave retorna ao lugar.
 
 Dano por queda: 0 até 5 blocos, 12 por bloco inteiro adicional; sem proteção, vida cheia é perdida a partir de 14 blocos. Botas e cristal de impulso reduzem dano. Capacete reduz dano recebido de dinamites em 50%.
 
@@ -17,7 +17,9 @@ Dano por queda: 0 até 5 blocos, 12 por bloco inteiro adicional; sem proteção,
 | Picareta | dano/s 4 → 7 → 11 → 16 | 8 lingotes de cobre; 9 de ferro; 10 aços |
 | Mochila | 100 → 150 → 225 → 325 → 450 | 10 lingotes de cobre; 6 de ferro; 12 de ferro; 12 de ouro |
 | Botas | dano de queda 100% → 75% → 50% | 6 lingotes de ferro; 4 de ouro |
-| Amuleto | carga perdida 100% → 75% → 50% → 25% | 30 quartzos; 60 quartzos; 6 lingotes de ouro |
+| Amuleto | retenção de 0% → 15% → 30% → 45% | 30 quartzos, 60 quartzos e 6 lingotes de ouro |
+| Amuleto de obsidiana | 60% no nível 4, disponível apenas para testes até a alpha.2 | 10 obsidianas e 4 lingotes de ouro |
+| Instrumentos | profundidade → horizontal → região | 5 lingotes de cobre, 5 de ferro e 5 de ouro |
 | Lampião | alcance 5 → 7 → 9 tiles | 10 lingotes de cobre + 10 carvões; 6 lingotes de ferro + 20 carvões |
 | Luvas | 0 → 1 → 2 cristais portáteis | 20 quartzos; 4 lingotes de ouro |
 | Capacete | dano de explosão 100% → 50% | 15 sucatas |
@@ -73,7 +75,7 @@ Histórico da 1.1/1.2: consulte o [índice histórico](HISTORY.md), changelog e 
 
 ## 6. Progressão-alvo 1.5.0 — referências para balanceamento
 
-**Status:** propostas iniciais aceitas como referência, não implementadas; a baseline acima continua válida. Equipamentos/upgrades comuns são melhorias do ciclo, não bônus ancestrais permanentes. Esta seção é a fonte de valores e receitas de referência; o plano da release define os requisitos e o fluxo. Ver [plano](releases/RELEASE_1.5.0_PLAN.md).
+Na alpha.1, os instrumentos e a retenção do amuleto seguem a seção 2. As outras receitas e os bônus ancestrais são propostas para as etapas seguintes do [plano](releases/RELEASE_1.5.0_PLAN.md).
 
 ### 6.1. Equipamentos, produção e receitas
 
@@ -95,9 +97,9 @@ Todos os metais na tabela são lingotes, salvo minério explicitamente bruto.
 | Terminal Golden | produção remota, sem depósito | 6 cobres + 4 aços + 3 ouros |
 | Elevador Forgotten | transporte, descoberta prévia | 10 aços + 6 tungstênios + 12 obsidianas + 20 pedras ancestrais |
 | Terminal Forgotten | produção remota, sem depósito | 4 tungstênios + 12 pedras ancestrais + 2 cristais ancestrais |
-| Medidor profundidade | primeiro instrumento | cobre; definir quantidade |
-| Medidor horizontal | exige anterior | ferro; definir quantidade |
-| Identificador regional | exige anterior | ouro; definir quantidade |
+| Medidor de profundidade | primeiro instrumento, em blocos desde a superfície | 5 lingotes de cobre (teste) |
+| Medidor horizontal | exige anterior, zero na base, negativo à esquerda e positivo à direita | 5 lingotes de ferro (teste) |
+| Identificador regional | exige anterior, mostra o nome da região na HUD | 5 lingotes de ouro |
 
 Proteções térmicas não são imunidade nem exigem barra térmica; preservar efeitos existentes das botas nos níveis anteriores. Revisar se botas vulcânicas serão extensão cumulativa do nível anterior ao implementar. Amuletos: 15%, 30%, 45%, 60% de **retenção** (perdas correspondentes 85%, 70%, 55%, 40%); sem amuleto 0% de retenção. Teto total de retenção 80%. Carvão continua opcional; novas receitas devem ser mais demoradas, tempos a medir. Loja respeita descoberta e pré-requisitos. Pesos/resistências exatas novos ainda pendentes. Tungstênio é minerável com aço, materiais ancestrais com tungstênio; obsidiana acessível antes da proteção.
 

@@ -1,6 +1,6 @@
 # Roadmap — Deep Miner
 
-**Versão de fechamento:** 1.4.0, aprovada pelo responsável em 31/12/2026. Commit de fechamento `5121abe` e tag `v1.4.0` confirmados no GitHub. Próxima linha 1.5.0 em planejamento aprovado.
+**Marco encerrado em 02/01/2027** — [1.5.0-alpha.1](releases/RELEASE_1.5.0-alpha.1.md). A versão estável continua sendo a 1.4.0. O próximo marco é a alpha.2.
 
 ## Histórico
 
@@ -25,19 +25,19 @@ A fase 5 da 1.4 (desmoronamentos gerais e terreno instável anunciado), sala de 
 
 As evidências técnicas e manuais, bem como verificações adicionais ainda não realizadas, estão em [RELEASE_1.4.0.md](releases/RELEASE_1.4.0.md). Publicação da tag confirmada; não equivale a certificação de todos os cenários.
 
-## 1.5.0 — planejamento aprovado
+## 1.5.0 — desenvolvimento
 
 | Marco | Escopo | Estado |
 |---|---|---|
 | Planejamento | ADR 018, especificação, parâmetros de referência | Aprovado |
-| alpha.1 | Fundação do mapa/save, descarte, instrumentos, amuletos; identidade e consistência dos registros de expedição | Pendente |
+| alpha.1 | Fundação do mapa/save, descarte, instrumentos, amuletos e registros de expedição | Encerrada em 02/01/2027 |
 | alpha.2 | Volcanic + Forgotten, recursos, equipamentos, riscos, estruturas, forjas, bússola e respectivas métricas | Pendente |
 | alpha.3 | Elevadores/terminais, santuário, Rebirth, Essências, árvore e histórico de ciclos | Pendente |
 | alpha.4 | Consolidação do relatório HTML offline, gráficos, mapas de calor e caminhos, importação/exportação e comparação completa de ciclos/jogadores; último marco funcional | Pendente |
 | beta.1, beta.2, beta.3… | Validação da atualização completa, testes técnicos/manuais, correções e balanceamento; repetir conforme necessário, sem quantidade fixa ou conteúdo novo planejado | Pendente |
 | 1.5.0 | Fechamento após aceite e tag | Pendente |
 
-Detalhes e critérios: [RELEASE_1.5.0_PLAN.md](releases/RELEASE_1.5.0_PLAN.md), [ADR 018](decisions/018-release-1.5.0-content.md). A experiência de longo prazo está definida: Rebirth voluntário e ilimitado com legado; não há duração-alvo fixa. A 1.4.0 continua a versão jogável até as alphas. Antes de fechar alpha.3, definir a política anti-esgotamento de recursos obrigatórios (morte, descarte e gastos); nenhuma solução nova autorizada nesta limpeza documental. Histórico de planos encerrados em [HISTORY.md](HISTORY.md).
+Na beta, executar a [lista de validações transferidas da alpha.1](releases/RELEASE_1.5.0-alpha.1.md#pendências-da-beta), incluindo campanha limpa, auditoria e testes do executável. O [plano da release](releases/RELEASE_1.5.0_PLAN.md) e a [ADR 018](decisions/018-release-1.5.0-content.md) mantêm o Rebirth voluntário sem duração-alvo fixa. Antes de fechar a alpha.3, definir como recuperar recursos obrigatórios esgotados. Consulte também o [histórico](HISTORY.md).
 
 ## Além da 1.5.0
 

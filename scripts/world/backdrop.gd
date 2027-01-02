@@ -36,7 +36,7 @@ func setup(rows: PackedInt32Array, crystal: Rect2i, complex: Rect2i, base_x: flo
 	_tiled(WALL_CRYSTAL, Rect2(crystal.position * TILE, crystal.size * TILE))
 	_tiled(WALL_COMPLEX, Rect2(complex.position * TILE, complex.size * TILE))
 	var golden: float = WorldGenerator.GOLDEN_START * TILE
-	_tiled(WALL_GOLDEN, Rect2(0, golden, width, WorldGenerator.HEIGHT * TILE - golden))
+	_tiled(WALL_GOLDEN, Rect2(0, golden, width, WorldGenerator.GOLDEN_END * TILE - golden))
 	var base: Sprite2D = Sprite2D.new()
 	base.texture = BASE
 	base.position = Vector2(base_x, ground - BASE.get_height() / 2.0)

@@ -4,6 +4,7 @@ extends RefCounted
 
 var storage: Dictionary[StringName, int] = {}
 var upgrades: Dictionary[StringName, int] = {}  # id -> nível
+var journal: Dictionary = {}  # checkpoint dos registros da campanha
 var max_depth: int = 0
 var forges: Array[Dictionary] = []  # trabalhos em andamento (ver Forge)
 var elevator_found: bool = false  # já mexeu no elevador lá embaixo
@@ -46,11 +47,15 @@ func deposit(inventory: Inventory) -> void:
 		storage[item_id] = stored(item_id) + inventory.remove(item_id, inventory.count(item_id))
 
 
-## Derrota: perde tudo o que carrega, ou menos com o amuleto (arredonda contra o jogador).
-func apply_defeat(inventory: Inventory) -> Dictionary[StringName, int]:
+## Bônus ancestral em pontos percentuais. Arredonda a retenção por recurso.
+func apply_defeat(inventory: Inventory, bonus_percent: int = 0) -> Dictionary[StringName, int]:
 	var lost: Dictionary[StringName, int] = {}
+	var retention: int = clampi(roundi(stat(&"amulet")) + bonus_percent, 0, 80)
 	for item_id: StringName in ItemCatalog.ids():
-		lost[item_id] = inventory.remove(item_id, ceili(inventory.count(item_id) * stat(&"amulet")))
+		var amount: int = inventory.count(item_id)
+		@warning_ignore("integer_division")
+		var kept: int = amount * retention / 100
+		lost[item_id] = inventory.remove(item_id, amount - kept)
 	return lost
 
 

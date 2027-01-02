@@ -31,7 +31,7 @@ static func pack(grid: WorldGrid, cache: Dictionary = {}) -> Dictionary:
 				value = ids.size()
 		bytes[cell.y * WorldGenerator.WIDTH + cell.x] = value
 	cache["bytes"] = bytes
-	return {"ids": ids.duplicate(), "blocks": squeeze(bytes)}
+	return {"width": WorldGenerator.WIDTH, "height": WorldGenerator.HEIGHT, "ids": ids.duplicate(), "blocks": squeeze(bytes)}
 
 
 static func unpack(mine: Dictionary) -> Dictionary[Vector2i, StringName]:
@@ -48,8 +48,8 @@ static func squeeze(bytes: PackedByteArray) -> String:
 
 
 ## Vazio se o texto estiver estragado ou não tiver o tamanho da mina.
-static func stretch(text: String) -> PackedByteArray:
-	var size: int = WorldGenerator.WIDTH * WorldGenerator.HEIGHT
+static func stretch(text: String, height: int = WorldGenerator.HEIGHT) -> PackedByteArray:
+	var size: int = WorldGenerator.WIDTH * height
 	# O alfabeto é conferido antes: assim um texto estragado não vira erro no console.
 	if _base64 == null:
 		_base64 = RegEx.create_from_string("^[A-Za-z0-9+/]+={0,2}$")
@@ -63,18 +63,22 @@ static func stretch(text: String) -> PackedByteArray:
 
 
 ## Confere tudo antes de usar. Uma mina que não passa aqui é descartada inteira, sem tocar no resto do save.
-static func is_valid(mine: Variant) -> bool:
+static func is_valid(mine: Variant, height: int = WorldGenerator.HEIGHT, dimensions: bool = true) -> bool:
 	if not mine is Dictionary or not mine.has_all(PICKED):
+		return false
+	if dimensions and (mine.get("width") != WorldGenerator.WIDTH or mine.get("height") != height):
 		return false
 	if not SaveService.is_count(mine["seed"], 1) or not SaveService.is_count(mine["health"], 1) or int(mine["health"]) > 100:
 		return false
 	if not mine["ids"] is Array or not mine["blocks"] is String or not mine["seen"] is String:
 		return false
+	if mine["ids"].size() > 255 or (not dimensions and mine["ids"].size() == 255 and not "stone" in mine["ids"]):
+		return false
 	for id: Variant in mine["ids"]:
 		if not id is String or not ResourceLoader.exists("res://resources/blocks/%s.tres" % id):
 			return false
-	var bytes: PackedByteArray = stretch(mine["blocks"])
-	if bytes.is_empty() or stretch(mine["seen"]).is_empty():
+	var bytes: PackedByteArray = stretch(mine["blocks"], height)
+	if bytes.is_empty() or stretch(mine["seen"], height).is_empty():
 		return false
 	for value: int in bytes:
 		if value > mine["ids"].size():
@@ -82,7 +86,7 @@ static func is_valid(mine: Variant) -> bool:
 	if not _numbers(mine["player"], 2) or not _numbers([mine["from"], mine["speed"], mine["compass"]], 3):
 		return false
 	var spot: Vector2 = Vector2(mine["player"][0], mine["player"][1]) / 16.0
-	if not Rect2(0, -WorldGenerator.SKY_ROWS, WorldGenerator.WIDTH, WorldGenerator.HEIGHT + WorldGenerator.SKY_ROWS).has_point(spot):
+	if not Rect2(0, -WorldGenerator.SKY_ROWS, WorldGenerator.WIDTH, height + WorldGenerator.SKY_ROWS).has_point(spot):
 		return false
 	if not _amounts(mine["bag"], func(id: String) -> bool: return ItemCatalog.find(StringName(id)) != null):
 		return false
@@ -93,7 +97,30 @@ static func is_valid(mine: Variant) -> bool:
 	for id: Variant in mine["buffs"]:
 		if not id is String or ConsumableCatalog.find(StringName(id)) == null or not _numbers([mine["buffs"][id]], 1):
 			return false
-	return mine["structures"] is Array and mine["structures"].all(_structure_ok)
+	return mine["structures"] is Array and mine["structures"].all(func(raw: Variant) -> bool: return _structure_ok(raw, height))
+
+
+## Amplia a mina de teste v5 sem regenerar nenhum bloco ou revelar a área nova.
+static func expand_legacy(mine: Dictionary) -> Dictionary:
+	var result: Dictionary = mine.duplicate(true)
+	var blocks: PackedByteArray = stretch(result["blocks"], WorldGenerator.GOLDEN_END)
+	var seen: PackedByteArray = stretch(result["seen"], WorldGenerator.GOLDEN_END)
+	var old_size: int = blocks.size()
+	var size: int = WorldGenerator.WIDTH * WorldGenerator.HEIGHT
+	var ids: Array = result["ids"]
+	if not "stone" in ids:
+		ids.append("stone")
+	var stone: int = ids.find("stone") + 1
+	blocks.resize(size)
+	seen.resize(size)
+	for i: int in range(old_size, size):
+		blocks[i] = stone
+		seen[i] = 0
+	result["width"] = WorldGenerator.WIDTH
+	result["height"] = WorldGenerator.HEIGHT
+	result["blocks"] = squeeze(blocks)
+	result["seen"] = squeeze(seen)
+	return result
 
 
 ## O JSON devolve todo número como decimal: aqui voltam a ser inteiros.
@@ -111,11 +138,11 @@ static func structures(mine: Dictionary) -> Array[Dictionary]:
 	return result
 
 
-static func _structure_ok(raw: Variant) -> bool:
+static func _structure_ok(raw: Variant, height: int) -> bool:
 	if not raw is Dictionary or not raw.get("kind") in ["camp", "vault"] or not raw.get("flip") is bool:
 		return false
 	if not SaveService.is_count(raw.get("x"), 0) or not SaveService.is_count(raw.get("y"), 0) \
-			or int(raw["x"]) >= WorldGenerator.WIDTH or int(raw["y"]) >= WorldGenerator.HEIGHT:
+			or int(raw["x"]) >= WorldGenerator.WIDTH or int(raw["y"]) >= height:
 		return false
 	if not _amounts(raw.get("loot"), func(id: String) -> bool: return ItemCatalog.find(StringName(id)) != null or ConsumableCatalog.find(StringName(id)) != null):
 		return false

@@ -8,6 +8,12 @@ var _failures: int = 0
 func _init() -> void:
 	_clean()
 	var saves: SaveService = SaveService.new(PATH)
+	_write('{"game_version":"1.4.0","schema_version":5}')
+	DirAccess.copy_absolute(PATH, PATH + ".bak")
+	_check(SaveService.remove_14_slots(PATH) and not FileAccess.file_exists(PATH) and not FileAccess.file_exists(PATH + ".bak"), "remove só os slots da 1.4")
+	_write('{"game_version":"1.4.0","schema_version":6}')
+	_check(SaveService.remove_14_slots(PATH) and FileAccess.file_exists(PATH), "preserva testes da 1.5 com versão antiga")
+	_clean()
 	_check(saves.load_progress().bank == 0, "sem arquivo")
 	_write('{"version":1,"bank":9,"pickaxe_level":1,"max_depth":20}')
 	var progress: Progress = saves.load_progress()
@@ -76,6 +82,65 @@ func _init() -> void:
 	protected.load_progress()
 	_check(protected.read_only and not protected.save_progress(Progress.new()), "backup futuro sem principal também protegido")
 	_check(FileAccess.get_file_as_string(PATH + ".bak") == newer, "backup futuro intacto")
+	# Proteção mesmo quando o serviço grava ou reseta sem chamar load_progress antes.
+	_check(SaveService.new(PATH).reset() == null, "reset não apaga backup futuro")
+	_check(not SaveService.new(PATH).save_progress(Progress.new()), "gravação direta protege backup futuro")
+	_check(FileAccess.get_file_as_string(PATH + ".bak") == newer, "backup futuro permanece intacto")
+	_clean()
+	_write(newer)
+	_check(SaveService.new(PATH).reset() == null, "reset não apaga save futuro")
+	_check(not SaveService.new(PATH).save_progress(Progress.new()), "gravação direta protege save futuro")
+	_check(FileAccess.get_file_as_string(PATH) == newer, "save futuro permanece intacto")
+	_clean()
+	var service: SaveService = SaveService.new(PATH)
+	var good: Progress = Progress.new()
+	good.bank = 42
+	_check(service.save_progress(good), "grava antes da falha de backup")
+	var original: String = FileAccess.get_file_as_string(PATH)
+	DirAccess.make_dir_absolute(PATH + ".bak.part")
+	good.bank = 70
+	_check(not service.save_progress(good), "recusa troca se backup falhar")
+	_check(FileAccess.get_file_as_string(PATH) == original, "save anterior intacto após falha")
+	DirAccess.remove_absolute(PATH + ".bak.part")
+	_check(service.save_progress(good), "recupera após falha de backup")
+	_check(FileAccess.get_file_as_string(PATH + ".bak") == original, "backup verificado")
+	# Até um principal válido deve respeitar um backup de schema futuro.
+	var current: String = FileAccess.get_file_as_string(PATH)
+	var future_file: FileAccess = FileAccess.open(PATH + ".bak", FileAccess.WRITE)
+	future_file.store_string(newer)
+	future_file.close()
+	var guarded: SaveService = SaveService.new(PATH)
+	_check(guarded.load_progress().bank == 70 and guarded.read_only, "principal válido com backup futuro é somente leitura")
+	_check(not guarded.save_progress(good) and guarded.reset() == null, "protege backup futuro com principal válido")
+	_check(FileAccess.get_file_as_string(PATH) == current and FileAccess.get_file_as_string(PATH + ".bak") == newer, "ambos os arquivos intactos")
+	future_file = FileAccess.open(PATH + ".bak", FileAccess.WRITE)
+	future_file.store_string(original)
+	future_file.close()
+	# Reset falho não apaga os dados e reset válido preserva os dois arquivos históricos.
+	var last: String = FileAccess.get_file_as_string(PATH)
+	DirAccess.make_dir_absolute(PATH + ".before-reset.part")
+	_check(service.reset() == null and FileAccess.get_file_as_string(PATH) == last, "reset recusado sem arquivo exclusivo")
+	DirAccess.remove_absolute(PATH + ".before-reset.part")
+	_check(service.reset() != null and service.load_progress().bank == 0, "reset válido")
+	_check(FileAccess.get_file_as_string(PATH + ".before-reset") == last, "arquiva principal anterior")
+	_check(FileAccess.get_file_as_string(PATH + ".bak.before-reset") == original, "arquiva backup anterior")
+	_check(SaveService.new(PATH).load_progress().bank == 0, "perfil zerado")
+	# Repetir reset nunca substitui o arquivo histórico.
+	good.bank = 71
+	_check(service.save_progress(good) and service.reset() != null, "segundo reset")
+	_check(FileAccess.get_file_as_string(PATH + ".before-reset") == last, "primeiro arquivo histórico intacto")
+	_check(FileAccess.file_exists(PATH + ".before-reset.1"), "segundo arquivo histórico separado")
+	good.bank = 70
+	# Checksum inválido sem backup: não sobrescreve um progresso cuja integridade é incerta.
+	_clean()
+	_check(service.save_progress(good), "save para teste de selo")
+	var bad_seal: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	bad_seal["check"] = "invalido"
+	_write(JSON.stringify(bad_seal))
+	var read: SaveService = SaveService.new(PATH)
+	_check(read.load_progress().bank == 70 and read.read_only, "selo inválido sem backup é somente leitura")
+	_check(not read.save_progress(Progress.new()) and read.reset() == null, "protege dados incertos")
+	_check(FileAccess.file_exists(PATH + ".corrupt"), "cópia de selo inválido")
 	_clean()
 	print("save_service: %d falha(s)" % _failures)
 	quit(1 if _failures > 0 else 0)
@@ -89,14 +154,14 @@ func _write(text: String) -> void:
 
 func _count(part: String) -> int:
 	var total: int = 0
-	for name: String in DirAccess.get_files_at(PATH.get_base_dir()):
+	for name: String in DirAccess.get_files_at(ProjectSettings.globalize_path(PATH.get_base_dir())):
 		total += int(name.contains(part))
 	return total
 
 
 func _clean() -> void:
 	DirAccess.make_dir_recursive_absolute(PATH.get_base_dir())
-	for name: String in DirAccess.get_files_at(PATH.get_base_dir()):
+	for name: String in DirAccess.get_files_at(ProjectSettings.globalize_path(PATH.get_base_dir())):
 		DirAccess.remove_absolute(PATH.get_base_dir().path_join(name))
 
 

@@ -1,12 +1,12 @@
 # World Generation — Deep Miner
 
-**Baseline vigente:** 1.4.0, gerador v12. Os requisitos e as versões anteriores abaixo são históricos.
+**Versão jogável** — 1.5.0-alpha.1, gerador v13.
 
-## Estado atual (v12)
+## Estado atual (v13)
 
 | Elemento | Configuração |
 |---|---|
-| Mina | 120×98 tiles de 16×16; superfície na linha 8; pedra na linha 30 ±2 |
+| Mina | 120×158 tiles de 16×16 (150 blocos abaixo da superfície); superfície na linha 8; pedra na linha 30 ±2 |
 | Céu | 32 linhas acima da superfície; montanhas nos cantos, até 6 blocos de altura |
 | Cavernas comuns | 32; 110 veios de cobre, 60 de ferro e 130 de carvão (tentativas de geração) |
 | Cavernas Cristalinas | 42×34, início linha 24; quartzo, 10 cristais de cada tipo |
@@ -16,7 +16,7 @@
 | Estruturas | acampamento: chance 50%, profundidade 20–55; cofre: 25%, profundidade 40–89, com chave próxima |
 | Chunks | 16×16; margem de carga 1 e retenção 2 |
 
-Quantidades de veios e chances são parâmetros do gerador, não garantias de rendimento de cada mina. As áreas intermediárias ficam em lados opostos e têm descoberta independente. A v12 vale para novas minas; o snapshot do save preserva o mundo anterior. Para alterações de algoritmo, incrementar VERSION e testar determinismo, distribuição, acesso e retomada.
+Quantidades de veios e chances são parâmetros do gerador, não garantias de rendimento de cada mina. As áreas intermediárias ficam em lados opostos e têm descoberta independente. A v13 vale para novas minas; o snapshot do save preserva o mundo anterior. Para alterações de algoritmo, incrementar VERSION e testar determinismo, distribuição, acesso e retomada.
 
 
 ## 1. Responsabilidade
@@ -100,9 +100,9 @@ As Cavernas Cristalinas e o Complexo passam de 40 para 42 colunas e encostam na 
 
 Golden ganha quatro salões, um por quarto da largura: 19 a 27 blocos de largura e até 8 de altura, com pontas no teto e uma coluna. Eles nunca tocam a sala do elevador. Os veios sobem para 57 de ouro e 18 de ferro, para compensar a rocha aberta. Acima de Golden nada muda.
 
-## Geração-alvo 1.5.0 (não implementada)
+## Expansão da 1.5.0
 
-A versão do gerador será incrementada na alpha que alterar resultados. Profundidade máxima jogável 150 tiles (não confundir altura do array, índice de linha e profundidade relativa); largura 120 e tile 16×16 como referência de continuidade. A altura física deve ser derivada da convenção de superfície e validada contra as bordas.
+Na alpha.1 a profundidade é a linha do personagem menos 8 mais 1, limitada a zero na superfície. A HUD identifica Golden de 60 a 90, Volcanic Depths de 91 a 120 e Forgotten Depths de 121 a 150. A última linha é 157. A arte, os materiais e os riscos próprios das duas últimas regiões estão previstos para a alpha.2.
 
 | Região | Profundidade de design | Conteúdo |
 |---|---|---|
@@ -129,4 +129,8 @@ Cor gradativa laranja (90–100), vermelho-alaranjado (100–110), vermelho prof
 Os máximos são referências, não garantia de contagem ou taxa. A decisão final permite ausência de cada tipo opcional; substitui a proposta anterior de mínimos garantidos. Distribuir horizontalmente sem sobrepor estruturas fixas ou ocupar zonas inviáveis. Evitar colocar fontes únicas de progressão em estruturas opcionais. Validar recursos suficientes para custo do santuário e uma rota viável de ferramentas/proteções em cada seed; reserva determinística/realocação dentro de limites se geração aleatória falhar. Considerar custos de infraestrutura opcionais sem reduzir a quantidade essencial a zero. Bússola aprimorada consulta estruturas presentes e elegíveis, nunca aponta para estrutura inexistente.
 
 ### Legado e testes
-Separar sorteios de faixas, estruturas e minério para limitar regressão de seeds antigas; registrar versão, seed e parâmetros de geração ancestrais no snapshot. Abundância e raridade só afetam novas minas, com limites de espaço e invariantes; mesma entrada produz mesma mina. Aumentar capacidade da serialização independente do tamanho 120×98 antigo. Revisar limites de chunks, posição e câmera; verificar profundidade/fim da mina nos relatórios. Testes >=1.000 seeds e cenários extremos conforme [plano](releases/RELEASE_1.5.0_PLAN.md). Não adotar valores de distribuição não testados como configuração vigente. A geração-alvo deverá garantir recursos para o caminho obrigatório e o pagamento inicial; perdas, descartes e gastos podem esgotar a mina. A política de recuperação é pendência de design (ver plano da release), não uma mecânica aprovada.
+Separar sorteios de faixas, estruturas e minério para limitar regressão de seeds antigas; registrar versão, seed e parâmetros de geração ancestrais no snapshot. Abundância e raridade só afetam novas minas, com limites de espaço e invariantes; mesma entrada produz mesma mina. Aumentar capacidade da serialização independente do tamanho 120×98 antigo. Revisar limites de chunks, posição e câmera; verificar profundidade/fim da mina nos relatórios. Testes >=1.000 seeds e cenários extremos conforme [plano](RELEASE_1.5.0_PLAN.md). Não adotar valores de distribuição não testados como configuração vigente.
+
+### Gerador v13 — base da expansão 1.5 (alpha.1)
+
+A altura passa de 98 para 158 linhas, com profundidade jogável máxima 150. Golden termina na linha 97 (prof. 90); Volcanic ocupa linhas 98–127 (prof. 91–120) e Forgotten 128–157 (prof. 121–150). A extensão usa pedra provisória, sem novos minérios, estruturas ou perigos. Os sorteios e limites das regiões anteriores não mudam. Saves experimentais v5 são arquivados e ampliados sem regenerar os primeiros 90 blocos; o formato v6 registra as dimensões. O perfil da versão oficial continua separado.

@@ -54,6 +54,14 @@ func remove(item_id: StringName, amount: int) -> int:
 	return taken
 
 
+## Descarte voluntário de recursos da mochila: quantidade exata ou nenhuma.
+## Cristais das luvas, ferramentas e outros itens fora do catálogo ficam protegidos.
+func discard(item_id: StringName, amount: int) -> bool:
+	if ItemCatalog.weight_of(item_id) <= 0 or amount <= 0 or amount > count(item_id):
+		return false
+	return remove(item_id, amount) == amount
+
+
 ## O drop inteiro cabe? Item sem peso válido é recusado.
 func can_accept(drops: Dictionary[StringName, int]) -> bool:
 	var extra: int = 0

@@ -43,6 +43,7 @@ static func _game(stats: GameStats, progress: Progress) -> Dictionary:
 	art["forja"] = _png(ForgeView.FORGE, Rect2i(0, 0, ForgeView.FORGE.get_width() / ForgeView.FRAMES * 2, ForgeView.FORGE.get_height()))
 	art["mineiro"] = _miner()
 	return {"versao": str(ProjectSettings.get_setting("application/config/version")), "dev": DevMode.active,
+		"schema": GameStats.VERSION, "contexto": stats.context,
 		"quando": Time.get_datetime_string_from_system(false, true), "tempo": stats.play_time, "parcial": stats.partial,
 		"recorde": progress.max_depth, "contadores": stats.counters, "compras": stats.upgrades, "expedicoes": stats.trips,
 		"forjas": Forge.slots(progress), "itens": items, "melhorias": upgrades, "blocos": blocks, "arte": art}
