@@ -29,7 +29,7 @@ func _init() -> void:
 	for i: int in 40:
 		_check(saves.save_progress(again), "grava de novo")
 		again = saves.load_progress()
-	_check(DirAccess.get_files_at(PATH.get_base_dir()).size() == 2, "só o save e um backup")
+	_check(DirAccess.get_files_at(ProjectSettings.globalize_path(PATH.get_base_dir())).size() == 2, "só o save e um backup")
 	_check(absi(FileAccess.get_file_as_string(PATH).length() - size) < 200, "o arquivo não cresce")
 	_check(again.storage == progress.storage and MineSave.unpack(again.mine) == MineSave.unpack(progress.mine), "40 voltas sem mudar nada")
 	var good: String = FileAccess.get_file_as_string(PATH)
@@ -158,7 +158,7 @@ func _write(path: String, text: String) -> void:
 
 func _clean() -> void:
 	DirAccess.make_dir_recursive_absolute(PATH.get_base_dir())
-	for name: String in DirAccess.get_files_at(PATH.get_base_dir()):
+	for name: String in DirAccess.get_files_at(ProjectSettings.globalize_path(PATH.get_base_dir())):
 		DirAccess.remove_absolute(PATH.get_base_dir().path_join(name))
 
 

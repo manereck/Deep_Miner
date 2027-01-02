@@ -10,14 +10,18 @@ const NEAR_BASE: int = 8  # passeio até aqui, sem cavar, não é expedição
 
 var trips: Array = []
 var _path: String
+var _read_only: bool = false
 var _trip: Dictionary = {}
 var _time: float = 0.0
 var _idle: float = 0.0
 var _cell: Vector2i
 
 
-func _init(path: String) -> void:
+func _init(path: String, read_only: bool = false) -> void:
 	_path = path
+	_read_only = read_only
+	if _read_only:
+		return
 	if not FileAccess.file_exists(path):
 		return
 	var json: JSON = JSON.new()
@@ -36,6 +40,8 @@ func active() -> bool:
 
 ## `context`: dados da mina e das melhorias na saída (seed, versão, terreno...).
 func start(context: Dictionary) -> void:
+	if _read_only:
+		return
 	_trip = context.duplicate(true)
 	_trip.merge({"v": VERSION, "quando": Time.get_datetime_string_from_system(false, true),
 		"passos": [], "cavados": [], "eventos": []}, true)
@@ -134,10 +140,14 @@ func report() -> String:
 	return "\n".join(lines)
 
 
-func reset() -> void:
+func reset(archive: bool = true) -> void:
+	if _read_only:
+		return
 	if FileAccess.file_exists(_path):
-		DirAccess.copy_absolute(_path, _path + ".before-reset")
-		DirAccess.remove_absolute(_path)
+		if archive and not SaveService.archive_file(_path, _path + ".before-reset"):
+			return
+		if DirAccess.remove_absolute(_path) != OK:
+			return
 	trips = []
 	_trip = {}
 

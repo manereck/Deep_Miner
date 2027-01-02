@@ -18,50 +18,56 @@ func _init(save_path: String = "user://save.json") -> void:
 func load_progress() -> Progress:
 	read_only = false
 	message = ""
+	_last_text = ""
 	var has_main: bool = FileAccess.file_exists(path)
+	var raw: Variant = _read(path)
+	var backup: Variant = _read(path + ".bak")
+	if _protect_future(raw, backup):
+		return _decode(raw) if _is_perfect(raw) else Progress.new()
 	if not has_main and not FileAccess.file_exists(path + ".bak"):
 		return Progress.new()
-	var raw: Variant = _read(path)
-	# Uma versão futura tem prioridade sobre recuperação por backup: não sabemos
-	# validar seu selo nem migrar seus dados sem risco de destruir progresso.
-	if raw is Dictionary and _is_future(raw):
-		read_only = true
-		message = "Save de versão mais nova: nada será gravado."
-		return Progress.new()
-	if raw is Dictionary and not _sealed(raw):
-		# Legível, mas não é o que o jogo gravou: vale o backup, se ele estiver perfeito.
-		var older: Variant = _read(path + ".bak")
-		if _is_perfect(older) and _keep_corrupt():
+
+	if _is_perfect(raw):
+		_archive_legacy(raw, path)
+		return _decode(raw)
+
+	# Antes de substituir qualquer arquivo inválido, preservar uma cópia conferida.
+	if has_main and not _keep_corrupt():
+		_block("Não foi possível preservar o save com problema.")
+	if _is_perfect(backup):
+		_archive_legacy(backup, path + ".bak")
+		if not read_only:
 			message = "Save com problema: backup recuperado."
-			return _decode(older)
+		return _decode(backup)
+
 	var progress: Progress = _decode(raw)
 	if progress != null:
-		# Formato antigo: guarda o original antes de qualquer gravação.
-		var old: int = 1 if raw.has("version") else int(raw["schema_version"])
-		if old < SCHEMA_VERSION and not _keep_copy("%s.v%d" % [path, old]):
-			read_only = true
 		if _mine_broken(raw):
-			# Só a mina estragou e não há backup: os itens ficam e a mina é refeita.
-			_keep_corrupt()
-			message = "A mina salva tinha um problema e foi refeita. Seus itens da base estão a salvo."
+			if not read_only:
+				message = "A mina salva tinha um problema e foi refeita. Seus itens da base estão a salvo."
+			return progress
+		# Selo errado, mas estrutura legível: não há como saber quais dados mudaram.
+		_block("Save com verificação inválida e sem backup íntegro.")
 		return progress
-	if has_main and not _keep_corrupt():
-		read_only = true
-	var backup: Variant = _read(path + ".bak")
-	if backup is Dictionary and _is_future(backup):
-		read_only = true
-		message = "Backup de versão mais nova: nada será gravado."
-		return Progress.new()
+
+	# Um backup com apenas a mina inválida também pode preservar o depósito.
 	progress = _decode(backup)
-	if progress != null:
-		message = "Save com problema: backup recuperado."
+	if progress != null and _mine_broken(backup):
+		if not archive_file(path + ".bak", path + ".bak.corrupt"):
+			_block("Não foi possível preservar o backup com problema.")
+		if not read_only:
+			message = "Backup recuperado parcialmente: a mina foi refeita."
 		return progress
-	message = "Save ilegível: cópia preservada, começando do zero."
+	if not read_only:
+		message = "Save ilegível: cópia preservada, começando do zero."
 	return Progress.new()
 
 
 func save_progress(progress: Progress) -> bool:
 	if read_only:
+		return false
+	var raw: Variant = _read(path)
+	if _protect_future(raw, _read(path + ".bak")):
 		return false
 	var envelope: Dictionary = {
 		"schema_version": SCHEMA_VERSION,
@@ -79,35 +85,100 @@ func save_progress(progress: Progress) -> bool:
 	var text: String = JSON.stringify(envelope)
 	file.store_string(text)
 	file.close()
-	var written: Variant = _read(temp)
-	if not _is_perfect(written):
+	if not _is_perfect(_read(temp)):
 		return false
-	# Só um save perfeito vira backup: um estragado nunca apaga a última cópia boa.
-	if (_last_text != "" and FileAccess.get_file_as_string(path) == _last_text) or _is_perfect(_read(path)):
-		DirAccess.copy_absolute(path, path + ".bak")
-	_last_text = text
-	return DirAccess.rename_absolute(temp, path) == OK
-
-
-## Zera a pedido do jogador, guardando uma cópia do save anterior.
-func reset() -> Progress:
 	if FileAccess.file_exists(path):
-		DirAccess.copy_absolute(path, path + ".before-reset")
-	for suffix: String in ["", ".bak", ".tmp"]:
-		DirAccess.remove_absolute(path + suffix)
-	read_only = false
+		# Um save perfeito vira backup; um estragado nunca apaga a última cópia boa.
+		var main_ok: bool = (_last_text != "" and FileAccess.get_file_as_string(path) == _last_text) or _is_perfect(raw)
+		if main_ok:
+			if not _archive_legacy(raw, path):
+				return false
+			if not _verified_copy(path, path + ".bak"):
+				return false
+		elif not _keep_corrupt():
+			_block("Não foi possível preservar o save com problema.")
+			return false
+	if DirAccess.rename_absolute(temp, path) != OK:
+		return false
+	_last_text = text
+	return true
+
+
+## Reset explícito: arquiva os dois arquivos antes de substituir o principal, sem apagá-los primeiro.
+## Null significa que a operação foi recusada; o jogo deve manter o estado anterior.
+func reset() -> Progress:
+	if read_only or _protect_future(_read(path), _read(path + ".bak")):
+		return null
+	for source: String in [path, path + ".bak"]:
+		if FileAccess.file_exists(source) and not archive_file(source, source + ".before-reset"):
+			return null
 	var fresh: Progress = Progress.new()
-	save_progress(fresh)
+	if not save_progress(fresh):
+		return null
+	# Depois do reset, o backup ativo também deve ser novo; o anterior já está arquivado.
+	if not _verified_copy(path, path + ".bak"):
+		message = "Progresso reiniciado, mas não foi possível atualizar o backup."
 	return fresh
 
 
-# Uma cópia só, sempre no mesmo arquivo: nada se acumula.
+func _archive_legacy(raw: Dictionary, source: String) -> bool:
+	var old: int = 1 if raw.has("version") else int(raw["schema_version"])
+	if old < SCHEMA_VERSION and not archive_file(source, "%s.v%d" % [source, old]):
+		_block("Não foi possível guardar o save antigo.")
+		return false
+	return true
+
+
+func _block(reason: String) -> void:
+	read_only = true
+	message = reason + " Nada será gravado."
+
+
+func _protect_future(raw: Variant, backup: Variant) -> bool:
+	if raw is Dictionary and _is_future(raw):
+		_block("Save de versão mais nova.")
+	elif backup is Dictionary and _is_future(backup):
+		_block("Backup de versão mais nova.")
+	else:
+		return false
+	return true
+
+
+# A cópia mais recente de corrupção é limitada a um arquivo.
 func _keep_corrupt() -> bool:
-	return DirAccess.copy_absolute(path, path + ".corrupt") == OK
+	return _verified_copy(path, path + ".corrupt")
 
 
-func _keep_copy(to: String) -> bool:
-	return FileAccess.file_exists(to) or DirAccess.copy_absolute(path, to) == OK
+# Arquivos históricos nunca são sobrescritos, mesmo após outro reset/migração.
+static func archive_file(source: String, to: String) -> bool:
+	var digest: String = FileAccess.get_sha256(source)
+	if digest.is_empty():
+		return false
+	for i: int in 1000:
+		var candidate: String = to if i == 0 else "%s.%d" % [to, i]
+		if FileAccess.file_exists(candidate):
+			if FileAccess.get_sha256(candidate) == digest:
+				return true
+			continue
+		return _verified_copy(source, candidate)
+	return false
+
+
+## Copia para um temporário, verifica os bytes e só então substitui o destino.
+static func _verified_copy(source: String, destination: String) -> bool:
+	var digest: String = FileAccess.get_sha256(source)
+	if digest.is_empty():
+		return false
+	var temp: String = destination + ".part"
+	if DirAccess.copy_absolute(source, temp) != OK:
+		return false
+	if FileAccess.get_sha256(temp) != digest:
+		DirAccess.remove_absolute(temp)
+		return false
+	if DirAccess.rename_absolute(temp, destination) != OK:
+		DirAccess.remove_absolute(temp)
+		return false
+	return true
 
 
 ## Código de verificação: qualquer mudança nos dados feita fora do jogo aparece aqui.

@@ -228,12 +228,31 @@ func _run() -> void:
 	_check((mine.get("progress") as Progress).storage.is_empty() and int(mine.get("seed_value")) != 0 and mine.call("_at_base"), "começa do zero")
 	mine.free()
 	_clean()
+
+	# Abrir uma versão futura não deve sobrescrever nem os registros associados.
+	var future: String = '{"schema_version":99,"data":{},"check":"futuro"}'
+	var stats_path: String = PATH.get_basename() + "_stats.json"
+	var paths_path: String = PATH.get_basename() + "_caminhos.jsonl"
+	for entry: Array in [[PATH, future], [stats_path, "estatística futura"], [paths_path, "caminhos futuros"]]:
+		var file: FileAccess = FileAccess.open(entry[0], FileAccess.WRITE)
+		file.store_string(entry[1])
+		file.close()
+	_open()
+	await _wait(20)
+	_check((mine.get("_saves") as SaveService).read_only, "save futuro abre protegido")
+	_check(not mine.call("reset_progress"), "reset recusado na mina futura")
+	mine.call("_save")
+	mine.free()
+	_check(FileAccess.get_file_as_string(PATH) == future, "save futuro intacto ao fechar")
+	_check(FileAccess.get_file_as_string(stats_path) == "estatística futura", "estatística futura intacta")
+	_check(FileAccess.get_file_as_string(paths_path) == "caminhos futuros", "caminhos futuros intactos")
+	_clean()
 	print("resume: %d falha(s)" % _failures)
 	quit(1 if _failures > 0 else 0)
 
 
 func _clean() -> void:
-	for name: String in DirAccess.get_files_at("user://"):
+	for name: String in DirAccess.get_files_at(ProjectSettings.globalize_path("user://")):
 		if name.begins_with("resume_save"):
 			DirAccess.remove_absolute("user://" + name)
 

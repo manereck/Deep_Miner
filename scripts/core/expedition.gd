@@ -43,6 +43,7 @@ var _panel: InventoryPanel = InventoryPanel.new()
 var _audio: GameAudio = GameAudio.new()
 var _settings: GameSettings
 var _save_timer: float = 0.0
+var _save_failed: bool = false
 var _packed: Dictionary = {}  # cache de MineSave.pack
 var _abandoned: bool = false  # a mina atual não deve voltar no próximo jogo
 var _structures: StructureView = StructureView.new()
@@ -109,8 +110,8 @@ func _ready() -> void:
 	get_window().min_size = MIN_WINDOW
 	get_viewport().size_changed.connect(_apply_view)
 	_apply_view()
-	stats = GameStats.load_from(_stats_path())
-	paths = PathLog.new(_paths_path())
+	stats = GameStats.new() if _saves.read_only else GameStats.load_from(_stats_path())
+	paths = PathLog.new(_paths_path(), _saves.read_only)
 	if progress.known_guessed:
 		for key: String in stats.counters:
 			if key.begins_with("coletado.") or key.begins_with("cristais_usados."):
@@ -241,7 +242,7 @@ func _physics_process(delta: float) -> void:
 		_sample_fps()
 	if _stats_timer >= 15.0:
 		_stats_timer = 0.0
-		stats.save(_stats_path())
+		_save_stats()
 	_player.speed_factor = _buffs.speed()
 	_player.jump_factor = _buffs.jump()
 	_mining.damage_per_second = DevMode.DIG_DAMAGE if DevMode.has(&"dig") else progress.damage_per_second() * _buffs.mining()
@@ -276,7 +277,7 @@ func _view_center() -> Vector2:
 # Sair ou trocar de mina salva o recorde.
 func _exit_tree() -> void:
 	paths.finish("interrompida", "Jogo fechado", inventory.current_weight(), inventory.capacity)
-	stats.save(_stats_path())
+	_save_stats()
 	_save()
 
 
@@ -320,7 +321,7 @@ func _on_discard_requested(id: StringName, amount: int) -> void:
 	if not _panel.visible or not inventory.discard(id, amount):
 		return
 	stats.add("descartado." + String(id), amount)
-	stats.save(_stats_path())
+	_save_stats()
 	_hud.notify("-%d de %s (descartado)" % [amount, ItemCatalog.label(id)])
 	_save()
 
@@ -328,7 +329,7 @@ func _on_discard_requested(id: StringName, amount: int) -> void:
 func _on_purchased(upgrade: UpgradeDefinition) -> void:
 	_audio.play(&"buy")
 	stats.bought(upgrade.id, progress.level(upgrade.id))
-	stats.save(_stats_path())
+	_save_stats()
 	_apply_upgrades()
 	_hud.notify("%s: %s!" % [upgrade.display_name, "consertado" if upgrade.id == &"elevator" else "comprado"])
 	_save()
@@ -348,21 +349,33 @@ func _apply_upgrades() -> void:
 	_apply_view()
 
 
-func reset_progress() -> void:
-	progress = _saves.reset()
-	if FileAccess.file_exists(_stats_path()):
-		DirAccess.copy_absolute(_stats_path(), _stats_path() + ".before-reset")
+func reset_progress() -> bool:
+	if _saves.read_only:
+		_hud.notify(_saves.message)
+		return false
+	for source: String in [_stats_path(), _paths_path()]:
+		if FileAccess.file_exists(source) and not SaveService.archive_file(source, source + ".before-reset"):
+			_hud.notify("Não foi possível guardar os registros. Progresso mantido.")
+			return false
+	var fresh: Progress = _saves.reset()
+	if fresh == null:
+		_hud.notify(_saves.message if _saves.message != "" else "Não foi possível guardar o save. Progresso mantido.")
+		return false
+	progress = fresh
 	stats = GameStats.new()
-	paths.reset()
-	stats.save(_stats_path())
+	paths.reset(false)
+	_save_stats()
 	inventory = Inventory.new()
 	_abandoned = true
+	return true
 
 
 func _on_reset_confirmed() -> void:
-	reset_progress()
-	get_tree().paused = false
-	get_tree().reload_current_scene()
+	if reset_progress():
+		get_tree().paused = false
+		get_tree().reload_current_scene()
+	else:
+		_hud.toggle_help()
 
 
 func _stats_path() -> String:
@@ -629,7 +642,7 @@ func defeat(reason: String) -> void:
 	for item_id: StringName in lost:
 		if lost[item_id] > 0:
 			stats.add("perdido." + item_id, lost[item_id])
-	stats.save(_stats_path())
+	_save_stats()
 	inventory.held.clear()
 	_buffs.clear()
 	_drop_key()
@@ -690,7 +703,15 @@ func _on_platform(x: float) -> bool:
 func _save() -> void:
 	_save_timer = 0.0
 	progress.mine = {} if _abandoned else _snapshot()
-	_saves.save_progress(progress)
+	var ok: bool = _saves.save_progress(progress)
+	if not ok and not _save_failed and not _saves.read_only and _hud.is_inside_tree():
+		_hud.notify("Não foi possível salvar. O último save foi mantido.")
+	_save_failed = not ok
+
+
+func _save_stats() -> void:
+	if not _saves.read_only:
+		stats.save(_stats_path())
 
 
 func _snapshot() -> Dictionary:

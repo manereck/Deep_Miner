@@ -138,7 +138,7 @@ func _data() -> Dictionary:
 
 
 func _clean() -> void:
-	for name: String in DirAccess.get_files_at("user://"):
+	for name: String in DirAccess.get_files_at(ProjectSettings.globalize_path("user://")):
 		if name.begins_with("devtest_save"):
 			DirAccess.remove_absolute("user://" + name)
 
