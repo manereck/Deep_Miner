@@ -33,7 +33,10 @@ var _footer: Label
 var _discard_id: StringName = &""
 var _discard_bar: HBoxContainer = HBoxContainer.new()
 var _discard_label: Label = UiStyle.label("", UiStyle.ACCENT)
-var _discard_amount: SpinBox = SpinBox.new()
+var _discard_amount: LineEdit = _quantity_box(7)
+var _discard_less: Button
+var _discard_more: Button
+var _discard_max: Button
 var _discard_button: Button
 var _hint: PanelContainer = PanelContainer.new()
 var _hint_title: Label = UiStyle.label("", UiStyle.ACCENT)
@@ -78,15 +81,19 @@ func setup(progress: Progress, inventory: Inventory) -> void:
 	body.add_child(_discard_bar)
 	_discard_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_discard_bar.add_child(_discard_label)
-	_discard_amount.min_value = 1
-	_discard_amount.step = 1
-	_discard_amount.rounded = true
-	_discard_amount.custom_minimum_size.x = 64
-	_discard_bar.add_child(_discard_amount)
-	_discard_bar.add_child(UiStyle.button("Máx", _max_discard))
+	_discard_less = UiStyle.button("-", _change_discard_amount.bind(-1))
+	_discard_more = UiStyle.button("+", _change_discard_amount.bind(1))
+	_discard_max = UiStyle.button("Máx", _max_discard)
 	_discard_button = UiStyle.button("Descartar", _discard_selected)
 	_discard_button.add_theme_color_override("font_color", UiStyle.BAD)
-	_discard_bar.add_child(_discard_button)
+	for part: Control in [_discard_less, _discard_amount, _discard_more, _discard_max, _discard_button]:
+		part.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_discard_bar.add_child(part)
+	_discard_amount.text_changed.connect(func(typed: String) -> void:
+		_keep_digits(_discard_amount, typed)
+		_update_discard_limits())
+	_discard_amount.text_submitted.connect(func(_text: String) -> void: _discard_amount.release_focus())
+	_discard_amount.focus_exited.connect(func() -> void: _set_discard_amount(_discard_count()))
 	_discard_bar.hide()
 	var bottom: HBoxContainer = HBoxContainer.new()
 	body.add_child(bottom)
@@ -214,7 +221,7 @@ func _select_discard(id: StringName) -> void:
 	if _tab != &"bag" or ItemCatalog.find(id) == null or _inventory.count(id) <= 0:
 		return
 	_discard_id = id
-	_discard_amount.value = 1
+	_set_discard_amount(1)
 	refresh()
 
 
@@ -226,29 +233,49 @@ func _update_discard_bar() -> void:
 	_discard_bar.visible = _tab == &"bag" and _discard_id != &""
 	if _discard_bar.visible:
 		_discard_label.text = "Descartar: " + item.display_name
-		_discard_amount.max_value = carried
-		_discard_amount.value = clampi(int(_discard_amount.value), 1, carried)
+		_set_discard_amount(_discard_count())
 	_fit()
+
+
+func _discard_count() -> int:
+	return clampi(_discard_amount.text.to_int(), 1, maxi(_inventory.count(_discard_id), 1))
+
+
+func _update_discard_limits() -> void:
+	var amount: int = _discard_count()
+	var limit: int = _inventory.count(_discard_id)
+	_discard_less.disabled = amount <= 1
+	_discard_more.disabled = amount >= limit
+	_discard_max.disabled = amount >= limit
+	_discard_button.disabled = limit <= 0
+
+
+func _set_discard_amount(amount: int) -> void:
+	_discard_amount.text = str(clampi(amount, 1, maxi(_inventory.count(_discard_id), 1)))
+	_update_discard_limits()
+
+
+func _change_discard_amount(delta: int) -> void:
+	if _discard_bar.visible:
+		_set_discard_amount(_discard_count() + delta)
 
 
 func _max_discard() -> void:
 	if _discard_bar.visible:
-		_discard_amount.value = _inventory.count(_discard_id)
+		_set_discard_amount(_inventory.count(_discard_id))
 
 
 func _discard_selected() -> void:
 	if not visible or _tab != &"bag" or not _discard_bar.visible:
 		return
-	if _discard_amount.get_line_edit().has_focus():
-		_discard_amount.apply()
 	var id: StringName = _discard_id
-	var amount: int = int(_discard_amount.value)
+	var amount: int = _discard_count()
 	var before: int = _inventory.count(id)
 	if amount <= 0 or amount > before:
 		return
 	discard_requested.emit(id, amount)
 	if _inventory.count(id) < before:
-		_discard_amount.value = 1
+		_set_discard_amount(1)
 	refresh()
 
 
@@ -425,22 +452,33 @@ static func _clock(seconds: float) -> String:
 	return "%ds" % total if total < 60 else "%dmin %02ds" % [total / 60, total % 60]
 
 
-## Caixa para digitar a quantidade; só aceita algarismos. Passar do que o saldo paga vira o máximo.
-func _count_box(recipe: RecipeDefinition) -> LineEdit:
+## Mesmo campo numérico para forja e descarte.
+static func _quantity_box(max_digits: int) -> LineEdit:
 	var box: LineEdit = LineEdit.new()
-	box.max_length = 4
+	box.max_length = max_digits
 	box.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.custom_minimum_size.x = 38
 	box.select_all_on_focus = true
 	box.context_menu_enabled = false
+	return box
+
+
+static func _keep_digits(box: LineEdit, typed: String) -> String:
+	var digits: String = ""
+	for letter: String in typed:
+		if letter >= "0" and letter <= "9":
+			digits += letter
+	if digits != typed:
+		box.text = digits
+		box.caret_column = digits.length()
+	return digits
+
+
+## Caixa para digitar a quantidade; só aceita algarismos. Passar do que o saldo paga vira o máximo.
+func _count_box(recipe: RecipeDefinition) -> LineEdit:
+	var box: LineEdit = _quantity_box(4)
 	box.text_changed.connect(func(typed: String) -> void:
-		var digits: String = ""
-		for letter: String in typed:
-			if letter >= "0" and letter <= "9":
-				digits += letter
-		if digits != typed:
-			box.text = digits
-			box.caret_column = digits.length()
+		var digits: String = _keep_digits(box, typed)
 		if digits.to_int() > 0:
 			_amounts[recipe.id] = digits.to_int())
 	box.text_submitted.connect(func(_text: String) -> void: box.release_focus())

@@ -48,18 +48,26 @@ func _run() -> void:
 	await process_frame
 	print("interface: %s, barra: %s, área de rolagem: %s" % [panel._root.size, panel._area(panel._discard_bar), panel._area(panel._scroll)])
 	_check(Rect2(Vector2.ZERO, panel._root.size).encloses(panel._area(panel._discard_bar)), "seletor dentro da tela")
-	_check(panel._discard_id == &"copper" and panel._discard_bar.visible and int(panel._discard_amount.value) == 1, "seleção de cobre começa em 1")
+	_check(panel._discard_id == &"copper" and panel._discard_bar.visible and panel._discard_amount.text.to_int() == 1, "seleção de cobre começa em 1")
 	_check(bag.count(&"copper") == 5, "selecionar não descarta")
-	panel._discard_amount.get_line_edit().grab_focus()
-	panel._discard_amount.get_line_edit().text = "2"
+	_check(panel._discard_less.disabled and not panel._discard_more.disabled, "limite mínimo dos botões")
+	panel._discard_more.pressed.emit()
+	_check(panel._discard_amount.text == "2" and not panel._discard_less.disabled, "botão mais aumenta quantidade")
+	panel._discard_more.pressed.emit()
+	panel._discard_less.pressed.emit()
+	_check(panel._discard_amount.text == "2" and bag.count(&"copper") == 5, "botão menos reduz quantidade sem descartar")
+	panel._discard_max.pressed.emit()
+	_check(panel._discard_amount.text == "5" and panel._discard_more.disabled and panel._discard_max.disabled, "limite máximo dos botões")
+	panel._discard_amount.grab_focus()
+	panel._discard_amount.text = "2"
 	panel._discard_button.pressed.emit()
 	await process_frame
 	_check(bag.count(&"copper") == 3 and bag.current_weight() == before - 2 * copper_weight, "descarte parcial pelo botão")
 	_check(panel._weight.text.begins_with("Peso %d/" % bag.current_weight()), "peso da interface atualizado")
 	_check(stats.count("descartado.copper") == 2, "estatística parcial registrada")
-	panel._discard_amount.get_line_edit().release_focus()
-	(panel._discard_bar.get_child(2) as Button).pressed.emit()
-	_check(int(panel._discard_amount.value) == 3 and bag.count(&"copper") == 3, "máximo só seleciona")
+	panel._discard_amount.release_focus()
+	panel._discard_max.pressed.emit()
+	_check(panel._discard_amount.text.to_int() == 3 and bag.count(&"copper") == 3, "máximo só seleciona")
 	await process_frame
 	panel._discard_button.pressed.emit()
 	await process_frame
