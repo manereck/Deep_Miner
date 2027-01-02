@@ -57,6 +57,31 @@ func _run() -> void:
 	var camp: Dictionary = mine.get("_structures").list[0]
 	var vault: Dictionary = mine.get("_structures").vault()
 	var progress: Progress = mine.get("progress")
+	var instruments: UpgradeDefinition = UpgradeCatalog.find(&"instruments")
+	_check(mine.call("_panel_info") == "Seed %d" % seed_value and not (mine.get("_hud") as Hud)._debug.text.contains("prof."), "profundidade oculta antes da compra")
+	_check(mine.call("_instrument_readings") == "", "sem medidores no início")
+	progress.storage = {&"copper": 5, &"iron": 5, &"gold": 3}
+	_check(not progress.buy(instruments), "minérios brutos não pagam medidores")
+	progress.storage = {&"gold_ingot": 4, &"iron_ingot": 5}
+	_check(not progress.buy(instruments), "não pula o medidor de profundidade")
+	progress.storage[&"copper_ingot"] = 5
+	_check(progress.buy(instruments) and mine.call("_instrument_readings") == "Profundidade: 0", "primeiro medidor")
+	_check("Máximo" in mine.call("_panel_info"), "máximo liberado")
+	_check(progress.buy(instruments) and mine.call("_instrument_readings") == "Profundidade: 0\nHorizontal: 0", "origem na base")
+	_check(not progress.buy(instruments), "quatro lingotes de ouro não bastam")
+	progress.storage[&"gold_ingot"] += 1
+	_check(progress.buy(instruments) and not progress.buy(instruments), "terceiro medidor encerra a sequência")
+	for id: StringName in [&"copper_ingot", &"iron_ingot", &"gold_ingot"]:
+		_check(progress.stored(id) == 0, "custo em lingotes de " + id)
+	_check(mine.call("_instrument_readings") == "Profundidade: 0\nHorizontal: 0\nBase", "região da base")
+	var start: Vector2 = player.position
+	player.position = Vector2(start.x - 16, WorldGenerator.GOLDEN_END * 16)
+	_check(mine.call("_instrument_readings") == "Profundidade: 91\nHorizontal: -1\nVolcanic Depths", "fronteira vulcânica")
+	player.position = Vector2(start.x + 16, (WorldGenerator.HEIGHT - 1) * 16)
+	_check(mine.call("_instrument_readings") == "Profundidade: 150\nHorizontal: +1\nForgotten Depths", "fundo da mina")
+	player.position = start
+	mine.call("_save")
+	_check(SaveService.new(PATH).load_progress().level(&"instruments") == 3, "medidores salvos")
 	var bag: Inventory = mine.get("inventory")
 	progress.upgrades = {&"copper_pickaxe": 1, &"backpack": 1, &"gloves": 2}
 	bag.capacity = progress.capacity()
@@ -151,7 +176,13 @@ func _run() -> void:
 	# Esc mostra o botão no canto superior direito; o checkpoint não depende do autosave.
 	var hud: Hud = mine.get("_hud")
 	hud.toggle_help()
+	await process_frame
+	await process_frame
 	var exit_button: Button = hud.get("_exit_button")
+	var footer: HBoxContainer = hud._screen.get_child(0).get_child(-1) as HBoxContainer
+	var resume_button: Button = footer.get_child(0) as Button
+	_check(exit_button.size.y == resume_button.size.y and exit_button.size == exit_button.get_combined_minimum_size(), "saída compacta com a altura dos botões inferiores")
+	_check(hud._screen.get_global_rect().encloses(exit_button.get_global_rect()), "saída dentro do painel")
 	_check(paused and exit_button.is_visible_in_tree(), "menu mostra Salvar e sair")
 	_check(exit_button.anchor_left == 1.0 and exit_button.anchor_top == 0.0, "botão no topo direito")
 	_check(hud.exit_requested.is_connected(mine._on_exit_requested), "saída conectada ao jogo")
@@ -266,8 +297,17 @@ func _run() -> void:
 	await _go(Vector2(bottom.x * 16 + 16, (bottom.y + 1) * 16 - 11))
 	_check(mine.call("_depth") == 150 and mine.call("_region") == "forgotten" and player.is_on_floor(), "fundo físico de 150 blocos")
 	_check(progress.max_depth == 150 and mine.call("_save"), "recorde no fundo gravado")
+	var log_before: GameStats = mine.get("stats")
+	var generated: int = log_before.count("minas_geradas")
+	var trip_id: String = progress.journal["active"]["percurso"]["expedicao"]
 	_reopen()
+	var log_after: GameStats = mine.get("stats")
+	var resumed: PathLog = mine.get("paths")
+	_check(log_after.context["mina"] == log_before.context["mina"] and log_after.count("minas_geradas") == generated, "retomar preserva a mina")
+	_check(resumed.checkpoint()["percurso"]["expedicao"] == trip_id and log_after.trips.size() == resumed.trips.size(), "mesma expedição sem duplicar a interrupção")
 	_check(mine.call("_depth") == 150 and (mine.get("progress") as Progress).max_depth == 150, "reabre no fundo de 150 blocos")
+	mine.call("defeat", "Teste")
+	_check(log_after.trips.back()["expedicao"] == trip_id and resumed.trips.back()["expedicao"] == trip_id and not log_after.trips.back().has("volta"), "derrota sem volta fictícia")
 
 	# Apagar progresso apaga a mina também.
 	mine.call("reset_progress")

@@ -78,7 +78,7 @@ func _run() -> void:
 
 	# Cada material libera o que só depende dele.
 	_pick(&"copper")
-	_check(_shop() == ([&"copper_pickaxe", &"backpack"] as Array[StringName]), "cobre: %s" % [_shop()])
+	_check(_shop() == ([&"copper_pickaxe", &"backpack", &"instruments"] as Array[StringName]), "cobre: %s" % [_shop()])
 	_pick(&"coal")
 	_check(_shop().has(&"lantern"), "carvão e cobre: lampião")
 	_pick(&"quartz")

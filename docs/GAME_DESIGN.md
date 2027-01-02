@@ -1,6 +1,6 @@
 # Game Design — Deep Miner
 
-**Baseline operacional:** 1.4.0 — aceite do responsável; valores vigentes da release.
+**Versão jogável** — 1.5.0-alpha.1.
 **Hierarquia:** o [GDD](GDD.md) define visão e pilares. Este arquivo descreve o jogo atual; ADRs e changelog preservam a evolução. Valores refletem a configuração vigente, aceita na sessão do responsável; seguem sujeitos a ajustes futuros mediante evidência.
 
 ## 1. Ciclo e experiência
@@ -47,7 +47,7 @@ Pixel art de 16×16, escala inteira de câmera e UI separadas. Estilo misterioso
 
 ## 6. Persistência e invariantes
 
-A mina, posição, vida, carga, cristais, buffs, mapa explorado, estruturas, depósito, descobertas, melhorias e forjas são persistidos (schema 5). Rachaduras parciais e pavios acesos não são retomados: dinamite volta apagada. Ver [ARCHITECTURE.md](ARCHITECTURE.md).
+A mina, posição, vida, carga, cristais, buffs, mapa explorado, estruturas, depósito, descobertas, melhorias e forjas são persistidos (schema 6). Rachaduras parciais e pavios acesos não são retomados: dinamite volta apagada. Ver [ARCHITECTURE.md](ARCHITECTURE.md).
 
 - UI apresenta e envia intenções; não concede recursos.
 - Mineração valida alcance, ferramenta, resistência e capacidade; recompensa única.
@@ -59,14 +59,14 @@ A mina, posição, vida, carga, cristais, buffs, mapa explorado, estruturas, dep
 
 O responsável aprovou o balanceamento e a apresentação atuais e confirmou fechamento/reabertura do jogo. Evidências, limitações da sessão e testes complementares estão em [RELEASE_1.4.0.md](releases/RELEASE_1.4.0.md). Mudanças futuras requerem planejamento e validação próprios.
 
-## 8. Contratos-alvo 1.5.0 (aprovados, não implementados)
+## 8. Entregas e próximos passos da 1.5.0
 
 **Terminologia:** melhoria do ciclo persiste entre expedições e minas comuns; legado/melhoria ancestral persiste entre Rebirths. Somente o segundo é permanente após o reset da 1.5.0. Valores de equipamentos, custos e atributos ficam em PROGRESSION; este documento é autoridade para regras de gameplay.
 
-A 1.4.0 acima continua a referência vigente. O [plano](releases/RELEASE_1.5.0_PLAN.md) e a [ADR 018](decisions/018-release-1.5.0-content.md) definem o novo escopo; as seções vigentes devem ser atualizadas por alpha após implementação.
+Na [alpha.1](releases/RELEASE_1.5.0-alpha.1.md) a mina alcança 150 blocos. A mochila permite descartar recursos por quantidade. A compra do primeiro instrumento libera a leitura de profundidade no F3 e o máximo no inventário. O menu de pausa oferece Salvar e sair. A [ADR 018](decisions/018-release-1.5.0-content.md) e o [plano](releases/RELEASE_1.5.0_PLAN.md) descrevem também funcionalidades futuras.
 
 - **Dois ciclos:** expedição/retorno/derrota na mesma mina continuam preservando progressão comum; Rebirth voluntário é um reset maior, apenas no Santuário I. Não confundir derrota ou N de teste com Rebirth.
-- **Inventário e UI:** descartar quantidade selecionada (1 inicial, tudo por ação explícita), confirmação inexistente, destruir recursos sem objeto no chão, proteger equipamentos essenciais. Medidores comprados em profundidade → horizontal → região, aparecem apenas quando adquiridos. A bússola tem uma melhoria para detectar as quatro estruturas novas; manter uso consumível como baseline até validar variante.
+- **Inventário e UI:** descartar quantidade selecionada (1 inicial, tudo por ação explícita), confirmação inexistente, destruir recursos sem objeto no chão, proteger equipamentos essenciais. Medidores comprados em profundidade → horizontal → região, aparecem apenas quando adquiridos. Na alpha.2, a bússola terá uma melhoria para detectar as quatro estruturas novas; manter uso consumível como baseline até validar variante.
 - **Regiões/desafio:** Golden preservada; Volcanic 90–120 com gradiente e dificuldade ambiental; Forgotten 120–150 com escuridão e desmoronamentos anunciados. Lava/vapor são perigos distintos; botas e traje reduzem dano, sem imunidade. Entrada vulcânica permite obter recursos antes do trecho intenso. Iluminação ancestral e ferramenta Aço Tungstênio opcionais.
 - **Produção:** metalurgia global atualiza até três forjas, ainda com tempo e carvão opcional. Cada elevador pode obter terminal para operar a mesma produção central sem depósito remoto.
 - **Santuário:** consulta a qualquer visita; ativação exige apenas materiais protegidos e confirmação do reset. Exibir custo, recompensa por conquista e consequências. Compras da árvore apenas durante a operação, depois da recompensa e antes da nova mina.

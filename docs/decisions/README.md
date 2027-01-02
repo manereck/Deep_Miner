@@ -1,6 +1,6 @@
 # Índice de decisões (ADRs)
 
-ADRs preservam contexto, motivação e decisões na data em que foram tomadas. Os estados abaixo guiam **consulta atual**; não alteram a decisão histórica. Em caso de dúvida sobre comportamento implementado, consultar as fontes operacionais descritas no [README](../../README.md#documentos). O [plano 1.5.0](../releases/RELEASE_1.5.0_PLAN.md) e ADR 018 são alvo aprovado, ainda não implementado. Não inferir pendências novas de decisões históricas.
+ADRs preservam contexto, motivação e decisões na data em que foram tomadas. Os estados abaixo guiam **consulta atual**; não alteram a decisão histórica. Em caso de dúvida sobre comportamento implementado, consultar as fontes operacionais descritas no [README](../../README.md#documentos). O [plano 1.5.0](../releases/RELEASE_1.5.0_PLAN.md) e ADR 018 descrevem o escopo aprovado. Consulte o [fechamento da alpha.1](../releases/RELEASE_1.5.0-alpha.1.md) para as entregas realizadas. Não inferir pendências novas de decisões históricas.
 
 | Decisão | Estado de consulta | Observação |
 |---|---|---|

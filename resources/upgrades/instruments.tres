@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/upgrade_definition.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icons/compass.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"instruments"
+display_name = "Instrumentos"
+description = "Mostra a profundidade em blocos. Depois, indica a posição em relação à base (esquerda negativa, direita positiva) e o nome da região."
+costs = Array[Dictionary]([{&"copper_ingot": 5}, {&"iron_ingot": 5}, {&"gold_ingot": 5}])
+values = Array[float]([0.0, 1.0, 2.0, 3.0])
+icons = Array[Texture2D]([ExtResource("2")])
+category = "Exploração"
+level_names = Array[String](["Instrumentos", "Medidor de profundidade", "Medidor horizontal", "Identificador regional"])
+effect_label = "Indicadores na tela"

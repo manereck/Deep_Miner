@@ -147,7 +147,7 @@ const css = name => getComputedStyle(document.documentElement).getPropertyValue(
 const time = s => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
 const ENDS = {retorno: "Voltou", derrota: "Morreu ou pediu resgate", interrompida: "Jogo fechado"};
 const sum = (list, f) => list.reduce((n, t) => n + f(t), 0), count = n => Math.round(n).toLocaleString("pt-BR");
-const mineOf = t => `${t.jogador}|${t.seed}|${t.gerador}`;
+const mineOf = t => `${t.jogador}|${t.mina ?? t.seed}|${t.gerador}`;
 const sideText = n => n === 0 ? "0" : `${Math.abs(n)} ${n < 0 ? "à esquerda" : "à direita"}`;
 function reach(list) { // até onde a rota foi, para cada lado da base
   let left = 0, right = 0;
@@ -165,11 +165,15 @@ function ending(list) {
   return [[n("retorno"), "volta", "voltas"], [n("derrota"), "derrota", "derrotas"], [n("interrompida"), "interrompida", "interrompidas"]].filter(e => e[0]).map(e => `${e[0]} ${e[0] === 1 ? e[1] : e[2]}`).join(", ");
 }
 // Cada linha recebe uma lista: uma expedição só ou a rota total.
+const returnsOnly = metric => list => {
+  const returns = list.filter(t => t.fim === "retorno");
+  return returns.length ? metric(returns) : "—";
+};
 const ROWS = [
-  ["Duração", l => time(sum(l, t => t.resumo.duracao))], ["Tempo de volta", l => time(sum(l, t => t.resumo.duracao - (t.passos[t.resumo.fundo * 3 + 2] || 0) / 10))], ["Profundidade máxima", l => Math.max(...l.map(t => t.resumo.prof))],
+  ["Duração", l => time(sum(l, t => t.resumo.duracao))], ["Tempo de volta", returnsOnly(l => time(sum(l, t => t.resumo.volta ?? Math.max(0, t.resumo.duracao - (t.passos[t.resumo.fundo * 3 + 2] || 0) / 10))))], ["Profundidade máxima", l => Math.max(...l.map(t => t.resumo.prof))],
   ["Distância (blocos)", l => count(sum(l, t => t.resumo.distancia))], ["Blocos diferentes visitados", l => count(explored(l).cells)],
   ["Lado mais distante", reach], ["Caminho repetido", l => Math.round(explored(l).repeated * 100) + "%"],
-  ["Volta pelo mesmo caminho", l => Math.round(sum(l, t => t.resumo.mesma_volta) / l.length) + "%"],
+  ["Volta pelo mesmo caminho", returnsOnly(l => Math.round(sum(l, t => t.resumo.mesma_volta) / l.length) + "%")],
   ["Parado", l => time(sum(l, t => t.resumo.parado))], ["Blocos cavados", l => count(sum(l, t => t.resumo.cavados))],
   ["Carga no fim", l => l.length === 1 ? `${l[0].carga}/${l[0].capacidade}` : count(sum(l, t => t.carga))], ["Fim", ending]];
 // Só fazem sentido na comparação: deixam justas rotas com números diferentes de expedições.
@@ -210,7 +214,7 @@ function drawHeat(list) {
     const seen = new Set(), p = t.passos;
     for (let i = 0; i < p.length; i += 3) {
       const key = p[i] + "," + p[i + 1], cell = cells.get(key) || {trips: 0, time: 0};
-      cell.time += ((i + 5 < p.length ? p[i + 5] : t.resumo.duracao * 10) - p[i + 2]) / 10;
+      cell.time += Math.max(0, (i + 5 < p.length ? p[i + 5] : t.resumo.decimos ?? t.resumo.duracao * 10) - p[i + 2]) / 10;
       if (!seen.has(key)) { cell.trips++; seen.add(key); }
       cells.set(key, cell);
     }
@@ -247,8 +251,8 @@ function drawRoute(canvas, list, color) {
   for (const o of list) {
     const p = o.passos, last = p.length / 3 - 1;
     const line = (from, to, dash) => { c.beginPath(); c.setLineDash(dash); c.lineWidth = many ? .3 : .45; c.strokeStyle = ink; c.lineJoin = "round"; c.globalAlpha = many ? .7 : 1;
-      for (let i = from; i <= to; i++) c[i === from ? "moveTo" : "lineTo"](p[i * 3] + .5, p[i * 3 + 1] + .5); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; };
-    line(0, o.resumo.fundo, []); line(o.resumo.fundo, last, [1, .7]);
+      for (let i = from; i <= to; i++) c[i === from || Math.max(Math.abs(p[i * 3] - p[i * 3 - 3]), Math.abs(p[i * 3 + 1] - p[i * 3 - 2])) > 10 ? "moveTo" : "lineTo"](p[i * 3] + .5, p[i * 3 + 1] + .5); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; };
+    if (o.fim === "retorno") { line(0, o.resumo.fundo, []); line(o.resumo.fundo, last, [1, .7]); } else line(0, last, []);
   }
   c.fillStyle = c.strokeStyle = css("--bad");
   for (const o of list) {
@@ -344,9 +348,9 @@ function summary() {
 
   // Itens: tudo o que se sabe de cada um, em uma linha.
   const cell = n => n ? count(n) : "-";
-  const lines = (game.itens || []).map(i => { const n = k => get(k + "." + i.id); return [i, n("coletado"), n("depositado"), n("perdido"), n("forjado"), i.base || 0, n("cristais_usados")]; });
-  table("items", ["Item", "Coletado", "Levado à base", "Perdido", "Forjado", "Usado", "Na base agora"], lines.filter(l => l.slice(1).some(Boolean)).map(([i, a, b, c, d, e, f]) =>
-    [el("span", "named", img(i.icone), i.nome), cell(a), cell(b), cell(c), cell(d), cell(f), cell(e)]));
+  const lines = (game.itens || []).map(i => { const n = k => get(k + "." + i.id); return [i, n("coletado"), n("depositado"), n("perdido"), n("forjado"), i.base || 0, n("cristais_usados"), n("descartado")]; });
+  table("items", ["Item", "Coletado", "Levado à base", "Perdido", "Forjado", "Usado", "Descartado", "Na base agora"], lines.filter(l => l.slice(1).some(Boolean)).map(([i, a, b, c, d, e, f, discarded]) =>
+    [el("span", "named", img(i.icone), i.nome), cell(a), cell(b), cell(c), cell(d), cell(f), cell(discarded), cell(e)]));
   bars("blocks", blocks.map(([id, n]) => [game.blocos?.[id]?.icone || "", game.blocos?.[id]?.nome || id, n]));
   const regions = group("tempo_em."), all = total(regions) || 1;
   bars("regions", regions.map(([id, n]) => [null, REGIONS[id] || id, n]), n => `${long(n)} (${Math.round(n / all * 100)}%)`);
@@ -357,7 +361,7 @@ function summary() {
   facts("facts", [["Voltas para a base", ends.retorno || 0], ["Derrotas", ends.derrota || 0], ...Object.entries(ends).filter(e => !["retorno", "derrota"].includes(e[0])).map(([k, n]) => [ENDS[k] || k, n]),
     ["Mochila cheia", get("mochila_cheia")], ["Dinamites acesas", get("dinamites_acesas")], ["Blocos explodidos", get("blocos_explodidos")],
     ...group("baus.").map(([id, n]) => [KINDS[id] || id, n]), ["Cofres abertos", get("cofres_abertos")], ["Viagens de elevador", get("viagens_elevador")], ...made,
-    ["Minas carregadas", get("minas_geradas")], ["FPS médio", samples ? Math.round(fps / samples) : "-"], ["FPS mínimo", samples ? low : "-"],
+    ["Minas geradas", get("minas_geradas")], ["Minas recarregadas", get("minas_carregadas")], ["Retomadas", get("retomadas")], ["FPS médio", samples ? Math.round(fps / samples) : "-"], ["FPS mínimo amostrado", samples ? low : "-"],
     ...Object.keys(C).filter(k => !used.has(k)).map(k => [k, count(C[k])])]); // um contador novo aparece sozinho
 
   table("bought", ["Melhoria", "Tempo de jogo", "Expedições", "Mortes"], (game.compras || []).map(u => { const m = game.melhorias?.[u.id];
@@ -374,14 +378,14 @@ function shafts() {
     const died = t.fim === "derrota", hole = el("i", died ? "died" : ""), column = el("div", "shaft", hole, el("b", "", died ? "×" : ""));
     hole.style.height = Math.max(t.prof / deepest * 220, 4) + "px";
     column.tabIndex = 0;
-    const text = `Expedição ${i + 1}: ${ENDS[t.fim] || t.fim}\nProfundidade ${t.prof}\nDuração ${time(t.duracao)}, volta ${time(t.volta)}\nCarga ${t.carga}/${t.capacidade}`;
+    const text = `Expedição ${i + 1}: ${ENDS[t.fim] || t.fim}\nProfundidade ${t.prof}\nDuração ${time(t.duracao)}, volta ${t.fim === "retorno" ? time(t.volta) : "—"}\nCarga ${t.carga}/${t.capacidade}`;
     column.setAttribute("aria-label", text);
     column.onmousemove = e => tell(text, e.clientX, e.clientY);
     column.onfocus = () => { const r = column.getBoundingClientRect(); tell(text, r.left, r.top + 40); };
     column.onmouseleave = column.onblur = () => $("tip").style.display = "none";
     return column; }));
   box.scrollLeft = box.scrollWidth;
-  table("trips", ["Expedição", "Fim", "Profundidade", "Duração", "Tempo de volta", "Carga"], list.map((t, i) => [String(i + 1), ENDS[t.fim] || t.fim, String(t.prof), time(t.duracao), time(t.volta), `${t.carga}/${t.capacidade}`]).reverse());
+  table("trips", ["Expedição", "Fim", "Profundidade", "Duração", "Tempo de volta", "Carga"], list.map((t, i) => [String(i + 1), ENDS[t.fim] || t.fim, String(t.prof), time(t.duracao), t.fim === "retorno" ? time(t.volta) : "—", `${t.carga}/${t.capacidade}`]).reverse());
 }
 function tell(text, x, y) { const tip = $("tip"); tip.style.display = text ? "block" : "none"; if (!text) return;
   tip.textContent = text; tip.style.left = Math.max(Math.min(x + 14, innerWidth - tip.offsetWidth - 8), 0) + "px"; tip.style.top = Math.max(Math.min(y + 14, innerHeight - tip.offsetHeight - 8), 0) + "px"; }

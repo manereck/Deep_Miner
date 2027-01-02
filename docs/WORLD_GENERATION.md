@@ -1,8 +1,8 @@
 # World Generation — Deep Miner
 
-**Baseline vigente:** 1.4.0, gerador v12. Os requisitos e as versões anteriores abaixo são históricos.
+**Versão jogável** — 1.5.0-alpha.1, gerador v13.
 
-## Estado atual (v12)
+## Estado atual (v13)
 
 | Elemento | Configuração |
 |---|---|
@@ -16,7 +16,7 @@
 | Estruturas | acampamento: chance 50%, profundidade 20–55; cofre: 25%, profundidade 40–89, com chave próxima |
 | Chunks | 16×16; margem de carga 1 e retenção 2 |
 
-Quantidades de veios e chances são parâmetros do gerador, não garantias de rendimento de cada mina. As áreas intermediárias ficam em lados opostos e têm descoberta independente. A v12 vale para novas minas; o snapshot do save preserva o mundo anterior. Para alterações de algoritmo, incrementar VERSION e testar determinismo, distribuição, acesso e retomada.
+Quantidades de veios e chances são parâmetros do gerador, não garantias de rendimento de cada mina. As áreas intermediárias ficam em lados opostos e têm descoberta independente. A v13 vale para novas minas; o snapshot do save preserva o mundo anterior. Para alterações de algoritmo, incrementar VERSION e testar determinismo, distribuição, acesso e retomada.
 
 
 ## 1. Responsabilidade
@@ -100,9 +100,9 @@ As Cavernas Cristalinas e o Complexo passam de 40 para 42 colunas e encostam na 
 
 Golden ganha quatro salões, um por quarto da largura: 19 a 27 blocos de largura e até 8 de altura, com pontas no teto e uma coluna. Eles nunca tocam a sala do elevador. Os veios sobem para 57 de ouro e 18 de ferro, para compensar a rocha aberta. Acima de Golden nada muda.
 
-## Geração-alvo 1.5.0 (não implementada)
+## Expansão da 1.5.0
 
-A versão do gerador será incrementada na alpha que alterar resultados. Profundidade máxima jogável 150 tiles (não confundir altura do array, índice de linha e profundidade relativa); largura 120 e tile 16×16 como referência de continuidade. A altura física deve ser derivada da convenção de superfície e validada contra as bordas.
+Na alpha.1 a profundidade é a linha do personagem menos 8 mais 1, limitada a zero na superfície. A HUD identifica Golden de 60 a 90, Volcanic Depths de 91 a 120 e Forgotten Depths de 121 a 150. A última linha é 157. A arte, os materiais e os riscos próprios das duas últimas regiões estão previstos para a alpha.2.
 
 | Região | Profundidade de design | Conteúdo |
 |---|---|---|

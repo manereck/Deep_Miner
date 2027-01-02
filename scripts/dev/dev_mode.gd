@@ -34,7 +34,12 @@ static func start(progress: Progress, save_path: String) -> bool:
 	for file: String in [base, base + ".bak", base.get_basename() + "_stats.json", base.get_basename() + "_caminhos.jsonl"]:
 		if FileAccess.file_exists(file):
 			DirAccess.remove_absolute(file)
-	if not SaveService.new(base).save_progress(progress):
+	# A cópia recebe os equipamentos e a mina, mas inicia registros próprios.
+	var journal: Dictionary = progress.journal
+	progress.journal = {}
+	var copied: bool = SaveService.new(base).save_progress(progress)
+	progress.journal = journal
+	if not copied:
 		return false
 	_on = {&"safe": true}
 	next_seed = 0

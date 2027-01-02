@@ -1,22 +1,24 @@
 # Deep Miner
 
-**Versão executável 1.4.0 — planejamento aprovado da 1.5.0**
+**1.5.0-alpha.1 encerrada em 02/01/2027** · [Entregas, testes e pendências da beta](docs/releases/RELEASE_1.5.0-alpha.1.md)
+
+**Salvamento no Windows** — A 1.5 inicia uma campanha separada. Após gravá-la, o jogo remove sem aviso o save e o backup ativo da 1.4.0 na pasta padrão anterior. Configurações, caminhos e estatísticas antigos permanecem na pasta de origem.
 
 Deep Miner é um jogo 2D de plataforma e mineração com progressão roguelike. O jogador explora um mundo subterrâneo, minera blocos manualmente, coleta recursos, descobre regiões e estruturas e investe o que conquista em melhorias persistentes entre expedições. A 1.5.0 acrescentará um legado permanente entre Rebirths.
 
 ## Estado do projeto
 
-- **Versão:** 1.4.0 — fechamento aprovado em 31/12/2026; commit de fechamento `5121abe` e tag `v1.4.0` confirmados no GitHub.
+- **Última versão estável:** 1.4.0 — fechamento aprovado em 31/12/2026, commit `5121abe` e tag `v1.4.0`.
 - **Apresentação 1.3.x:** aceita pelo responsável e consolidada na 1.4.0, sem retroagir tag.
 - **Conteúdo:** Golden, forjas, elevador, estruturas, save da mina, descoberta e modo desenvolvedor.
-- **Próxima atualização:** [1.5.0 — plano aprovado](docs/releases/RELEASE_1.5.0_PLAN.md), ainda não implementada. Volcanic Depths e Forgotten Depths, profundidade 150, Rebirth e árvore ancestral; quatro alphas (a quarta consolida as estatísticas e o relatório HTML offline), seguidas de betas de validação, correções e balanceamento conforme necessário.
+- **Em desenvolvimento:** [1.5.0](docs/releases/RELEASE_1.5.0_PLAN.md). A alpha.1 inclui profundidade 150, descarte, medidores, amuletos e registros de expedição. As próximas etapas cobrem novas regiões, Rebirth e o relatório completo.
 - **Tecnologia:** Godot 4.8 + GDScript tipado.
 - **Direção visual:** pixel art; câmera lateral (side view).
 - **Mundo:** exploração subterrânea vertical, com regiões e áreas especiais.
 
 A linha 1.2.0 introduziu, em alphas, mochila por peso, armazenamento automático, chunks, iluminação, Cavernas Cristalinas, Complexo Abandonado, cristais e dinamite. A 1.3.0 cuida de HUD, arte e som; a 1.4.0 leva até Golden, com produção na base e estruturas raras.
 
-> O conteúdo jogável e os controles abaixo descrevem a 1.4.0. O plano da 1.5.0 não altera a versão executável.
+No inventário, selecione um recurso e a quantidade para descartar. O descarte é imediato. Na base, compre os instrumentos na ordem profundidade, horizontal e região. O primeiro libera também o máximo no inventário e a profundidade no F3. Para encerrar, use **Esc → Salvar e sair**.
 
 ## Como rodar
 
@@ -52,11 +54,13 @@ godot --headless --fixed-fps 60 --script res://tests/integration/test_dev_mode.g
 godot --headless --fixed-fps 60 --script res://tests/integration/test_room_smoke.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_camp_fall.gd
 godot --headless --fixed-fps 60 --script res://tests/integration/test_discovery.gd
+godot --headless --fixed-fps 60 --script res://tests/integration/test_discard.gd
+godot --headless --fixed-fps 60 --script res://tests/integration/test_session_ids.gd
 ```
 
 ## Documentos
 
-A versão executável é 1.4.0; o plano 1.5.0 é aprovado, não implementado. Consulte somente as seções vigentes para comportamento atual e as seções-alvo para a próxima atualização.
+A versão executável é 1.5.0-alpha.1. As seções de planejamento também incluem funcionalidades de etapas futuras.
 
 | Documento | Fonte de referência |
 |---|---|
@@ -82,7 +86,7 @@ Não seguir instruções de planos encerrados ou ADRs substituídas. Em caso de 
 2. Preferir sistemas configuráveis por dados em vez de regras duplicadas.
 3. Usar GDScript tipado e `Resource`s tipados para definições de conteúdo.
 4. Manter lógica de domínio testável sem depender de cenas ou nós.
-5. Preservar saves existentes por migrações explícitas e versionadas; quando houver reset incompatível aprovado, avisar e preservar backup (caso da 1.5.0).
+5. Preservar saves por migrações explícitas e versionadas, observando a exceção da transição 1.4.0 para 1.5.0 na ADR 018.
 6. Não tratar propostas de balanceamento como valores finais sem testes e aprovação.
 7. Registrar decisões importantes em ADRs e mudanças no changelog.
 8. Não declarar uma versão concluída antes de validar build, testes, migração de save e changelog.
@@ -95,5 +99,5 @@ Não seguir instruções de planos encerrados ou ADRs substituídas. Em caso de 
 - `1.2.0`: mochila, chunks, iluminação, regiões e cristais.
 - `1.3.0-alpha.1–3`: apresentação (HUD, arte e som); aceita como parte da 1.4.0, sem tag final específica presumida.
 - `1.4.0`: conteúdo e estabilização; fechamento aprovado.
-- `1.5.0`: planejamento aprovado; alphas.1–4, beta.1, beta.2, beta.3… conforme necessário para validação, correções e balanceamento; lançamento após aceite. Exceção explícita de compatibilidade de progressão: novo save, backup do anterior.
+- `1.5.0` em desenvolvimento com quatro alphas, betas conforme necessário e lançamento após aceite.
 - Incrementar MINOR para funcionalidades compatíveis; PATCH para correções; MAJOR para mudanças incompatíveis relevantes.

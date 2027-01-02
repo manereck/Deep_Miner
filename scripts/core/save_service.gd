@@ -15,6 +15,16 @@ func _init(save_path: String = "user://save.json") -> void:
 	path = save_path
 
 
+## Só os dois slots de progresso da instalação anterior. Não percorre diretórios.
+static func remove_14_slots(old_path: String) -> bool:
+	for slot: String in [old_path + ".bak", old_path]:
+		var raw: Variant = _read(slot)
+		if raw is Dictionary and raw.get("schema_version") == 5 and raw.get("game_version") == "1.4.0":
+			if DirAccess.remove_absolute(slot) != OK:
+				return false
+	return true
+
+
 func load_progress() -> Progress:
 	read_only = false
 	message = ""
@@ -76,7 +86,7 @@ func save_progress(progress: Progress) -> bool:
 		"generator_version": WorldGenerator.VERSION,
 		"created_at": Time.get_datetime_string_from_system(true),
 		"data": {"storage": progress.storage, "upgrades": progress.upgrades, "max_depth": progress.max_depth,
-			"forges": progress.forges, "elevator_found": progress.elevator_found, "known": progress.known.keys(), "mine": progress.mine},
+			"forges": progress.forges, "elevator_found": progress.elevator_found, "known": progress.known.keys(), "mine": progress.mine, "journal": progress.journal},
 	}
 	envelope["check"] = _seal(SCHEMA_VERSION, JSON.parse_string(JSON.stringify(envelope["data"])))
 	var temp: String = path + ".tmp"
@@ -244,6 +254,8 @@ static func _decode(raw: Variant) -> Progress:
 		return null
 	var progress: Progress = Progress.new()
 	progress.max_depth = int(data["max_depth"])
+	if schema >= 6 and data.get("journal") is Dictionary:
+		progress.journal = data["journal"]
 	if schema >= 4:
 		if not (_read_counts(data.get("storage"), progress.storage)
 				and _read_counts(data.get("upgrades"), progress.upgrades)):

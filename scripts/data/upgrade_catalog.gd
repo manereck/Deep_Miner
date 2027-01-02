@@ -13,6 +13,7 @@ const ALL: Array[UpgradeDefinition] = [
 	preload("res://resources/upgrades/forge.tres"),
 	preload("res://resources/upgrades/forge_radio.tres"),
 	preload("res://resources/upgrades/elevator.tres"),
+	preload("res://resources/upgrades/instruments.tres"),
 ]
 
 

@@ -35,11 +35,15 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var body: CharacterBody2D = get_parent()
 	_clock += delta
+	# A intenção de andar continua contra a parede, mas o corpo fica parado.
+	var horizontal: float = body.get_real_velocity().x
+	if body.is_on_wall() and horizontal * body.get_wall_normal().x <= 0.0:
+		horizontal = 0.0
 	var mining: bool = Input.is_action_pressed("mine")
 	if mining:
 		flip_h = get_global_mouse_position().x < body.global_position.x
-	elif absf(body.velocity.x) > 5.0:
-		flip_h = body.velocity.x < 0.0
+	elif absf(horizontal) > 5.0:
+		flip_h = horizontal < 0.0
 	_pickaxe.visible = mining
 	_pickaxe.flip_h = flip_h
 	_legs.flip_h = flip_h
@@ -47,7 +51,7 @@ func _process(delta: float) -> void:
 		var swing: int = int(_clock / SWING_TIME) % SWING_FRAMES
 		frame = 6 + WALK_FRAMES + swing
 		_pickaxe.frame_coords = Vector2i(swing, clampi(tool_level, 0, 3))
-	if not body.is_on_floor() or absf(body.velocity.x) <= 5.0:
+	if not body.is_on_floor() or absf(horizontal) <= 5.0:
 		_walked = 0.0
 		var air: int = 0 if body.is_on_floor() else 1 if body.velocity.y < 0.0 else 2
 		_legs.frame = 0 if air == 0 else WALK_FRAMES + air
@@ -55,7 +59,7 @@ func _process(delta: float) -> void:
 			frame = int(_clock * 3.2) % 4 if air == 0 else 3 + WALK_FRAMES + air
 		return
 	var before: int = int(_walked / STEP_PIXELS)
-	_walked += absf(body.velocity.x) * delta
+	_walked += absf(horizontal) * delta
 	var now: int = int(_walked / STEP_PIXELS)
 	_legs.frame = 1 + now % WALK_FRAMES
 	if not mining:

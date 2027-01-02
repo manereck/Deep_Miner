@@ -36,7 +36,8 @@ var _buffs: CrystalBuffs = CrystalBuffs.new()
 var _explosives: Explosives = Explosives.new()
 var stats: GameStats
 var paths: PathLog
-var _stats_timer: float = 0.0
+var _last_trip: Dictionary = {}
+var _clean_legacy: bool = false
 var _fps_timer: float = -3.0  # ignora o carregamento
 var _refused_at: int = -10000
 var _panel: InventoryPanel = InventoryPanel.new()
@@ -70,6 +71,9 @@ func _ready() -> void:
 			DevMode.next_seed = 0
 	_saves = SaveService.new(save_path)
 	progress = _saves.load_progress()
+	_clean_legacy = save_path == "user://save.json" and not DevMode.active and OS.get_name() == "Windows" \
+		and ProjectSettings.get_setting("application/config/custom_user_dir_name") == "Deep Miner - 1.5 Teste" \
+		and not progress.journal.get("legacy_done", false)
 	# Uma seed escolhida à mão sempre cria a mina; sem ela, continua a que estava salva.
 	var saved: Dictionary = progress.mine if seed_value == 0 else {}
 	if not saved.is_empty():
@@ -119,13 +123,13 @@ func _ready() -> void:
 				progress.learn(StringName(key.get_slice(".", 1)))
 	if stats.play_time == 0.0 and not progress.upgrades.is_empty():
 		stats.partial = true
-	stats.add("minas_geradas")
+	_open_journal(not saved.is_empty())
 	_player.position = SPAWN
 	if not saved.is_empty():
 		_player.restore(Vector2(saved["player"][0], saved["player"][1]), saved["from"], saved["speed"])
 		health = int(saved["health"])
 		_compass_time = float(saved["compass"])
-	_inside_base = _at_base()
+	_inside_base = _at_base() and not paths.active()
 	add_child(_structures)
 	_structures.setup(structures)
 	_structures.settle(world.grid, false)
@@ -233,18 +237,14 @@ func _physics_process(delta: float) -> void:
 	_buffs.tick(delta)  # pausa junto com o jogo
 	_tick_explosives(delta)
 	_tick_structures(delta)
-	stats.tick(delta, _depth(), _region(), _at_base())
+	stats.tick(delta, _region())
 	if not paths.active() and not _at_base():
 		paths.start(_path_context())
 	paths.tick(delta, _player_cell(), _player.velocity.length_squared() < 1.0 and not Input.is_action_pressed("mine"))
-	_stats_timer += delta
 	_fps_timer += delta
 	if _fps_timer >= 1.0:
 		_fps_timer = 0.0
 		_sample_fps()
-	if _stats_timer >= 15.0:
-		_stats_timer = 0.0
-		_save_stats()
 	_player.speed_factor = _buffs.speed()
 	_player.jump_factor = _buffs.jump()
 	_mining.damage_per_second = DevMode.DIG_DAMAGE if DevMode.has(&"dig") else progress.damage_per_second() * _buffs.mining()
@@ -265,8 +265,11 @@ func _process(_delta: float) -> void:
 	if _save_timer >= AUTOSAVE and _player.is_on_floor():
 		_save()
 	_audio.set_ambient(_ambient())
-	var debug: String = "FPS %d\nchunks %d\nprof. %d\nseed %d" % [Engine.get_frames_per_second(), _world.loaded_chunks(), depth, seed_value]
+	var debug: String = "FPS %d\nchunks %d\nseed %d" % [Engine.get_frames_per_second(), _world.loaded_chunks(), seed_value]
+	if progress.level(&"instruments") > 0:
+		debug += "\nprof. %d" % depth
 	_hud.refresh(health, progress, _hint(), _buffs.active(), debug, _status_extras())
+	_hud.show_instruments(_instrument_readings())
 
 
 # Centro da câmera, que para nas bordas do mapa.
@@ -284,10 +287,13 @@ func _notification(what: int) -> void:
 
 # Sair ou trocar de mina salva o recorde.
 func _exit_tree() -> void:
-	paths.finish("interrompida", "Jogo fechado", inventory.current_weight(), inventory.capacity)
-	_save_stats()
-	if not _saved_on_close:
-		_save()
+	if not _saved_on_close and not _save():
+		return
+	# O checkpoint continua aberto. A interrupção é provisória até a retomada.
+	if paths.active():
+		paths.event("interrupcao")
+		_finish_trip("interrompida", "Jogo fechado")
+		_save_stats()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -330,7 +336,7 @@ func _on_discard_requested(id: StringName, amount: int) -> void:
 	if not _panel.visible or not inventory.discard(id, amount):
 		return
 	stats.add("descartado." + String(id), amount)
-	_save_stats()
+	paths.discarded(id, amount)
 	_hud.notify("-%d de %s (descartado)" % [amount, ItemCatalog.label(id)])
 	_save()
 
@@ -338,7 +344,6 @@ func _on_discard_requested(id: StringName, amount: int) -> void:
 func _on_purchased(upgrade: UpgradeDefinition) -> void:
 	_audio.play(&"buy")
 	stats.bought(upgrade.id, progress.level(upgrade.id))
-	_save_stats()
 	_apply_upgrades()
 	_hud.notify("%s: %s!" % [upgrade.display_name, "consertado" if upgrade.id == &"elevator" else "comprado"])
 	_save()
@@ -373,6 +378,7 @@ func reset_progress() -> bool:
 	progress = fresh
 	stats = GameStats.new()
 	paths.reset(false)
+	_last_trip = {}
 	_save_stats()
 	inventory = Inventory.new()
 	_abandoned = true
@@ -431,9 +437,10 @@ func _path_context() -> Dictionary:
 			["forgotten", Rect2i(0, WorldGenerator.VOLCANIC_END, WorldGenerator.WIDTH, WorldGenerator.HEIGHT - WorldGenerator.VOLCANIC_END)]]:
 		var area: Rect2i = entry[1]
 		areas[entry[0]] = [area.position.x, area.position.y, area.size.x, area.size.y]
-	return {"versao": str(ProjectSettings.get_setting("application/config/version")), "gerador": WorldGenerator.VERSION,
-		"seed": seed_value, "largura": WorldGenerator.WIDTH, "altura": WorldGenerator.HEIGHT, "superficie": WorldGenerator.SURFACE,
-		"base": int(SPAWN.x) / TILE, "terreno": Marshalls.raw_to_base64(solid), "areas": areas, "melhorias": levels}
+	var context: Dictionary = stats.context.duplicate()
+	context.merge({"base": int(SPAWN.x) / TILE, "terreno": Marshalls.raw_to_base64(solid),
+		"areas": areas, "melhorias": levels, "instrumentos": progress.level(&"instruments")})
+	return context
 
 
 func _open_paths() -> void:
@@ -586,8 +593,8 @@ func _hurt(cause: String, damage: int) -> bool:
 	_hud.notify("%s: -%d de vida" % [cause, damage])
 	if health <= 0:
 		return true  # a derrota salva somente depois de aplicar todas as perdas
-	if damage > 0 and _save():
-		_save_stats()
+	if damage > 0:
+		_save()
 	return false
 
 
@@ -613,8 +620,31 @@ func _activate(crystal: ConsumableDefinition) -> void:
 	_hud.notify(crystal.display_name + " ativado!")
 
 
+const REGION_NAMES: Dictionary[String, String] = {
+	"base": "Base", "mina": "Mina", "complexo": "Complexo Abandonado",
+	"cavernas": "Cavernas Cristalinas", "golden": "Golden",
+	"volcanic": "Volcanic Depths", "forgotten": "Forgotten Depths",
+}
+
+
+func _instrument_readings() -> String:
+	var level: int = progress.level(&"instruments")
+	if level == 0:
+		return ""
+	var text: String = "Profundidade: %d" % _depth()
+	if level >= 2:
+		var offset: int = _player_cell().x - floori(SPAWN.x / TILE)
+		text += "\nHorizontal: " + ("+" if offset > 0 else "") + str(offset)
+	if level >= 3:
+		var region: String = _region()
+		text += "\n" + ("Superfície" if region == "mina" and _depth() == 0 else REGION_NAMES[region])
+	return text
+
+
 func _panel_info() -> String:
-	return "Profundidade %d (recorde %d)   Seed %d" % [_depth(), progress.max_depth, seed_value]
+	if progress.level(&"instruments") == 0:
+		return "Seed %d" % seed_value
+	return "Profundidade %d   Máximo %d   Seed %d" % [_depth(), progress.max_depth, seed_value]
 
 
 ## Primeira vez que pega um item. Devolve true se isso liberou algo na loja ou na forja.
@@ -653,8 +683,7 @@ func _store_crystal() -> void:
 func return_to_base() -> void:
 	if inventory.current_weight() > 0:
 		_audio.play(&"deposit")
-	stats.end_trip("retorno", inventory.current_weight(), inventory.capacity)
-	paths.finish("retorno", "", inventory.current_weight(), inventory.capacity)
+	_finish_trip("retorno", "")
 	for item_id: StringName in ItemCatalog.ids():
 		if inventory.count(item_id) > 0:
 			stats.add("depositado." + item_id, inventory.count(item_id))
@@ -668,13 +697,11 @@ func return_to_base() -> void:
 func defeat(reason: String) -> void:
 	_audio.play(&"death")
 	stats.add("mortes." + reason)
-	stats.end_trip("derrota", inventory.current_weight(), inventory.capacity)
-	paths.finish("derrota", reason, inventory.current_weight(), inventory.capacity)
+	_finish_trip("derrota", reason)
 	var lost: Dictionary[StringName, int] = progress.apply_defeat(inventory)
 	for item_id: StringName in lost:
 		if lost[item_id] > 0:
 			stats.add("perdido." + item_id, lost[item_id])
-	_save_stats()
 	inventory.held.clear()
 	_buffs.clear()
 	_drop_key()
@@ -731,11 +758,40 @@ func _on_platform(x: float) -> bool:
 
 # --- Save -------------------------------------------------------------------
 
+func _open_journal(restored: bool) -> void:
+	var journal: Dictionary = progress.journal
+	if journal.has("stats"):
+		stats.restore(journal["stats"])
+		_last_trip = journal.get("last", {})
+		paths.reconcile(stats.trips, _last_trip)
+	stats.open_mine(restored, seed_value, DevMode.active)
+	if restored and not journal.get("active", {}).is_empty():
+		paths.resume(journal["active"], stats.context["sessao"])
+		if paths.active():
+			stats.add("retomadas")
+			_save_stats()
+
+
+func _finish_trip(outcome: String, reason: String) -> void:
+	var trip: Dictionary = paths.finish(outcome, reason, inventory.current_weight(), inventory.capacity, false)
+	if not trip.is_empty():
+		_last_trip = trip
+		stats.record(trip)
+
+
 ## Progresso e mina vão sempre juntos: um baú aberto e o que saiu dele nunca se separam.
 func _save() -> bool:
 	_save_timer = 0.0
 	progress.mine = {} if _abandoned else _snapshot()
+	progress.journal = {"stats": stats.snapshot(), "active": paths.checkpoint(), "last": _last_trip,
+		"legacy_done": not _clean_legacy}
 	var ok: bool = _saves.save_progress(progress)
+	if ok:
+		if _clean_legacy:
+			# A 1.4 usava o diretório padrão do Godot. A 1.5 tem pasta própria.
+			var old_path: String = OS.get_user_data_dir().get_base_dir().path_join("Godot/app_userdata/Deep Miner/save.json")
+			_clean_legacy = not SaveService.remove_14_slots(old_path)
+		_save_stats()
 	if not ok and not _save_failed and not _saves.read_only and _hud.is_inside_tree():
 		_hud.notify("Não foi possível salvar. O último save foi mantido.")
 	_save_failed = not ok
@@ -744,7 +800,9 @@ func _save() -> bool:
 
 func _save_stats() -> void:
 	if not _saves.read_only:
-		stats.save(_stats_path())
+		var saved: bool = stats.save(_stats_path())
+		if (not paths.flush() or not saved) and _hud.is_inside_tree():
+			_hud.notify("Registros locais indisponíveis. Dados mantidos no save.")
 
 
 func _snapshot() -> Dictionary:
@@ -835,6 +893,7 @@ func _ride(to: Vector2) -> void:
 	_fog.invalidate()
 	_hud.flash_black()
 	stats.add("viagens_elevador")
+	paths.event("elevador")
 
 
 func _repair_elevator() -> void:

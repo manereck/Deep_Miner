@@ -12,13 +12,22 @@ func _init() -> void:
 	inventory.add(&"copper", 31)
 	if progress.apply_defeat(inventory)[&"copper"] != 31 or inventory.count(&"copper") != 0:
 		failures += 1
-	for case: Array in [[1, 24], [2, 16], [3, 8]]:
+	for case: Array in [[1, 27], [2, 22], [3, 18], [4, 13]]:
 		var warded: Progress = Progress.new()
 		warded.upgrades[&"amulet"] = case[0]
 		inventory.add(&"copper", 31)
 		if warded.apply_defeat(inventory)[&"copper"] != case[1]:
 			failures += 1
 		inventory.remove(&"copper", 999)
+	var protected: Progress = Progress.new()
+	protected.upgrades[&"amulet"] = 4
+	protected.bank = 10
+	inventory.add(&"copper", 20)
+	inventory.add(&"iron", 1)
+	protected.apply_defeat(inventory, 30)
+	if inventory.count(&"copper") != 16 or inventory.count(&"iron") != 0 or protected.bank != 10:
+		failures += 1
+	inventory.remove(&"copper", 16)
 	inventory.add(&"copper_ingot", 8)
 	progress.deposit(inventory)
 	if not progress.buy(pickaxe) or progress.stored(&"copper_ingot") != 0 or progress.damage_per_second() != 7.0:

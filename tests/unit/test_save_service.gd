@@ -8,6 +8,12 @@ var _failures: int = 0
 func _init() -> void:
 	_clean()
 	var saves: SaveService = SaveService.new(PATH)
+	_write('{"game_version":"1.4.0","schema_version":5}')
+	DirAccess.copy_absolute(PATH, PATH + ".bak")
+	_check(SaveService.remove_14_slots(PATH) and not FileAccess.file_exists(PATH) and not FileAccess.file_exists(PATH + ".bak"), "remove só os slots da 1.4")
+	_write('{"game_version":"1.4.0","schema_version":6}')
+	_check(SaveService.remove_14_slots(PATH) and FileAccess.file_exists(PATH), "preserva testes da 1.5 com versão antiga")
+	_clean()
 	_check(saves.load_progress().bank == 0, "sem arquivo")
 	_write('{"version":1,"bank":9,"pickaxe_level":1,"max_depth":20}')
 	var progress: Progress = saves.load_progress()

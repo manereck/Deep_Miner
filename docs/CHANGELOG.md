@@ -2,7 +2,17 @@
 
 Mudanças relevantes por versão. Planejamento não é funcionalidade implementada.
 
-## [Unreleased] — planejamento 1.5.0
+## [1.5.0-alpha.1] — 2027-01-02
+
+[Fechamento da alpha e validações transferidas para a beta](releases/RELEASE_1.5.0-alpha.1.md).
+
+- Mina com 150 blocos de profundidade, descarte por quantidade, salvamento e botão Salvar e sair.
+- Três instrumentos sequenciais e retenção revisada dos amuletos. A leitura de profundidade no F3 e o máximo no inventário dependem do primeiro instrumento.
+- Caminhos e resumos compartilham o ID da expedição. Retomar a mina preserva o percurso e os totais acumulados.
+- Correção da animação de caminhada quando o personagem pressiona uma parede.
+- Campanha nova em pasta própria. No Windows, após gravar a 1.5, o jogo remove sem aviso o save e o backup ativo da 1.4.0 identificados na pasta padrão anterior.
+
+## Planejamento inicial da 1.5.0
 
 ### Documentação
 - Reorganização da documentação ativa: planos e relatórios encerrados preservados por links a commit histórico, índices de histórico e ADRs, releases/testes em pastas próprias; captura antiga retirada da árvore ativa. Sem mudanças de jogo.
@@ -13,7 +23,7 @@ Mudanças relevantes por versão. Planejamento não é funcionalidade implementa
 - Plano da atualização 1.5.0 e ADR 018 aprovados; baseline jogável 1.4.0 mantida.
 - Duas regiões até profundidade 150, novos materiais/equipamentos/forjas, estruturas e perigos, terminal remoto, descarte e instrumentos.
 - Rebirth voluntário ilimitado no Santuário I, Essências, conquistas, árvore ancestral e heranças.
-- Novo progresso na 1.5.0 com backup do save 1.4.0; quatro alphas planejadas, seguida de betas numeradas conforme necessidade.
+- Quatro alphas planejadas, seguidas de betas numeradas conforme necessário.
 - Alpha.4: consolidação de estatísticas e relatório HTML offline; histórico de Rebirth, métricas completas e comparação entre jogadores/ciclos. Coleta incremental nas alphas.1–3.
 - Nenhuma entrega de código, arte, save, gerador ou balanceamento executável neste registro. Ver [plano](releases/RELEASE_1.5.0_PLAN.md).
 

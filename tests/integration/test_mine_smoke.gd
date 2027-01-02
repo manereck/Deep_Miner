@@ -19,6 +19,29 @@ func _run() -> void:
 	var ok: bool = (mine.get_node("Player") as CharacterBody2D).is_on_floor()
 	# Queda alta tira vida.
 	var player: CharacterBody2D = mine.get_node("Player")
+	# Pressionar contra uma parede não deve alternar entre andar e ficar parado.
+	var origin: Vector2 = player.position
+	var wall: StaticBody2D = StaticBody2D.new()
+	var shape: CollisionShape2D = CollisionShape2D.new()
+	var block: RectangleShape2D = RectangleShape2D.new()
+	block.size = Vector2(16, 48)
+	shape.shape = block
+	wall.add_child(shape)
+	wall.position = origin + Vector2(30, -8)
+	mine.add_child(wall)
+	var sprite: PlayerSprite = player.get_node("Body")
+	Input.action_press("move_right")
+	for i: int in 30:
+		await physics_frame
+	var still: bool = player.is_on_wall() and player.position.x > origin.x
+	for i: int in 30:
+		await process_frame
+		still = still and sprite.frame < 4 and sprite._legs.frame == 0
+	Input.action_release("move_right")
+	wall.free()
+	player.restore(origin, origin.y, 0.0)
+	print("parede: %s" % ("ok" if still else "FALHOU"))
+	ok = ok and still
 	player.restore(player.position - Vector2(0, 7 * 16), 999.0, 0.0)
 	for i: int in 60:
 		await physics_frame

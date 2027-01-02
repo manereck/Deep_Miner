@@ -1,7 +1,7 @@
 # GDD — Deep Miner
 
-**Revisão documental:** 1.5.0 (visão e plano; baseline jogável 1.4.0)  
-**Estado:** baseline de visão e escopo inicial aprovado (histórico do MVP); regras vigentes da 1.4.0 estão em `GAME_DESIGN.md`, `PROGRESSION.md` e `WORLD_GENERATION.md`. O escopo do MVP abaixo é histórico, não uma lista de limitações atuais.
+**Versão jogável** — [1.5.0-alpha.1](releases/RELEASE_1.5.0-alpha.1.md).
+**Estado:** baseline de visão e escopo inicial aprovado (histórico do MVP); regras vigentes da alpha.1 estão em `GAME_DESIGN.md`, `PROGRESSION.md` e `WORLD_GENERATION.md`. O escopo do MVP abaixo é histórico, não uma lista de limitações atuais.
 
 ## 1. Visão geral
 

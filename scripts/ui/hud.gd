@@ -26,6 +26,7 @@ var _load: ColorRect
 var _load_text: Label
 var _tool_icon: TextureRect
 var _tool_text: Label
+var _instruments: Label
 var _status: VBoxContainer = VBoxContainer.new()
 var _status_key: String = ""
 var _hint: Label
@@ -83,11 +84,6 @@ func setup(inventory: Inventory, settings: GameSettings = null) -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.add_child(center)
 	center.add_child(_screen)
-	_exit_button = UiStyle.button("Salvar e sair", exit_requested.emit)
-	_overlay.add_child(_exit_button)
-	_exit_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 6)
-	_exit_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_exit_button.hide()
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 
@@ -108,6 +104,11 @@ func refresh(health: int, progress: Progress, hint: String, effects: Dictionary[
 	_hint.text = hint
 	_hint_box.visible = hint != ""
 	_debug.text = debug
+
+
+func show_instruments(readings: String) -> void:
+	_instruments.text = readings
+	_instruments.visible = not readings.is_empty()
 
 
 func toggle_debug() -> void:
@@ -192,8 +193,7 @@ func show_paths(path: String, written: bool) -> void:
 
 
 func _show_help() -> void:
-	var body: VBoxContainer = _open_screen("DEEP MINER", UiStyle.ACCENT)
-	_exit_button.show()
+	var body: VBoxContainer = _open_screen("DEEP MINER", UiStyle.ACCENT, true)
 	var columns: HBoxContainer = HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 14)
 	body.add_child(columns)
@@ -230,8 +230,7 @@ func show_exit_failed() -> void:
 	body.add_child(_buttons([["Voltar", _show_help], ["Tentar novamente", exit_requested.emit]]))
 
 
-func _open_screen(title: String, color: Color) -> VBoxContainer:
-	_exit_button.hide()
+func _open_screen(title: String, color: Color, with_exit: bool = false) -> VBoxContainer:
 	for child: Node in _screen.get_children():
 		_screen.remove_child(child)
 		child.queue_free()
@@ -241,6 +240,11 @@ func _open_screen(title: String, color: Color) -> VBoxContainer:
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(heading)
 	_screen.add_child(body)
+	if with_exit:
+		_exit_button = UiStyle.button("Salvar e sair", exit_requested.emit)
+		heading.add_child(_exit_button)
+		_exit_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
+		_exit_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_screen.reset_size()
 	_overlay.visible = true
 	get_tree().paused = true
@@ -312,6 +316,9 @@ func _build_panel() -> void:
 	tool_row.add_child(_tool_icon)
 	tool_row.add_child(_tool_text)
 	rows.add_child(tool_row)
+	_instruments = UiStyle.label("", UiStyle.ACCENT)
+	_instruments.hide()
+	rows.add_child(_instruments)
 	_status.add_theme_constant_override("separation", 2)
 	column.add_child(_status)
 

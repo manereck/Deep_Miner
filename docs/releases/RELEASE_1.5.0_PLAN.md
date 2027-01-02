@@ -2,8 +2,9 @@
 
 **Projeto:** Deep Miner  
 **Data:** 2026-12-31  
-**Estado:** planejamento conceitual aprovado; implementação não iniciada neste pacote.  
-**Baseline executável:** 1.4.0 (Godot 4.8, GDScript tipado, gerador v12, schema 5).  
+**Estado** — [Alpha.1 encerrada em 02/01/2027](RELEASE_1.5.0-alpha.1.md). Próxima etapa prevista para a alpha.2.
+
+**Versão executável** — 1.5.0-alpha.1 com Godot 4.8, GDScript tipado, gerador v13 e schema 6.
 **Decisão:** [ADR 018](../decisions/018-release-1.5.0-content.md).
 
 ## 1. Objetivo
@@ -26,7 +27,7 @@ Regras de gameplay vigentes continuam em [GAME_DESIGN.md](../GAME_DESIGN.md); va
 | Rebirth | Santuário I, custo fixo em armazenamento, reset completo do ciclo, repetir ilimitadamente |
 | Legado | Essências, conquistas, árvore de cinco ramificações, escolhas permanentes, equipamentos herdados |
 | Estatísticas | Coleta confiável por ciclo, histórico de Rebirth, métricas de economia/exploração/produção e relatório HTML offline completo na alpha.4 |
-| Compatibilidade | Novo progresso para jogadores 1.4.0; aviso e preservação de backup antigo |
+| Compatibilidade | Campanha nova sem aviso. Remover o save e o backup ativo da 1.4.0 após gravar a 1.5. |
 
 ### 2.1. Descarte e instrumentos
 - Inventário permite selecionar recurso e quantidade (inicialmente 1; selecionar tudo por ação explícita). Descartar executa imediatamente, sem confirmação e sem spawn de item. Validar estoque real e liberar peso; não destruir ferramentas, chave ou melhorias essenciais. Cristais e outros itens especiais respeitam seus contratos de armazenamento. A regra de golpe final só autoriza quebra quando o drop cabe; após descartar, a mineração volta a funcionar.
@@ -115,7 +116,7 @@ Contratos de consistência, privacidade, persistência e retenção em [ARCHITEC
 - Armazenamento remoto pelos elevadores; quarta forja; duas melhorias de bússola; mochila 800; fragmento ancestral, enxofre, novos explosivos.
 - Aumento automático da mina por Rebirth; Santuário II, novas camadas e equipamentos posteriores; geração infinita.
 - Meta fixa de duração de ciclo; números finais de balanceamento sem playtest.
-- Aproveitamento do progresso 1.4.0 no novo ciclo; manter backup e explicar mudança, sem apagar silenciosamente o save.
+- Importação de progresso da 1.4.0 no novo ciclo.
 
 ## 5. Fases de produção
 
@@ -130,15 +131,18 @@ Contratos de consistência, privacidade, persistência e retenção em [ARCHITEC
 
 A alpha.4 é o último marco de implementação planejado (feature complete); as betas não têm quantidade fixa. Se uma validação revelar necessidade de alteração de escopo, reavaliar explicitamente com o responsável em vez de introduzir conteúdo novo como correção.
 
-Documentação atual não altera project.godot, gerador, schema, scripts ou assets. A versão da aplicação e o changelog de entregas mudam em cada alpha implementada; não criar tag 1.5.0 por este plano.
+A versão da aplicação e o changelog acompanham cada alpha implementada. A tag 1.5.0 depende do aceite final.
 
 ## 6. Plano de validação
+
+Por decisão do responsável no fechamento da alpha.1, a beta concentrará a campanha limpa completa, a auditoria dos registros dessa campanha e a validação manual da build independente. Acompanhar a [lista de pendências da beta](RELEASE_1.5.0-alpha.1.md#pendências-da-beta) antes da publicação oficial.
+
 - Reexecutar os 24 scripts de testes da 1.4 (18 unitários, 6 integração) com isolamento de saves e importar/inicializar Godot 4.8; estender testes conforme implementação. Não contabilizar resultados antigos como novos.
 - Gerar pelo menos 1.000 seeds em amostras de configuração normal/ancestral; comparar mesma seed/configuração/versão, checar dimensões, bandas, sobreposição, recursos suficientes, estruturas fixas e optionalidade. Incluir seed sem cada estrutura rara, segurança da entrada vulcânica e acesso de retorno.
 - Inventário cheio e descarte parcial/total, peso exato, itens protegidos, tentativa inválida; mineração múltipla com bloqueios, alcance, resistência e capacidade insuficiente.
 - Amuleto todos os níveis, teto combinado e arredondamento; lava/vapor e sinal de desmoronamento; iluminação e bússola com/sem alvo; medidores nas fronteiras.
 - Forja convencional/avançada e melhoria antes/depois de forjas extras, carvão/cancelamento/fechar jogo, acesso via base/elevadores, não duplicação de instâncias, sem depósito remoto.
-- Save 1.4 real/de teste: aviso, backup validado, novo perfil sem progresso importado; proteção de schema futuro e fallback seguro de cópias. Snapshot 150, posição, perigos, elevador, saque e produção.
+- Usar arquivos simulados da 1.4 para validar a remoção dos slots antigos e a nova campanha sem importação. Validar proteção de schema futuro e recuperação de backups da 1.5. Snapshot 150, posição, perigos, elevador, saque e produção.
 - Santuário custo exato/insuficiente, recursos apenas no depósito, consulta sem compra, confirmação/saída, recompensa única, saldo acumulado, compras inválidas, heranças e reset. Testar interromper e reabrir antes/durante/depois de cada fase, inclusive fase de compras. Múltiplos ciclos no mesmo nível, nenhuma inflação dos custos, nova seed e parâmetros de geração.
 - Modo dev isolado; nenhuma tecla de teste, reset de mina, morte ou recarregamento concede Essências indevidas.
 - Estatísticas: testar saída sem expedição válida, retorno, derrota, saída do jogo e retomada, recarga de mina e modo dev; correspondência por ID entre resumo e caminho, resultados sem retorno, nenhuma duplicação, janela de retenção e totais históricos. Validar fronteiras de regiões/mapa 150, coordenadas, distâncias de elevador sem linha fictícia de caminhada, mapas de calor com dimensões diferentes, indicadores de tempo e FPS amostrado.
